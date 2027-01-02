@@ -17,7 +17,7 @@
 // and the original libstdc++ string, which leaves the same registers and the same cold block; 24 forms of the calls and of
 // the test of the database; 42 forms of find(). In the dump of the register allocator, the end of the search
 // loop is coloured just before the text and so takes r8. In retail the text must come first.
-// An && instead of the nested test in find() gives beq, but exchanges the operands of the loop compare (39 words or so).
+// An && instead of the nested test in find() gives beq, but exchanges the operands of the loop compare.
 // Round 8 and before: 91 forms of find(), 12 of the call, 45 sets of explicit instances.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #define SCRIPT_MANAGER_LATE_HELPERS

@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=1300
 //
-// 0x3c4378: 8804 bytes, retail 8912. The calls, the events and their arguments equal retail.
+// 0x3c4378: 8808 bytes, retail 8912. The calls, the events and their arguments equal retail.
 // Retail places several cold blocks (the exit countdown and the main menu that is closing)
 // elsewhere, and other registers and spill slots follow from the block order.
 //
@@ -47,6 +47,24 @@
 // leaves retail's place and only 420 to 525 instructions are equal. They may be expanded inside ~DeviceInfo first, and
 // that one later; 11 forms of the two destructors, helpers with an early return and -fno-early-inlining did not give it.
 // Helpers for the event block with -fno-early-inlining give retail's frame, but at most 511 equal instructions.
+//
+// Round 12 (six sets, attempts used up). The two events go through the short overloads of AddEvent in
+// GSMainTracking.h, so the device string is copied twice per event, as in retail (the draft copied it once).
+// The source as it stands gives 1608 equal, 399 registers and 219 different instructions (before: 1637, 355 and 234);
+// it is kept because retail's second copy of the string proves it.
+// Diagnosis, not a source form: with "--param hot-bb-frequency-fraction=1300", which lowers GCC's limit for unlikely
+// calls from 0.100 to 0.077, GCC expands the five string destructors of DeviceInfo at their present frequency of 0.084.
+// The frame is then retail's (1472 + 4 bytes), and 2064 instructions are equal, 14 differ in registers and 148 differ.
+// So ~DeviceInfo needs no special form: its block needs a frequency of at least 0.10. Sections of that build:
+//   exact            0x0, 0x320 to 0x4b0, 0x7d0 to 0xe10, 0x12c0 to 0x1db0
+//   0x190            80 equal, 15 different: literal pool, order of the first push branch
+//   0x640            74 equal, 26 different: literal pool only
+//   0xfa0, 0x1130    96 and 48 equal: retail has the release of the device information here, this build at 0x1f94
+//   0x1f40 to 0x2260 the same block, and the cold blocks behind it in another order
+// Natural forms that reach 0.10 move the second event away: a bool for the whole condition followed by a null test
+// gives retail's frame and 1220 equal; a null test behind g_gameLaunched gives the frame and 1098. Also without gain:
+// early returns in a helper for the preferences (727), and other forms of the source and session time in the events.
+// The inverted test of g_sessionCounter for the minutes is exact in the diagnosis.
 //
 // GSMain::update, apart from src/game/app/GSMain.cpp because the event tracker needs the strings of the
 // standard library. The class views are partial; the parameters of the events are named after
@@ -240,23 +258,23 @@ void GSMain::update(StateMachine *machine)
                     source = 9195;
                 if (g_sessionCounter == 1)
                     glot::TrackingManager::GetInstance()->AddEvent(20961, glot::eventPriorityNormal, 25532,
-                        Player::s_player->level, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                        Player::s_player->level);
                 glot::TrackingManager::GetInstance()->AddEvent(9181, glot::eventPriorityHigh, source,
                     g_lastSessionDuration, sinceLastSession, g_trakingCash, g_trakingRespectLevel, info.unknown_08,
-                    g_sessionCounter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                    g_sessionCounter);
                 g_startFromPushNotification = false;
             } else {
                 double minutes;
-                if (g_sessionCounter == 1) {
-                    glot::TrackingManager::GetInstance()->AddEvent(20961, glot::eventPriorityNormal, 25532,
-                        Player::s_player->level, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-                    minutes = 0;
-                } else {
+                if (g_sessionCounter != 1) {
                     minutes = floor(sinceLastSession / 60000.0 + 0.5);
+                } else {
+                    glot::TrackingManager::GetInstance()->AddEvent(20961, glot::eventPriorityNormal, 25532,
+                        Player::s_player->level);
+                    minutes = 0;
                 }
                 glot::TrackingManager::GetInstance()->AddEvent(9171, glot::eventPriorityNormal,
                     floor(g_lastSessionDuration / 1000.0 + 0.5), g_trakingCash, g_trakingRespectLevel, minutes,
-                    info.unknown_08, g_sessionCounter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                    info.unknown_08, g_sessionCounter);
             }
             g_gameLaunched = false;
         }

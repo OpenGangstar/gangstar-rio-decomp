@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2840 bytes, retail 2848 (2828 in rounds 8 and 9, which the paragraphs up to round 10 describe).
-// The calls and their order agree. The first differences are in the register
-// assignment and the stack frame at the start (268 bytes, 284 before round 10, retail 308: retail does not share the slots of the temporary
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=700
+// Not matching: 2848 bytes as retail, but 519 instructions still differ (round 13; 2828 to 2840 before, which the paragraphs
+// up to round 10 describe). The same 15 calls, but the two in the block of "length > 0" stand at the end. The first differences are in the register
+// assignment and the stack frame at the start (300 bytes now, 268 in round 10, 284 before that, retail 308: retail does not share the slots of the temporary
 // vectors); retail also places the tests of the top and bottom sides in the opposite order.
-// Sections of retail (offset, instructions, those equal here); none is exact:
+// Sections of retail (offset, instructions, those equal here), counted before round 13; none is exact:
 //   +000 86/33  +164 89/19  +2c8 89/34  +42c 89/38  +590 89/43  +6f4 89/48  +858 89/45  +9bc 89/12
 // Round 9: the test of a level direction returns early, which puts the ray loop before the loop over the vehicles as in
 // retail (615 instructions differ, 755 before). The step in the loop is direction * remaining / length, from the order
@@ -20,6 +20,17 @@
 // compiler keeps an ordered float comparison in a temporary (it may trap), so the prediction for "greater than zero"
 // does not apply and only the 29% for a branch with a call is left. With __builtin_expect there and a unit limit of 705
 // instructions the calls are those of retail except for one operator* that is inlined (2,832 bytes, frame 268).
+// Round 13, 5 attempts. The two instructions that were missing: retail spills "start" to sp+32 and keeps hitNormal in r11, so
+// each of the four blocks that write *hitPoint loads "start" again. With that load a block is too long for conditional
+// execution and gets a branch (ldr and beq, four times); here "start" has a register and hitNormal is loaded each time.
+// 1: the two ends of a segment declared before the loop: they get their own stack slots as in retail (16 bytes of the frame).
+// 2: a unit limit of 700, between the last operator that retail expands and operator/ of the last branch: retail's calls, and
+// 16 more bytes of the frame. 3: eight spellings of "length > 0": its block stays at the end. 4: __builtin_expect there
+// with twelve limits: expands other operators. 5: -fno-trapping-math, for diagnosis only: the prediction for "greater than
+// zero" then applies and gives 52% instead of 29% and a frame of 308 bytes, but it also makes the last branch cold, which
+// retail expands. Retail calls both operators in this block and expands those of the last branch, so its estimate lies
+// below that of the last branch, and yet at 33% or more, from where the block reordering keeps such a block in line.
+// The unit limit is fitted.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -478,15 +489,19 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
     RayCastCallback callback;
     callback.reset(this, vehicles, kind);
     b2World *const world = PhysicAttributes::s_world;
+    b2Vec2 segmentStart;
+    b2Vec2 segmentEnd;
     while (travelled < length - 1.0f) {
         travelled += 2000.0f;
         ++count;
         position += step;
+        segmentStart.x = position.X / 100.0f;
+        segmentStart.y = position.Y / 100.0f;
+        callback.startHeight = position.Z / 100.0f;
         if (travelled >= length - 1.0f)
             step = direction * (length - (travelled - 2000.0f)) / length;
-        const b2Vec2 segmentStart(position.X / 100.0f, position.Y / 100.0f);
-        callback.startHeight = position.Z / 100.0f;
-        const b2Vec2 segmentEnd((position.X + step.X) / 100.0f, (position.Y + step.Y) / 100.0f);
+        segmentEnd.x = (position.X + step.X) / 100.0f;
+        segmentEnd.y = (position.Y + step.Y) / 100.0f;
         callback.endHeight = (position.Z + step.Z) / 100.0f;
         callback.reset(this, vehicles, kind);
         world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,

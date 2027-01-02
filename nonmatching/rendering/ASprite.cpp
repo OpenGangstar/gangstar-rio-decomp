@@ -2,6 +2,9 @@
 // Unfinished ASprite functions. Matching ones are in src/game/rendering/ASprite.cpp.
 //   PaintModule is in ASpritePaintModule.cpp, which needs other flags.
 //   Renderer::AppendQuad: 2 of 230 words differ. IBuffer::unmap leaves the new flags in r2, retail in r3.
+//     Attempts in round 7: 2, searches of 19 forms of unmap (each with and without -fno-tree-copyrename), and of 16
+//     flags as a diagnosis and 11 types. The result of the last "or" has equal copies to both operands in the register
+//     allocator, and it takes the one of the first operand, the state. Retail's first operand is the other value.
 //   Renderer::Renderer (both variants): 2212 bytes as in retail; 19 words differ, all because of the order of the
 //     blocks at the end. Retail places the assertion of the image pointer in setTexture first, then the two calls of
 //     removeFromRootSceneNode; this version places it after them. The streams lie behind the CVertexStreams object,
@@ -11,6 +14,9 @@
 //     inside or outside, result type, parts) and 16 of the assertion. None is better. The order follows the estimated
 //     frequencies of the blocks: removeFromRootSceneNode has 1232 and the assertion 707 here (10.1 percent of 6983).
 //     Retail needs at least 1232 for the assertion.
+//     Round 7: 1 attempt, 23 forms of the condition, the helper and operator->, among them inline predicates inside "&&".
+//     None is better. A replay of the block order confirms that only the frequency of this one block is wrong: with any
+//     value from 1233 up to at least 1999, and all others as they are, the order is that of retail.
 // The unfinished functions stay in one file: the size of the file decides what GCC expands.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows

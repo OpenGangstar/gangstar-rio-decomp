@@ -497,3 +497,48 @@ If a load is not replaced by partial redundancy elimination, check whether its e
 - An explicit instance of `_M_dispose` or `_M_grab` keeps the last call of it from being expanded for free.
 - `vector::operator=` uses two instances of `__copy_m` (for `const T *` and `T *`); the second loop then gets a lower
   frequency.
+
+### From GS3DStuff (w06, round 10)
+
+- An explicit instance of `String::operator+=(const char *)` or `append(const char *)` can replace `used` on the string
+  helpers (`PrintNodeProperties`).
+- **Seen, not proved by a match:** small predicates with early returns change which block GCC continues with; debug
+  sections as inline functions with an early return correct the order of the sections; inline vector operators with
+  explicit instances leave retail's number of operator calls.
+
+### Seen in WorldPart (w09, round 13), not proved by a match
+
+- `ptr.get()->f()` instead of `ptr->f()` leaves out the assertion of the smart pointer, which changes the frequencies of
+  an early return and the size.
+- Two separate early returns give the return its own epilogue in line; one joined test does not.
+
+### Telling a frequency problem from a structural one (w04, GSMain::update)
+
+GCC leaves a call out of line when its block is estimated as unlikely (below 0.10 of the function). Raising
+`--param hot-bb-frequency-fraction` moves that limit. If most sections become exact with it, the source is right and only
+one estimated frequency is wrong. Work on the other sections with the parameter set, and look for the natural form last.
+If no natural form is found, the parameter may stay as a fitted flag with a comment, as in
+`src/game/world/SpawnZoneSpawnAll.cpp`.
+
+### From FindMarkers and playCinematic (w07, round 9, not matching yet)
+
+- A second caller of `intrusive_ptr::operator=` delays its expansion, and the releases in it are then expanded as in
+  retail. The second caller must be a real neighbour or an explicit instance, not a stand-in.
+- `used` on `DayTime::Get()` gave `playCinematic` retail's size; it stands for the real callers `cleanCinematic` and
+  `cleanCinematicNode`.
+
+### From MenuMgr and TestRay (w11, round 13, not matching yet)
+
+- An unsigned index and an unsigned count that are both cast to `int` in the compare swap its operands. This corrected
+  the compare in `RemoveUnusedTexture`; try it where a loop bound is swapped.
+- When two values cost the same to spill, the rounding of the block frequencies decides which one is spilled.
+- Variables declared before a loop do not share stack slots with variables of inner scopes.
+- `-fno-trapping-math` enables the prediction "greater than zero" for floats. Use it only as a diagnosis.
+
+### From StringManager and SaveGame (w14, round 9)
+
+- Explicit instances of the shared string constructor, `compare` and `operator=` together delay the expansion of
+  `char_traits::length`, which corrects the order of the compare (`StringManager::loadPackSheet`).
+- Small loops with a constant count are unrolled before the induction variable pass and change the recycled SSA
+  numbers.
+- The last expanded `push_back` keeps an unscaled frequency, so its calls of `size()` stay out of line.

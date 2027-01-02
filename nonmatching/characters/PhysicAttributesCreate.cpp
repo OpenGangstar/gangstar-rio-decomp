@@ -23,6 +23,7 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
 // two registers are exchanged. Retail joins the incremented index with the index of the segment lookup and copies it
 // for the path without a layer; here the join goes the other way. Tried 143 forms, among them: every loop form, a
 // scoped index, postfix increment, a switch, accessors, -O2, no VRP.
+// Round 10, one attempt with 32 forms of the inlining limits and of the index: no effect.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
 {
     IntList segments;

@@ -8,6 +8,8 @@
 // which its products are calculated, six more forms, and eleven for the declarations and the other tests. The order
 // of the two assignments and of the products has no effect. Retail keeps the comparison "pl" and the registers of !(p0 < p1),
 // but lists the move of the "mi" case first, as p0 < p1 does, which exchanges the registers of p0 and p1.
+// Round 9, two attempts: the comparisons of the matching function in gangstar-mv-decomp in 13 combinations with two forms of
+// operator- (14 to 110 words), and 16 forms of the limits, the sums, the last test and find_minmax() (6 to 113 words).
 
 namespace glitch {
 

@@ -49,6 +49,12 @@
 // - Impact sound, 2 attempts: the StartingSound guard of the matching weapon files is kept, without effect on the order.
 // - Threshold, 1 attempt: a switch over the segment type and three forms of the driver test, no gain.
 // - Cover test, 1 attempt: 12 forms of the tests of info, object and segment, no gain.
+// Round 13, two attempts, the text is unchanged.
+//   1. 18 forms of the if/else on the sensor flag with named bools, predicates, kept predicates and a helper with early
+//      returns: 3308 to 3340 bytes, at most 28 of 38 landmarks in order.
+//   2. 30 forms of the rotor test in both versions, none better. In the if/else form collisionWithVehicle has a frequency of
+//      369 and needs 500 to stand in line. Nested rotor tests give 554 and bring it in line (3332 bytes, 29 of 38), but the
+//      blocks for the train and for the parameters then still stand before the projectile.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 

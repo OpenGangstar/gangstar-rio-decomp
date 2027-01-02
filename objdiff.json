@@ -889,6 +889,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterMeleeHitAnimationEnd.o"
     },
     {
+      "name": "characters-CharacterMoveOutOfVehicle",
+      "target_path": "build/android-arm/target/characters-CharacterMoveOutOfVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterMoveOutOfVehicle.o"
+    },
+    {
       "name": "characters-CharacterNotifyAttacked",
       "target_path": "build/android-arm/target/characters-CharacterNotifyAttacked.o",
       "base_path": "build/android-arm/resolved/characters-CharacterNotifyAttacked.o"
@@ -939,9 +944,19 @@
       "base_path": "build/android-arm/resolved/characters-CharacterReload.o"
     },
     {
+      "name": "characters-CharacterReloadWeaponImmediately",
+      "target_path": "build/android-arm/target/characters-CharacterReloadWeaponImmediately.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterReloadWeaponImmediately.o"
+    },
+    {
       "name": "characters-CharacterScene",
       "target_path": "build/android-arm/target/characters-CharacterScene.o",
       "base_path": "build/android-arm/resolved/characters-CharacterScene.o"
+    },
+    {
+      "name": "characters-CharacterSetDestinationFromAIDestination",
+      "target_path": "build/android-arm/target/characters-CharacterSetDestinationFromAIDestination.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterSetDestinationFromAIDestination.o"
     },
     {
       "name": "characters-CharacterSetProperty",
@@ -4614,6 +4629,11 @@
       "base_path": "build/android-arm/resolved/ui-MenuMgrPreloadGlyphs.o"
     },
     {
+      "name": "ui-MenuMgrRemoveUnusedTexture",
+      "target_path": "build/android-arm/target/ui-MenuMgrRemoveUnusedTexture.o",
+      "base_path": "build/android-arm/resolved/ui-MenuMgrRemoveUnusedTexture.o"
+    },
+    {
       "name": "ui-MenuMgrRender",
       "target_path": "build/android-arm/target/ui-MenuMgrRender.o",
       "base_path": "build/android-arm/resolved/ui-MenuMgrRender.o"
@@ -5682,6 +5702,11 @@
       "name": "vehicles-BoatConstructor",
       "target_path": "build/android-arm/target/vehicles-BoatConstructor.o",
       "base_path": "build/android-arm/resolved/vehicles-BoatConstructor.o"
+    },
+    {
+      "name": "vehicles-BoatHandleDestruction",
+      "target_path": "build/android-arm/target/vehicles-BoatHandleDestruction.o",
+      "base_path": "build/android-arm/resolved/vehicles-BoatHandleDestruction.o"
     },
     {
       "name": "vehicles-BoatLoadExtraNodeElements",

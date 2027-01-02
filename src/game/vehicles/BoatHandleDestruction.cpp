@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted from the Miami Vindication reconstruction and from Vehicle::_handleDestruction.
 #define VEHICLE_CALLS_SOUND_MANAGER
-#include "../../src/game/vehicles/Vehicle.h"
+#include "Vehicle.h"
 
 // Retail has these copies out of line, which decides the order of the assertion blocks.
 template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
@@ -12,7 +12,11 @@ vox::EmitterHandle startSound(SoundManager *sounds, const char *name, const vect
 
 class Boat : public Vehicle {
 public:
+    virtual ~Boat();
     virtual void _handleDestruction(int elapsed);
+    // No fire sound runs and the boat does not explode yet. As one test of three flags it also decides the order of the
+    // failed-assertion blocks in _handleDestruction.
+    bool isFireSilent() const { return !skidPlaying && !destroyed && !exploding; }
 
 private:
     ISceneNode *hullNode;
@@ -93,20 +97,13 @@ static inline void assignMaterial(boost::intrusive_ptr<glitch::video::CMaterial>
     boost::intrusive_ptr<glitch::video::CMaterial>(source).swap(material);
 }
 
-// Not matching: size equal, 4 of 496 words differ. The two failed-assertion blocks of the stopEffect calls (smoke node
-// and fire node) stand in the opposite order in retail, which changes the four branches to and from them. Attempts in
-// round 8: 2 (28 forms of the two ratio tests, of the effect helpers and of "used" on them); none changes the order
-// without other differences. Round 9, 4 attempts (6 in all, the limit): part of the ratio test or all of it in an inline
-// helper (order still wrong), the second ratio test in a helper (8 words), and isWrecked(destroyed, exploding) in the
-// test before the fire sound. The last one gives retail's order of the two blocks, but the function is 1,980 bytes
-// long: one of two loads of skidPlaying is missing. The burning-boat effects: a destroyed boat burns for six seconds before it explodes, with
-// the fire and smoke effects and the looping fire sound; a damaged boat below 30% health smokes; otherwise the effects
-// and the sound stop. Retail tests the ratio again for the second part. Below 30% health the hull material switches
-// once to the damaged texture.
+// The burning-boat effects: a destroyed boat burns for six seconds before it explodes, with the fire and smoke effects
+// and the looping fire sound; a damaged boat below 30% health smokes; otherwise the effects and the sound stop. Retail
+// tests the ratio again for the second part. Below 30% health the hull material switches once to the damaged texture.
 void Boat::_handleDestruction(int elapsed)
 {
     if (effectsParent && isDead()) {
-        if (!skidPlaying && !destroyed && !exploding && !unknown_5ec) {
+        if (isFireSilent() && !unknown_5ec) {
             skidHandle = startSound(SoundManager::getInstance(), "car_fire", GetPosition(), true, true, 0.0f);
             if (SoundManager::getInstance()->isSoundPlaying(skidHandle))
                 skidPlaying = true;

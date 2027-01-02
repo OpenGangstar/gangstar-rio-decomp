@@ -60,14 +60,7 @@ inline T *copyItems(T *first, T *last, T *result)
 template <class T, class Allocator>
 inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value)
 {
-    if (finish != limit) {
-        new (static_cast<void *>(finish)) T(*(finish - 1));
-        ++finish;
-        const T copy = value;
-        for (T *item = finish - 2; item != position.base(); --item)
-            *item = *(item - 1);
-        *position.base() = copy;
-    } else {
+    {
         const size_t maximum = size_t(-1) / sizeof(T);
         const size_t oldCount = size();
         const size_t length = oldCount + max(oldCount, size_t(1));
@@ -127,19 +120,23 @@ static inline vector3df getCenter(const TriangleUID &triangle)
     return center;
 }
 
-// Not matching: 2,100 bytes, retail 2,128. Sections, by retail offset:
-//   0x000 lists of materials                        same shape, other registers
+// Not matching: 2,124 bytes, retail 2,128; 141 instructions differ when registers are ignored. Sections, by retail offset:
+//   0x000 lists of materials                        same shape, other registers; retail has types 5 and 1 at the end
 //   0x040 test of the outer loop, first segment     different: retail steps the outer index at the bottom
 //   0x0d4 layer and triangle count of a segment     exact
 //   0x130 identifier, vertices of the triangle      retail loads the segment array again after it writes the identifier
 //   0x20c sum of the corners, GetPos                same shape, other registers
 //   0x300 zone test                                 one instruction
 //   0x390 rotation, record                          same shape, other registers
-//   0x4a8 other materials, step of the triangles    same shape; retail puts the segment step at the end
-//   0x59c growth of the list                        same shape, other registers
+//   0x4a8 other materials, step of the triangles    same shape; retail puts the segment step behind the growth
+//   0x59c growth of the list                        limit of the new length: order of the blocks
 //   0x744 steps of the segments and the materials   different place
-// Needed: the outer index is stepped at the top and its limit converted before the loop, so that the test stays at the
-// top as in retail; the vertex indices through a pointer; min() and max() of the library for the growth.
+// Needed: the outer index is stepped in the loop test, so that the test stays at the top as in retail; the vertex indices
+// through a pointer; min() and max() of the library for the growth, without its branch for free capacity: then the
+// growth is frequent enough to come before the steps of the loops, as in retail.
+// Round 10, six attempts: forms of the outer loop (28), of the new length and of the memory partitions (32), growth
+// without the free-capacity branch (24), forms of the zone test (36) and its type (24), the growth or the sizes
+// as explicit instances with inlining limits (28). None makes GCC load the segment array a second time.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -169,8 +166,8 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
         return;
     }
     const unsigned int count = materialCount;
-    for (int m = 0; m < count;) {
-        const int material = materials[m++];
+    for (unsigned int m = 0; m++ < count;) {
+        const int material = materials[m - 1];
         for (unsigned int i = 0; i < gPhysicMgr.segments.size(); ++i) {
             const int layer = gPhysicMgr.segments[i].materials[material];
             if (layer == 0xfe)

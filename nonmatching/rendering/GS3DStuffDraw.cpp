@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 15,772 bytes for 16,024. Both functions make the same 132 calls, but not in the same
-// order: retail places the player's axes before the paths and the waypoints inside them. The stack frame is equal
+// NONMATCHING: GS3DStuff::draw, 15,784 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
+// calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
 // - The partitions of the stack slots equal retail's. This fixes which locals are named and in which scope they
@@ -15,14 +15,20 @@
 //   over the bodies cold. Two named flags and a heightmap test without a call in its condition give both.
 // - limitToByte returns a byte. The path destination, the destination of a character and the center of an intersection
 //   are returned by value and advanced in place. The yellow of the path lines is a temporary in the loop.
-// Open: the order of the player's axes and the waypoints, and the wrong way edges, which are further from retail than
-// in round 8. Spill slots and registers differ in nearly every section.
+// - The player's axes and the paths are functions of their own, expanded here. That puts the axes before the paths and
+//   the first call for the waypoints inside them, as in retail.
+// Open: the second getWaypoint() call, and the police cars and jump markers, which retail places before the current
+// triangle. Spill slots and registers differ in nearly every section, most in the wrong way edges.
+// Round 10 (5 attempts, 85 forms): plain vector operators with explicit instances, in place of the helpers translated(),
+// scaled() and difference(), leave exactly the calls to the operators that retail has, if the camera target and the axes
+// are functions too. So GCC decided by block frequency which ones to expand. That form has fewer equal words (1280), so
+// the draft keeps the helpers. Other sections as functions, and limits for the growth of functions, are further away.
 // Attempts: round 8 about 60 forms. Round 9 about 130 forms: 7 attempts for the block order and the heightmap test,
 // 4 for the colors, 1 each for the flags, the bodies, the queue and the axes. Without the branch hint on
 // hasIntersections the frame falls to 1,468 bytes and the slots move; a condition in the loop head is further away.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
-//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 83 same shape, 50 equal)
+//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 83 same shape, 49 equal)
 //   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 41 equal)
 //   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 127 same shape, 57 equal)
 //   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 165 same shape, 139 equal)
@@ -36,28 +42,28 @@
 //   3aee30-3aef20 intersection queue: different (60 words, 53 same shape, 50 equal)
 //   3aef20-3af000 bodies: different (41 words, 37 same shape, 29 equal)
 //   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 88 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 55 equal)
-//   3af394-3af44c end and flag tests: different (46 words, 38 same shape, 22 equal)
-//   3af44c-3af5fc player axes: different (101 words, 100 same shape, 81 equal)
-//   3af5fc-3af7c0 path, node list: different (113 words, 84 same shape, 50 equal)
-//   3af7c0-3af980 path, lines between nodes: different (112 words, 101 same shape, 62 equal)
-//   3af980-3afb20 path, destination: different (104 words, 98 same shape, 53 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 70 same shape, 37 equal)
-//   3afce0-3afeb0 path, drive destination: different (116 words, 112 same shape, 108 equal)
-//   3afeb0-3b0080 path, remaining lines: different (116 words, 111 same shape, 73 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 95 same shape, 51 equal)
+//   3af394-3af44c end and flag tests: different (46 words, 23 same shape, 13 equal)
+//   3af44c-3af5fc player axes: different (101 words, 97 same shape, 78 equal)
+//   3af5fc-3af7c0 path, node list: different (113 words, 80 same shape, 46 equal)
+//   3af7c0-3af980 path, lines between nodes: different (112 words, 92 same shape, 42 equal)
+//   3af980-3afb20 path, destination: different (104 words, 94 same shape, 50 equal)
+//   3afb20-3afce0 path, waypoints: different (112 words, 102 same shape, 70 equal)
+//   3afce0-3afeb0 path, drive destination: different (116 words, 109 same shape, 86 equal)
+//   3afeb0-3b0080 path, remaining lines: different (116 words, 111 same shape, 57 equal)
 //   3b0080-3b0244 camera target: different (113 words, 110 same shape, 60 equal)
 //   3b0244-3b0344 police cars, flag tests: different (64 words, 55 same shape, 49 equal)
 //   3b0344-3b0430 jump markers: different (50 words, 41 same shape, 22 equal)
 //   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 54 same shape, 16 equal)
 //   3b0620-3b0810 current triangle, further corners: different (124 words, 60 same shape, 9 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 56 same shape, 16 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 56 same shape, 15 equal)
 //   3b0a00-3b0c00 current triangle, positions: different (128 words, 112 same shape, 51 equal)
 //   3b0c00-3b0efc current triangle, lines: different (185 words, 155 same shape, 68 equal)
 //   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 81 same shape, 35 equal)
 //   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 89 same shape, 52 equal)
 //   3b1280-3b1440 bounding boxes, object loop: different (112 words, 95 same shape, 56 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 80 same shape, 61 equal)
-// 35 sections, 0 exact, 2 same shape; 3947 words, 3186 same shape, 1796 equal
+// 35 sections, 0 exact; 3947 words, 3178 same shape, 1746 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -768,6 +774,95 @@ static inline Vector3 centerOf(const b2AABB &box)
                    (box.top + box.bottom) * PHYSICS_SCALE * 0.5f);
 }
 
+// The attribute delays the expansion until the branches have their probabilities. The names of this function and the
+// next one are inferred.
+__attribute__((used)) static inline void drawPlayerAxes()
+{
+    if (!gDebugCollisionShape)
+        return;
+    const Vector3 front = Player::s_player->GetFront();
+    const Vector3 right = Player::s_player->GetRight();
+    Vector3 position = Player::s_player->GetPosition();
+    {
+        const Vector3 west(position.X - 100.0f, position.Y, position.Z);
+        const Vector3 east(position.X + 100.0f, position.Y, position.Z);
+        const Vector3 south(position.X, position.Y - 100.0f, position.Z);
+        const Vector3 north(position.X, position.Y + 100.0f, position.Z);
+        GS3DStuff::draw3DLineBuffered(west, east, SColor(0, 0, 0, 255));
+        GS3DStuff::draw3DLineBuffered(south, north, SColor(0, 0, 0, 255));
+    }
+    position.Z += 200.0f;
+    GS3DStuff::draw3DLineBuffered(position, translated(position, scaled(front, 100.0f)), SColor(255, 0, 0, 255));
+    GS3DStuff::draw3DLineBuffered(position, translated(position, scaled(right, 100.0f)), SColor(0, 255, 0, 255));
+}
+
+static inline void drawPaths()
+{
+    if (!gDebugPathFinding)
+        return;
+    for (LevelObject *object = GS3DStuff::gom->GetFirst(0); object; object = nextOrPlayer(object)) {
+        if (!object->physicAttributes)
+            continue;
+        if (object->physicAttributes->path.size()) {
+            int i = object->physicAttributes->pathIndex;
+            Vector3 last = object->GetPosition();
+            for (; i < object->physicAttributes->pathLength; ++i) {
+                const Vector3 a = translated(object->physicAttributes->path[i].getPosition(0), Vector3(0.0f, 0.0f, 50.0f));
+                const Vector3 b = translated(object->physicAttributes->path[i].getPosition(1), Vector3(0.0f, 0.0f, 50.0f));
+                const Vector3 c = translated(object->physicAttributes->path[i].getPosition(2), Vector3(0.0f, 0.0f, 50.0f));
+                GS3DStuff::draw3DLineBuffered(a, b, SColor(0, 0, 255, 255));
+                GS3DStuff::draw3DLineBuffered(b, c, SColor(0, 0, 255, 255));
+                GS3DStuff::draw3DLineBuffered(c, a, SColor(0, 0, 255, 255));
+                Vector3 point;
+                point = object->physicAttributes->GetPathPos(i, object->GetPosition(), Player::s_player != object);
+                GS3DStuff::draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)), translated(point, Vector3(0.0f, 0.0f, 50.0f)),
+                    SColor(255, 255, 0, 255));
+                last = point;
+            }
+            GS3DStuff::draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)),
+                object->physicAttributes->getPathDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(255, 255, 0, 255));
+        }
+        if (object->isHuman()) {
+            Character *character = static_cast<Character *>(object);
+            const Vector3 target = translated(character->destination, difference(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
+                character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z), character->destination));
+            GS3DStuff::draw3DLineBuffered(character->getDestination() += Vector3(0.0f, 0.0f, 50.0f),
+                translated(target, Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 255, 0, 255));
+            GS3DStuff::drawPoint(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
+                              character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z),
+                0.0f, 10.0f, SColor(0, 255, 0, 255));
+            GS3DStuff::draw3DLineBuffered(translated(object->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
+                translated(character->driveDestination, Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 0, 255, 255));
+            GS3DStuff::draw3DLineBuffered(translated(object->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
+                character->getDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(0, 0, 255, 255));
+            GS3DStuff::drawPoint(character->destination, 0.0f, 10.0f, SColor(0, 0, 255, 255));
+
+            Vector3 start;
+            Vector3 end;
+            if (object->physicAttributes->pathLength > 0) {
+                if (object->physicAttributes->pathIndex == 0)
+                    start = translated(object->GetPosition(), Vector3(0.0f, 0.0f, 50.0f));
+                else
+                    start = translated(object->physicAttributes->GetPathPos(object->physicAttributes->pathIndex - 1, object->GetPosition(),
+                                           Player::s_player != object),
+                        Vector3(0.0f, 0.0f, 50.0f));
+                end = translated(object->physicAttributes->GetPathPos(object->physicAttributes->pathIndex, object->GetPosition(),
+                                     Player::s_player != object),
+                    Vector3(0.0f, 0.0f, 50.0f));
+            } else if (character->path && character->path->getWaypointCount() > 0) {
+                if (object->physicAttributes->pathIndex == 0)
+                    start = object->GetPosition() + Vector3(0.0f, 0.0f, 50.0f);
+                else
+                    character->path->getWaypoint(object->physicAttributes->pathIndex - 1, start);
+                character->path->getWaypoint(object->physicAttributes->pathIndex, end);
+                start += Vector3(0.0f, 0.0f, 50.0f);
+                end += Vector3(0.0f, 0.0f, 50.0f);
+            }
+            GS3DStuff::drawPoint(interpolated(start, end, object->physicAttributes->pathProgress), 0.0f, 10.0f, SColor(255, 255, 0, 255));
+        }
+    }
+}
+
 // Draws everything that the debug menu has switched on.
 void GS3DStuff::draw()
 {
@@ -1059,86 +1154,9 @@ void GS3DStuff::draw()
         }
     }
 
-    if (gDebugCollisionShape) {
-        const Vector3 front = Player::s_player->GetFront();
-        const Vector3 right = Player::s_player->GetRight();
-        Vector3 position = Player::s_player->GetPosition();
-        {
-            const Vector3 west(position.X - 100.0f, position.Y, position.Z);
-            const Vector3 east(position.X + 100.0f, position.Y, position.Z);
-            const Vector3 south(position.X, position.Y - 100.0f, position.Z);
-            const Vector3 north(position.X, position.Y + 100.0f, position.Z);
-            draw3DLineBuffered(west, east, SColor(0, 0, 0, 255));
-            draw3DLineBuffered(south, north, SColor(0, 0, 0, 255));
-        }
-        position.Z += 200.0f;
-        draw3DLineBuffered(position, translated(position, scaled(front, 100.0f)), SColor(255, 0, 0, 255));
-        draw3DLineBuffered(position, translated(position, scaled(right, 100.0f)), SColor(0, 255, 0, 255));
-    }
+    drawPlayerAxes();
 
-    if (gDebugPathFinding) {
-        for (LevelObject *object = gom->GetFirst(0); object; object = nextOrPlayer(object)) {
-            if (!object->physicAttributes)
-                continue;
-            if (object->physicAttributes->path.size()) {
-                int i = object->physicAttributes->pathIndex;
-                Vector3 last = object->GetPosition();
-                for (; i < object->physicAttributes->pathLength; ++i) {
-                    const Vector3 a = translated(object->physicAttributes->path[i].getPosition(0), Vector3(0.0f, 0.0f, 50.0f));
-                    const Vector3 b = translated(object->physicAttributes->path[i].getPosition(1), Vector3(0.0f, 0.0f, 50.0f));
-                    const Vector3 c = translated(object->physicAttributes->path[i].getPosition(2), Vector3(0.0f, 0.0f, 50.0f));
-                    draw3DLineBuffered(a, b, SColor(0, 0, 255, 255));
-                    draw3DLineBuffered(b, c, SColor(0, 0, 255, 255));
-                    draw3DLineBuffered(c, a, SColor(0, 0, 255, 255));
-                    Vector3 point;
-                    point = object->physicAttributes->GetPathPos(i, object->GetPosition(), Player::s_player != object);
-                    draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)), translated(point, Vector3(0.0f, 0.0f, 50.0f)),
-                        SColor(255, 255, 0, 255));
-                    last = point;
-                }
-                draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)),
-                    object->physicAttributes->getPathDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(255, 255, 0, 255));
-            }
-            if (object->isHuman()) {
-                Character *character = static_cast<Character *>(object);
-                const Vector3 target = translated(character->destination, difference(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
-                    character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z), character->destination));
-                draw3DLineBuffered(character->getDestination() += Vector3(0.0f, 0.0f, 50.0f),
-                    translated(target, Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 255, 0, 255));
-                drawPoint(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
-                                  character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z),
-                    0.0f, 10.0f, SColor(0, 255, 0, 255));
-                draw3DLineBuffered(translated(object->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
-                    translated(character->driveDestination, Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 0, 255, 255));
-                draw3DLineBuffered(translated(object->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
-                    character->getDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(0, 0, 255, 255));
-                drawPoint(character->destination, 0.0f, 10.0f, SColor(0, 0, 255, 255));
-
-                Vector3 start;
-                Vector3 end;
-                if (object->physicAttributes->pathLength > 0) {
-                    if (object->physicAttributes->pathIndex == 0)
-                        start = translated(object->GetPosition(), Vector3(0.0f, 0.0f, 50.0f));
-                    else
-                        start = translated(object->physicAttributes->GetPathPos(object->physicAttributes->pathIndex - 1, object->GetPosition(),
-                                               Player::s_player != object),
-                            Vector3(0.0f, 0.0f, 50.0f));
-                    end = translated(object->physicAttributes->GetPathPos(object->physicAttributes->pathIndex, object->GetPosition(),
-                                         Player::s_player != object),
-                        Vector3(0.0f, 0.0f, 50.0f));
-                } else if (character->path && character->path->getWaypointCount() > 0) {
-                    if (object->physicAttributes->pathIndex == 0)
-                        start = object->GetPosition() + Vector3(0.0f, 0.0f, 50.0f);
-                    else
-                        character->path->getWaypoint(object->physicAttributes->pathIndex - 1, start);
-                    character->path->getWaypoint(object->physicAttributes->pathIndex, end);
-                    start += Vector3(0.0f, 0.0f, 50.0f);
-                    end += Vector3(0.0f, 0.0f, 50.0f);
-                }
-                drawPoint(interpolated(start, end, object->physicAttributes->pathProgress), 0.0f, 10.0f, SColor(255, 255, 0, 255));
-            }
-        }
-    }
+    drawPaths();
 
     if (driver)
         driver->setOption(4, false);

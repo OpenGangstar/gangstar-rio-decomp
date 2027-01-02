@@ -8,7 +8,7 @@
 // _M_insert_aux expanded in it. push_back from LibraryContainers.h with GAME_VECTOR_GROWTH in its place gives
 // -140 to +832 bytes, because its many small functions change the budget. An explicit instance of operator= does not help.
 // The growth limit is fitted: 48 to 52 give the same code. -fno-early-inlining is no longer needed.
-// Round 9, six attempts: a separate drop() with "used"; five forms of the assignment with five of drop(); copies and
+// Round 9, seven attempts (one more than the limit, for push_back): a separate drop() with "used"; five forms of the assignment with five of drop(); copies and
 // "used" on the assignment; the second caller; the function in one file with cleanCinematicNode, which assigns the same type,
 // but on the declarations of ScriptManager.h (-176 to +32 bytes); push_back as above. Seven forms of the
 // second branch do not change the two registers.

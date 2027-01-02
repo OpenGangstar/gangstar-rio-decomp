@@ -12,6 +12,13 @@
 // Still different: retail keeps the address of the temporary of resize() in r8 and uses it in the loop of the reallocation,
 // which also counts up (as with -O3 here), so the other registers and the spills move; the test of unknown_36 is behind the
 // loop; and the frame is 8 bytes larger.
+// Round 13, 4 attempts, no better form found, so the code is unchanged. 1: each of the optimisations that -O3 adds, alone with
+// -O2: none gives the loop that counts up, only the whole of -O3 does. 2 and 3: twelve forms of the constructors of tuple3 and
+// a base class for its first two members. Default arguments give retail's frame of 68 bytes (1,792 bytes, 351 lines), an
+// assignment in the copy constructor 1,800 bytes (334 lines), but with other calls or temporaries; no form reads the
+// temporary of resize() through a register. 4: five forms of isBound() with two forms of the condition: the test of
+// unknown_36 always stays in line. Retail computes the address sp+48 before the outer loop and reads only the first two
+// members of the temporary through it, the third directly from the stack; the reason is not known.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

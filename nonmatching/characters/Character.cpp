@@ -240,49 +240,6 @@ void Character::SprintManagement::Update(bool &sprinting, Character *owner)
     }
 }
 
-// Difference: 43 of 146 words differ, first at +0x3c.
-// Two blocks out of line are exchanged: retail has the block of STATE_DRIVING first, then
-// the one that uses the door. Tried: four forms of the door, of the teleport and of the state
-// test, and about 50 flags.
-// Attempts in round 8: 3 ("used" getInstance and two late helpers for the door's seat), no change. The block
-// of the seat has the frequency 3102 and that of STATE_DRIVING 2800; retail needs the reverse order.
-// Round 9, 3 more attempts, so the limit is reached: five forms of a helper for the seat (a helper with
-// a seat variable, expanded late, gives the right place but other registers: 113 words), a late helper
-// for stopDriving and a late getter for the door. Retail fits a frequency of about 2550 for the seat.
-void Character::moveOutOfVehicle()
-{
-    initializeExitVehicle(true);
-    const int door = vehicle ? vehicle->getDoorSeat(vehicleDoor) : -1;
-    enterVehicleInstantly = false;
-    reparentToWorld(true);
-    show(false);
-    if (vehicle && door != -1) {
-        if (glitch::scene::ISceneNode *node = vehicle->getDoorDummy(door))
-            teleport(node, true);
-    }
-    resetCollisions();
-    if (vehicle && vehicleDoor != -1)
-        vehicle->setDoorUser(vehicleDoor, 0);
-    stateFlags &= ~STATE_IN_VEHICLE;
-    if (hasState(STATE_DRIVING)) {
-        stateFlags &= ~STATE_DRIVING;
-        if (vehicle)
-            vehicle->stopDriving();
-    }
-    assignedVehicleDoor = -1;
-    if (vehicle)
-        vehicle->closeAllDoors();
-    resetAnimationToMonitor();
-    setAnimation(79, 1.0f, 125, onAnimationEnd, false);
-    setAnimation(89, 1.0f, 125, onAnimationEnd, false);
-    if (vehicle)
-        vehicle->mobilize();
-    setVehicle(0);
-    aiSetVehicle(0);
-    restoreWeapon();
-    finalizeExitVehicle(true);
-}
-
 // Difference: size 316, retail 320.
 // With -fno-early-inlining the size is equal and only the block that selects
 // animation 149 differs in position; retail puts it at the end. Tried: a switch,
@@ -343,64 +300,6 @@ void Character::setRandomDestination()
         return;
     }
     PhysicAttributes::GetRandomDestination(isDriver(this) ? 0 : 1, destinationTriangle);
-}
-
-// Difference: 16 of 86 words with SINGLETONS_OUT_OF_LINE, first at +0x44. Retail puts the block of the
-// invisible character directly before the shared playReloadSound; here it follows it. The
-// __builtin_expect is a hint that makes that block too rare: a frequency between 490 and 990 is needed.
-// Without the hint 51 words differ. Attempts in round 8: 5.
-// Round 9, 1 attempt, so the limit is reached: helpers for the hidden part (no change) and for the
-// visible part (69 words when it is expanded late).
-void Character::reloadWeaponImmediately()
-{
-    if (!getWeapon()->hasAmmo(weaponInfos))
-        return;
-    if (__builtin_expect(IsVisible(), true)) {
-        if (!isCurrentMainAnimation(144)) {
-            if (getWeapon() && getWeapon()->isGrenade()) {
-                getWeapon()->reload(weaponInfos);
-                getWeapon()->reloadProjectile(weaponInfos);
-                setAimingTimer();
-            } else if (AnimationManager::getInstance()->getAnimation(animations, 144) > 0) {
-                unknown_555 = true;
-                setAnimation(144, 1.0f, 0, onAnimationEnd, false);
-                getWeapon()->playReloadSound(this);
-            }
-        }
-    } else {
-        getWeapon()->reload(weaponInfos);
-        getWeapon()->playReloadSound(this);
-    }
-}
-
-// Difference: 37 of 92 words differ, first at +0x50, block order only.
-// The order of the three calls here gives the retail stack slots of the positions.
-// Retail puts the door block last; here it comes before the block for other objects.
-// The hint keeps the test of the scene node in line, as in retail.
-// Reason (bbro dump): the door block starts a trace in round 3 with frequency 795; retail's must be
-// below 500 to come after the driving block. Round 8, 5 attempts without a match: early returns
-// (two forms), nested tests, no hint, a helper for the driving test.
-// Round 9, 1 attempt, so the limit is reached: late and static helpers for the door part, each with and
-// without the hint; 37 or 38 words with it, size 372 without it.
-void Character::setDestinationFromAIDestination()
-{
-    LevelObject *object = aiDestination;
-    if (!object)
-        return;
-    if (object->isVehicle() && __builtin_expect(object->getSceneNode() != 0, true)) {
-        if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING)) {
-            setDestination(object->GetPosition(), destinationRadius, true, false, false);
-        } else {
-            Vehicle *car = static_cast<Vehicle *>(object);
-            setAssignedVehicleDoor(-2, car);
-            if (hasAssignedVehicleDoor(car) && car->getDoorDummy(assignedVehicleDoor))
-                setDestination(car->getDoorPosition(assignedVehicleDoor), destinationRadius, true, false, false);
-        }
-    } else {
-        if (object->isHuman() && !object->getSceneNode())
-            return;
-        setDestination(object->GetPosition(), destinationRadius, true, false, false);
-    }
 }
 
 // Difference: 146 of 200 words differ, first at +0x20.

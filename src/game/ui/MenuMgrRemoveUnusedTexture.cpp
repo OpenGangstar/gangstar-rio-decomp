@@ -454,6 +454,13 @@ public:
     MenuFlash *GetFlash(const char *name);
 
 private:
+    // Exchanges a texture with the last one and releases it there.
+    void removeTexture(int index, int last)
+    {
+        std::swap(textures[index], textures[last]);
+        textures[last].reset();
+    }
+
     typedef std::list<TrackingSpot, GameAllocator<TrackingSpot> > TrackingSpotList;
 
     int unknown_00;
@@ -521,41 +528,16 @@ private:
     TrackingSpotList trackingSpots;
 };
 
-// Differs from retail: 6 of 140 words, first at +0x30. Only the temporaries of the second swap assignment and of reset()
-// have exchanged stack slots (sp+20 and sp+28).
-// Round 9 (two searches, 66 forms): retail's slots from the top are reset(), first assignment, second assignment, copy;
-// here they are second, first, reset(), copy. An explicit instance of std::swap gives reset(), copy, first, second.
-// Written out instead of std::swap the body grows by 4 bytes, so retail does call std::swap.
-// Tried: every pair of delayed inline functions, other spellings of the loop, of swap, reset and the assignment.
-// Round 10 (three attempts, 110 forms): the slot order follows the order in which the inliner creates the temporaries.
-// Retail's order needs reset() expanded first and std::swap late, but with both assignments in their written order. Every
-// subset of three to six delayed functions ("used"), always_inline with -fno-early-inlining, an assignment of a null
-// pointer and nested reset() helpers give other orders. A while loop that advances only when nothing was removed
-// gives retail's compare, because the index then keeps its own number, but the function becomes 8 bytes too short.
-// Round 12, 6 attempts. GCC assigns the slots by rising DECL_UID, and "copy" shares the slot of alphaTexture, whose number
-// decides its place. Retail's slots therefore need reset() expanded early, the assignments later and in statement order, and
-// intrusive_ptr_release last. 1: std::iter_swap, no change. 2: operator= and intrusive_ptr_release "used": all four slots
-// are right, but 20 words differ, because the two pointers of each assignment exchange r2 and r3. 3: std::swap "used" as
-// well, the same. 6: std::swap and intrusive_ptr_release "used", the same.
-// The compare keeps "count > i", because the increment of i is a later SSA name than the PHI of count. 4: declaring i
-// first, and 5: a helper that takes count by reference, do not change that.
-// Round 13, 6 attempts. 1, a search of 33 combinations of explicit instances (size, operator[], swap, operator=, reset, the
-// constructors, get, resize): no change of slots or compare that also keeps the registers. 2, four bodies of
-// intrusive_ptr::swap and seven loops: none. 3, unsigned types for index and count with a signed compare: this gives
-// retail's compare, because both casts get new SSA names; an unsigned index or count alone does not. 4, a search of 50 sets
-// of "used" marks on that form, 5, named temporaries, and 6, twelve loops with four of those sets: no match.
-// The slots and the registers exclude each other here. operator= and intrusive_ptr_release expanded late give retail's
-// slots, but then the value kept over the assignment and the value read from the other pointer have the same spill cost
-// (5080), and the allocator gives r3 to the first. In the form below the rounding of the block frequencies makes the
-// kept value cheaper (5070), it is coloured second and gets r2 as in retail.
+// Destroys the textures that only this list still uses. The exchange and the release are in an inline member, because GCC
+// numbers the temporaries of an inlined function in reverse order, and retail's stack slots show one such reversal more.
+// The name of that member is inferred. Both casts give retail's operand order in the compare of index and count.
 void MenuMgr::RemoveUnusedTexture()
 {
     unsigned int count = textures.size();
     for (unsigned int i = 0; static_cast<int>(i) < static_cast<int>(count); ++i) {
         if (textures[i]->counter.references == 2) {
             --count;
-            std::swap(textures[i], textures[count]);
-            textures[count].reset();
+            removeTexture(i, count);
             --i;
         }
     }

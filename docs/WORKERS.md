@@ -195,6 +195,9 @@ one hint of any kind per function, with a comment that names it as one.
 Before creating a file under `src/game/`, check that the name is free. Never
 overwrite a file that holds matching functions; choose another name.
 
+Never delete a file in `src/game`. If a match needs another function of an existing file,
+edit that file and keep every match in it. If a file looks unused or unknown, report it.
+
 GCC decides which calls it expands for a whole compiled file, and retail's files
 held many classes each; read [UNITS.md](UNITS.md). A function that expands other
 calls than retail may only miss its neighbours. Try it once in a scratch file

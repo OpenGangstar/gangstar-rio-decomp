@@ -15,6 +15,11 @@
 // an allocator base for the text pointer, and the string helpers marked as used, one and two at a time.
 // Round 8: the string of the original libstdc++ 4.4.3 headers in a scratch copy gives 1512 to 2136 bytes with four
 // settings of the inliner, so its layers do not explain the order.
+// Round 9, four attempts. The dump of the block reordering pass shows equal frequencies within each group: 580 for the null
+// errors, 4 for the releases, 2 for the length errors. Tried: nine helpers of gameswf and of this function marked as used,
+// one and two at a time (the same 20 words, or other sizes); 18 forms of the loop; a guarded do loop with 14 growth limits
+// (1360 to 2136 bytes), and the same loop with nine settings of the helpers and five limits. None has the right size and
+// another order.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 

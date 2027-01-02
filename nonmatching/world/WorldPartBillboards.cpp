@@ -5,7 +5,8 @@
 // unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 2764 bytes, retail has 2712. All 60 calls agree in number and kind; their order in the image differs.
+// NONMATCHING: 2728 bytes, retail has 2712. +0x000 to +0x078 agree but for literal offsets, with retail's epilogue at +0x048.
+// The table and the list of differences are from round 12, when the text gave 2764 bytes.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
 // numbers and stack offsets, both by a sequence comparison against the whole function):
 //   +0x000 tests at the start                 same  90%, shape  90%
@@ -41,6 +42,17 @@
 //   these sets: the header is still copied. Sizes from 2596 to 2944, none 2712.
 // - Four forms of the direction, five of the loop: -fno-tree-ch, used only as a diagnosis, gives 2592 bytes and the test of
 //   the loop still stands twice. The copy is therefore not made by the pass for loop headers alone.
+// Round 13, six attempts. The counts are unmatched instructions of both sides, with registers / without them; the text of
+// round 12 had 444 / 198, this text has 445 / 173.
+//   1. 24 forms of the early return with the camera read through operator->: none better.
+//   2. The camera read once through get() in front of getAbsolutePosition(). With two returns, as here, the entry agrees and
+//      'this' stays in r7. With one joined test the size is 2712, but the return is not in line (404 / 180).
+//   3. 13 forms of the distance and side tests: no change, or 2864 bytes with a named bool.
+//   4. 24 forms of the tests for a turned camera and for the segment. With unknown_108 tested first, GCC puts the increment in
+//      front of the test of the loop as retail does (2744 bytes, 387 / 133), but retail tests the turned camera first, so that
+//      order is not kept.
+//   5. The flag test without "== flag", with seven forms of safeAcos() and 20 limits: 2560 to 3376 bytes, none better.
+//   6. 12 forms with nested tests in front of "continue": 2804 to 2912 bytes, none better.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -539,10 +551,12 @@ static inline float safeAcos(float value)
 __attribute__((used)) inline void WorldPart::updateBillboards()
 {
     glitch::scene::CSceneManager *const scene = Application::s_application->device->getSceneManager();
-    if (!scene->getActiveCamera().get() || billboards.empty())
+    if (!scene->getActiveCamera().get())
+        return;
+    if (billboards.empty())
         return;
 
-    const vector3df position = scene->getActiveCamera()->getAbsolutePosition();
+    const vector3df position = scene->getActiveCamera().get()->getAbsolutePosition();
     const vector3df &target = scene->getActiveCamera()->getTarget();
     vector3df direction(target.X - position.X, target.Y - position.Y, 0.0f);
     direction.normalize();

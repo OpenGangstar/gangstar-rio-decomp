@@ -9,6 +9,11 @@
 // same shape, moved blocks; 0x144c to 0x1a1b (nodes) same shape, other registers; the rest (cold blocks) same
 // blocks in another order. Unsigned indexes in any one of the 15 loops, and leaving out the library's destroy
 // loop for any set of the element types, are all further from retail.
+// Round 9, three attempts: an explicit instance of vector<unsigned short>::size(), which retail shares, brings the code
+// closer (616 instead of 670 differing lines of the listing). The shared size() of the other vectors and the shared
+// destructors change nothing. 44 forms of the triangle loop (unsigned indexes, without the two references, with a
+// named count, a pointer or a reference to the vector) and 13 forms of the other material loops are further away. In
+// retail the loop has one register for the start that size() read and a copy of it for operator[].
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -216,6 +221,8 @@ size_t vector<unsigned short>::_M_check_len(size_t count, const char *message) c
 template void vector<unsigned short>::resize(size_t, unsigned short);
 template void vector<TriangleUID>::_M_insert_aux(iterator, const TriangleUID &);
 
+// Retail shares this copy of size() at 0x452ed4.
+template size_t vector<unsigned short>::size() const;
 extern template void vector<PhysicMesh>::_M_fill_insert(iterator, size_t, const PhysicMesh &);
 extern template void vector<Intersection>::_M_fill_insert(iterator, size_t, const Intersection &);
 extern template void vector<MaterialMesh>::_M_fill_insert(iterator, size_t, const MaterialMesh &);

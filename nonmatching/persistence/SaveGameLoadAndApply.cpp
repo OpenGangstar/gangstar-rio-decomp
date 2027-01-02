@@ -16,6 +16,10 @@
 // The order of the blocks: a replay of the heap of GCC's block reordering gives the order of retail when the
 //   body of TWEP, TCOV or PCUS has twice its estimated frequency, or is not a block of its own.
 // Round 8, attempts: the head 4, the order of the cases 2, the frequencies of the blocks 4.
+// Round 9, three attempts on the frequencies: the three parts of PCUS as an unrolled loop, as in SampleAndSave, makes the
+//   frame 24 bytes smaller than retail's, so they are three statements here. The tests of TWEP, TSAV, TCOV, TMOT,
+//   THEL and PCUS with continue, a named result, an early break or the read inside the condition (33 variants) leave the
+//   first different block where it is. An early break in all seven tutorial cases makes one more section exact (40).
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
 // Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
 // other classes are partial; members called unknown_* have no confirmed meaning.

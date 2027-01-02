@@ -10,6 +10,12 @@
 // push_back did not move them either.
 // Round 8, two attempts: the real libstdc++ 4.4.3 headers give the same size and the same place of the calls.
 // Explicit instances of size(), max_size(), push_back, _M_insert_aux and _M_check_len do not help.
+// Round 9, five attempts. The extra instructions follow from the list that keeps the calls. No size limit is the
+// cause: GCC inlines the three push_back calls in the order legs, head, torso, and the last one keeps an unscaled
+// frequency (0.01), so that its size() calls count as unlikely. Retail inlined the legs list last. The order is
+// a tie in the inliner's heap. A small function around push_back moves the calls to the head list; the
+// constructor and destructor of CustomShop, the shared instances, the real library headers, a helper for any
+// subset of the lists and other forms of the loops never move them to the legs list.
 #include <stddef.h>
 
 extern "C" {

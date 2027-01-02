@@ -31,6 +31,16 @@
 //    material is one pseudo register of frequency 5457 against 4156 for the turret pointer. In retail the value that the
 //    name tests read and the one that the release reads must be two pseudo registers; here copyrename joins them.
 //    A local pointer for the name tests does not separate them (2804 bytes).
+// Round 13, six attempts. This draft now has the helper with the early return, which puts the cold blocks in order.
+// For the registers it is enough that the material weighs less than the turret pointer, one register can stay one (this corrects
+// point 2). The test isTransparent != transparent is estimated at 72 percent. Scratch forms:
+// - Named bools for the name tests and for that test change nothing (2812 bytes each).
+// - The first loop as a function with "used" lowers the 72 to 51 percent, because its block then holds a call: 2820 bytes as in
+//   retail, the material at 3880 against about 4119 for the turret pointer, still coloured first, and 534 words differ.
+// - The same with the name tests in an inline predicate that returns early: the material at 3629, the turret pointer gets r5
+//   as in retail, but 2832 bytes, because the two results of the predicate are not threaded.
+// - The alpha loops as one function called twice: 2904 bytes, with the first loop as a function 2920.
+// Next step: a predicate that is one expression, in the second form.
 
 #define VEHICLE_EXPANDS_MATERIAL_RELEASE
 #define VEHICLE_FORWARDS_TO_RENDERER
@@ -52,6 +62,19 @@ template glitch::collada::CResFile *boost::intrusive_ptr<glitch::collada::CResFi
 
 template boost::intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 template boost::intrusive_ptr<glitch::video::CMaterial> &boost::intrusive_ptr<glitch::video::CMaterial>::operator=(const intrusive_ptr &other);
+
+// The function and its name are inferred. "used": GCC expands it after the branch estimates, which orders the cold blocks.
+__attribute__((used)) static inline void setTechnique(const boost::intrusive_ptr<glitch::video::CMaterial> &material, const char *technique)
+{
+    const bool solid = material && strcmp(material->getName(), "shadows") != 0
+        && strcmp(material->getName(), "shadows_alpha") != 0;
+    if (!solid)
+        return;
+    const unsigned char id = material->getTechniqueID(technique);
+    if (id != 255)
+        material->technique = id;
+}
+
 void Vehicle::setTransparent(bool transparent, float alpha)
 {
     const char *technique;
@@ -75,12 +98,7 @@ void Vehicle::setTransparent(bool transparent, float alpha)
     if (isTransparent != transparent) {
         for (int i = 0; i < node->getMaterialCount(); ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = node->getMaterial(i);
-            if (material && strcmp(material->getName(), "shadows") != 0
-                && strcmp(material->getName(), "shadows_alpha") != 0) {
-                const unsigned char id = material->getTechniqueID(technique);
-                if (id != 255)
-                    material->technique = id;
-            }
+            setTechnique(material, technique);
         }
         if (unknown_568) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = unknown_568->getMaterial(0);

@@ -375,6 +375,33 @@ public:
         return false;
     }
 
+    // Starts or continues the escape. Returns false when the wanted level only decays.
+    template <class Info> bool updateEscape(double elapsed)
+    {
+        if (canEscape<int>()) {
+            escaping = true;
+            escapeTimer = 0.0;
+            return true;
+        }
+        if (escaping) {
+            if (getEffectiveWantedLevel() > lowestLevel) {
+                if (escapeTimer < levelDurations[wantedLevel]) {
+                    CHudManager::getInstance()->wantedMeter->intensity =
+                        1.0 - escapeTimer / levelDurations[wantedLevel];
+                    escapeTimer += timerModifier * elapsed;
+                } else {
+                    wantedPoints = 0;
+                    wantedLevel = 0;
+                    Character::s_hasCopsTargetLastKnowPosition = false;
+                    AchievementManager::getInstance()->recordBadgesEscaped(1);
+                    escaping = false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
     static bool s_bTutoWantedLevel;
     static WantedLevelManager *sWlm;
 
@@ -401,43 +428,33 @@ private:
     int highestLevel;
 };
 
-// The offline copy that this instance keeps makes GCC expand the call late, which gives the block order of retail.
+// The offline copies that these instances keep make GCC expand the calls late, which gives the block order of retail.
 template bool WantedLevelManager::canEscape<int>() const;
+template bool WantedLevelManager::updateEscape<int>(double);
 
-// NONMATCHING: 572 bytes as in retail; 3 instructions are elsewhere. The second test of `escaping` stands in front of the
-// decay timer; retail has it in front of the escape. canStart() with the last two conditions moves it to the right place,
-// but then the decay timer comes first. Also tried: 17 forms of the start condition, both orders of every branch, and
-// comparisons through references, which gave the block order of incrementMayhemPoints().
-// Round 12: the function uses no library containers. One attempt with the nesting of Miami Vindication and an inline
-// helper with early returns for the timers gave 580 bytes.
+// NONMATCHING: 572 bytes as in retail; 3 of 143 words differ. At +0x134 retail branches to the load of the wanted level at
+// +0x180 and this code to the same load at +0xd4, at +0x150 retail has blt and this code bmi (retail tests >= there, but
+// with >= in the source GCC exchanges the two branches), and the operands of one vmla at +0x214 are exchanged.
+// The block order depends on the two nested helpers: with both of them GCC estimates that the second test of `escaping`
+// leads to the escape often enough to put the escape behind it.
+// Earlier rounds: 17 forms of the start condition, both orders of every branch, comparisons through references, the
+// nesting of Miami Vindication. The function uses no library containers.
+// Round 13, six attempts (the limit): the start condition as a plain test, a named bool, an inline member and a used member;
+// forms of canEscape(); __builtin_expect at each test; late helpers for the decay, the timers and the start; helpers
+// that return whether the escape goes on; and 50 forms of updateEscape(), of which this is the best.
 void WantedLevelManager::update(double elapsed)
 {
     if (!levelChanged) {
-        if (canEscape<int>()) {
-        escaping = true;
-        escapeTimer = 0.0;
-        } else if (escaping) {
-        if (getEffectiveWantedLevel() > lowestLevel) {
-            if (escapeTimer >= levelDurations[wantedLevel]) {
-                wantedPoints = 0;
+        if (!updateEscape<int>(elapsed)) {
+            if (decayTimer >= levelDurations[0]) {
                 wantedLevel = 0;
+                wantedPoints = 0;
                 Character::s_hasCopsTargetLastKnowPosition = false;
-                AchievementManager::getInstance()->recordBadgesEscaped(1);
-                escaping = false;
+                decayTimer = 0.0;
             } else {
-                CHudManager::getInstance()->wantedMeter->intensity =
-                    1.0 - escapeTimer / levelDurations[wantedLevel];
-                escapeTimer += timerModifier * elapsed;
+                decayTimer += timerModifier * elapsed;
             }
         }
-        } else if (decayTimer >= levelDurations[0]) {
-        wantedLevel = 0;
-        wantedPoints = 0;
-        Character::s_hasCopsTargetLastKnowPosition = false;
-        decayTimer = 0.0;
-    } else {
-        decayTimer += timerModifier * elapsed;
-    }
     } else {
         CHudManager::getInstance()->wantedMeter->intensity = 1.0f;
         escaping = false;

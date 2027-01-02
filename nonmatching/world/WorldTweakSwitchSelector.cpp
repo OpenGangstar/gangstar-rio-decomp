@@ -1,18 +1,24 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 9 of 652 words differ.
+// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 3 of 652 words differ.
 //
 // Sections by retail offset:
 //   0x000-0x190  entry, map lookup, far plane                       exact
-//   0x190-0x34c  first registration and Mapping                     exact but for one compare
-//   0x34c-0x464  first SetRangeDesc                                 exact but for two compares
+//   0x190-0x34c  first registration and Mapping                     exact
+//   0x34c-0x464  first SetRangeDesc                                 exact but for the minimum of two lengths
 //   0x464-0x634  second registration and Mapping                    exact
 //   0x634-0x770  second SetRangeDesc, UpdateSelectors               exact
-//   0x770-0xa30  push_back of new names, string releases, literals  exact but for four compares
+//   0x770-0xa30  push_back of new names, string releases, literals  exact
 //
-// What is left are operand orders only. Six compares of a string's _Rep with the empty one are "cmp r9, r1" or
-// "cmp r9, r5" in retail and have their operands exchanged here, and so has the minimum of the two lengths in the loop
-// of the first SetRangeDesc (three words). They follow the numbers of SSA versions that inlining reuses.
+// What is left is one operand order: the minimum of the two lengths in the loop of the first SetRangeDesc is
+// "cmp r4, r7" with two moves in retail and has its operands exchanged here (+0x3a4, three words). It follows the
+// numbers of SSA versions that inlining reuses.
+//
+// Round 14, six attempts (searches of 32 to 48 forms). The six exchanged compares of a string's _Rep are gone since the
+// distances are limited by a conditional expression instead of std::min(). With std::min() for just one of the two
+// distances the three words above agree, but five of those compares are exchanged again. No effect on that: an explicit
+// instance of vector<string>::size(), "used" on or off for the helpers, accessors for the distances, other forms of the
+// tests, of the range text and of the entry. Dividing farPlane by 100 before the loop also changes which compares agree.
 //
 // Round 13: with the real headers of libstdc++ 4.4.3 the registers of the sizes in all four finds agree, and 9 words
 // are left instead of 16. The cause is one line of the library, "extern template class basic_string<char>", together
@@ -396,12 +402,12 @@ void WorldTweak::SwitchSelector(unsigned int selector)
             char variable[32];
             char range[256];
             sprintf(variable, "lod%d", i);
-            ranges->distances[i] = std::min(farPlane, ranges->distances[i]);
+            ranges->distances[i] = ranges->distances[i] < farPlane ? ranges->distances[i] : farPlane;
             registerInline(variable, &ranges->distances[i]);
             sprintf(range, "[%d,%d]", 0, static_cast<int>(farPlane / 100.0f));
             SetRangeDesc(variable, range, "");
             sprintf(variable, "lod%d(driving)", i);
-            ranges->drivingDistances[i] = std::min(farPlane, ranges->drivingDistances[i]);
+            ranges->drivingDistances[i] = ranges->drivingDistances[i] < farPlane ? ranges->drivingDistances[i] : farPlane;
             registerInline(variable, &ranges->drivingDistances[i]);
             SetRangeDesc(variable, range, "");
         }

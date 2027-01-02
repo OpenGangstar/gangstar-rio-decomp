@@ -5607,7 +5607,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4dcbfc	388	arm	7	25180	vehicles		game	matched	src/game/vehicles/BoatPropeller.cpp
 0x4dcd80	20	arm	7	13924	vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x4dcd94	20	arm	7	12807	vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x4dcda8	1984	arm	7	9980	vehicles		game	pending	
+0x4dcda8	1984	arm	7	9980	vehicles		game	matched	src/game/vehicles/BoatHandleDestruction.cpp
 0x4dd568	96	arm	7	7445	vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x4dd5c8	84	arm	7	26833	vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x4dd61c	16	arm	7	7657	vehicles		game	matched	src/game/vehicles/Car.cpp
@@ -7575,7 +7575,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x575920	156	arm	7	13202	characters		game	matched	src/game/characters/Character.cpp
 0x5759bc	148	arm	7	22533	characters		game	matched	src/game/characters/Character.cpp
 0x575a50	324	arm	7	19567	characters		game	matched	src/game/characters/Character.cpp
-0x575b94	368	arm	7	30325	characters		game	pending	
+0x575b94	368	arm	7	30325	characters		game	matched	src/game/characters/CharacterSetDestinationFromAIDestination.cpp
 0x575d04	800	arm	7	29983	characters		game	pending	
 0x576028	688	arm	7	456	characters		game	matched	src/game/characters/Character.cpp
 0x5762d8	1976	arm	7	15490	characters		game	pending	
@@ -7618,7 +7618,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57a21c	32	arm	7	19844	characters		game	matched	src/game/characters/Character.cpp
 0x57a23c	84	arm	7	29833	characters		game	matched	src/game/characters/Character.cpp
 0x57a290	708	arm	7	3126	characters		game	matched	src/game/characters/CharacterReload.cpp
-0x57a554	344	arm	7	1700	characters		game	pending	
+0x57a554	344	arm	7	1700	characters		game	matched	src/game/characters/CharacterReloadWeaponImmediately.cpp
 0x57a6ac	32	arm	7	13306	characters		game	matched	src/game/characters/Character.cpp
 0x57a6cc	20	arm	7	25865	characters		game	matched	src/game/characters/Character.cpp
 0x57a6e0	1136	arm	7	6453	characters		game	matched	src/game/characters/CharacterCalculateRotation.cpp
@@ -7717,7 +7717,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5832a4	196	arm	7	32518	characters		game	matched	src/game/characters/CharacterDoors.cpp
 0x583368	40	arm	7	10803	characters		game	matched	src/game/characters/Character.cpp
 0x583390	1060	arm	7	20379	characters		game	pending	
-0x5837b4	584	arm	7	25828	characters		game	pending	
+0x5837b4	584	arm	7	25828	characters		game	matched	src/game/characters/CharacterMoveOutOfVehicle.cpp
 0x5839fc	40	arm	7	13893	characters		game	matched	src/game/characters/Character.cpp
 0x583a24	472	arm	7	8182	characters		game	matched	src/game/characters/Character.cpp
 0x583bfc	56	arm	7	30407	characters		game	matched	src/game/characters/Character.cpp
@@ -8087,7 +8087,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5ba4d4	576	arm	7	26768	ui		game	matched	src/game/ui/MenuMgrDestructor.cpp
 0x5ba714	528	arm	7	16128	ui		game	matched	src/game/ui/MenuMgrLoadFlash.cpp
 0x5ba924	76	arm	7	27938	ui		game	matched	src/game/ui/MenuMgrUnload.cpp
-0x5ba970	560	arm	7	17344	ui		game	pending	
+0x5ba970	560	arm	7	17344	ui		game	matched	src/game/ui/MenuMgrRemoveUnusedTexture.cpp
 0x5baba0	336	arm	7	25919	ui		game	matched	src/game/ui/MenuMgrPreloadGlyphs.cpp
 0x5bacf0	76	arm	7	742	ui		game	matched	src/game/ui/isFlash.cpp
 0x5bad3c	580	arm	7	19387	ui		game	matched	src/game/ui/MenuMgrGetFlash.cpp

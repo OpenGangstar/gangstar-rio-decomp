@@ -55,6 +55,11 @@ inline int operator-(const __normal_iterator<Pointer, Container> &a, const __nor
 
 namespace std {
 
+template <typename Iterator>
+inline int __distance(Iterator first, Iterator last) { return last - first; }
+template <typename Iterator>
+inline int distance(Iterator first, Iterator last) { return std::__distance(first, last); }
+
 template <typename T>
 inline void swap(T &a, T &b)
 {
@@ -67,12 +72,17 @@ template <typename InputIterator, typename OutputIterator>
 OutputIterator copy(InputIterator first, InputIterator last, OutputIterator result);
 
 template <typename InputIterator, typename T>
-inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result)
+inline T *uninitialized_copy(InputIterator first, InputIterator last, T *result)
 {
     T *current = result;
     for (; first != last; ++first, ++current)
         ::new (static_cast<void *>(&*current)) T(*first);
     return current;
+}
+template <typename InputIterator, typename T>
+inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result)
+{
+    return std::uninitialized_copy(first, last, result);
 }
 
 template <typename T, typename Alloc>
@@ -110,7 +120,7 @@ private:
     void _M_range_insert(iterator position, iterator from, iterator to)
     {
         if (from != to) {
-            const unsigned int count = to - from;
+            const unsigned int count = std::distance(from, to);
             if ((unsigned int)(storage_end - last) >= count) {
                 const unsigned int elems_after = end() - position;
                 iterator old_finish(last);
@@ -368,6 +378,8 @@ public:
     glitch::core::rect<float> bounds;
 };
 
+// Retail has a shared copy of this member (0x40c34c).
+template int __gnu_cxx::operator-(const PointList::iterator &, const PointList::iterator &);
 template float Vector3::getLength() const;
 template Vector3 &Vector3::operator/=(float);
 
@@ -438,10 +450,9 @@ private:
     float arrival_distance_squared;
 };
 
-// Not matching yet: 1528 bytes in both, 11 of 382 words differ, all in the inlined range insert.
+// Not matching yet: 1528 bytes in both, 10 of 382 words differ, all in the inlined range insert.
 // 1. +0x384: retail keeps the size of the inserted range in r0 and the free room in r1; here the two are swapped.
-// 2. +0x540: retail compares "last" with the position (cmp r1, r6), here the operands are the other way round.
-// GCC orders both by the numbers that it gives to the values, so other declarations and accessors move them.
+// GCC orders them by the numbers that it gives to the values, so other declarations and accessors move them.
 // Proved: hasPath() and getLastIndex() (both names inferred) and the explicit instances of getLength and /= are
 // needed for the block order and the late divisions. Tried on the insert: 29 combinations of named room, end(),
 // a finish accessor, std::distance, reference parameters and a dispatch helper.
@@ -453,6 +464,10 @@ private:
 // all of them the two registers of the first difference. Alone, the real headers give 1604 bytes, because GCC expands
 // more; explicit instances of copy, copy_backward, size, _M_check_len and erase give 1552, also with operator- 1804.
 // Attempts in round 13: six.
+// Round 14, four attempts (searches of 32 to 48 forms): std::distance() for the number of elements, the library's two
+// layers under __uninitialized_copy_a() and an explicit instance of the iterator's operator-() together settle the compare
+// of "last" with the position at +0x540. An instance of size() gives 1552 bytes. No effect on the two registers: eleven
+// forms of the room test, four of the counts, and the order, names and nesting of the statements around the insert.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

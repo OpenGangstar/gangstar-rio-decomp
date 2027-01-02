@@ -24,6 +24,10 @@
 // shares. The test of length gets 50 percent because the token block is not dominated by it, so the call heuristic
 // counts only for !skipEmpty. A positive test of a count, which gives the block about 0.5, gives 1,056 bytes, so the
 // frequency alone is not the cause.
+// Round 12 (two sets): the string cures do not help. Explicit instances of _M_dispose and ~basic_string, _M_dispose outside
+// the class, and the file without "extern template", with limits of 435, 470 and 520, give the same code or more
+// differences. Thirteen forms of the condition and of the match block (predicates inside "||", a conditional expression,
+// a comparison of the pointers, continue) also give the same code or more differences.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 

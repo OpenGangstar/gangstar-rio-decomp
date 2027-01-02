@@ -8895,6 +8895,29 @@
         ".LC0": "0xd36a00"
       }
     },
+    "characters-CharacterMoveOutOfVehicle": {
+      "source": "src/game/characters/CharacterMoveOutOfVehicle.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character16moveOutOfVehicleEv": {
+          "address": "0x5837b4",
+          "kind": "code"
+        }
+      }
+    },
     "characters-CharacterNotifyAttacked": {
       "source": "src/game/characters/CharacterNotifyAttacked.cpp",
       "flags": [
@@ -9200,6 +9223,29 @@
         }
       }
     },
+    "characters-CharacterReloadWeaponImmediately": {
+      "source": "src/game/characters/CharacterReloadWeaponImmediately.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character23reloadWeaponImmediatelyEv": {
+          "address": "0x57a554",
+          "kind": "code"
+        }
+      }
+    },
     "characters-CharacterScene": {
       "source": "src/game/characters/CharacterScene.cpp",
       "flags": [
@@ -9252,6 +9298,29 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd4f9dc",
         "_ZN6glitch5video15lowerReferencesEPKNS0_9CMaterialEi": "0x386c78",
         "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
+    "characters-CharacterSetDestinationFromAIDestination": {
+      "source": "src/game/characters/CharacterSetDestinationFromAIDestination.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character31setDestinationFromAIDestinationEv": {
+          "address": "0x575b94",
+          "kind": "code"
+        }
       }
     },
     "characters-CharacterSetProperty": {
@@ -53782,6 +53851,36 @@
         ".LC0": "0xd5126c"
       }
     },
+    "ui-MenuMgrRemoveUnusedTexture": {
+      "source": "src/game/ui/MenuMgrRemoveUnusedTexture.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7MenuMgr19RemoveUnusedTextureEv": {
+          "address": "0x5ba970",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd51f4c",
+        "_ZN6glitch15lowerReferencesEPKNS_16ReferenceCounterEi": "0x386c78",
+        "_ZN6glitch15raiseReferencesEPKNS_16ReferenceCounterEi": "0x386c40"
+      }
+    },
     "ui-MenuMgrRender": {
       "source": "src/game/ui/MenuMgrRender.cpp",
       "flags": [
@@ -59908,6 +60007,40 @@
         ".LC2": "0xdc4ee0",
         ".LC3": "0xd436a8",
         "_ZN5boost13intrusive_ptrIN6glitch7collada14CRootSceneNodeEEC1Ev": "0x51d348"
+      }
+    },
+    "vehicles-BoatHandleDestruction": {
+      "source": "src/game/vehicles/BoatHandleDestruction.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN4Boat18_handleDestructionEi": {
+          "address": "0x4dcda8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd437e0",
+        ".LC3": "0xd4355c",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18ISceneNodeAnimatorEEptEvE19__PRETTY_FUNCTION__": "0xd44c88",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": "0xd44c2c",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd44b84",
+        "_Z10startSoundP12SoundManagerPKcRKN6glitch4core8vector3dIfEEbbf": "0x51d268",
+        "__sync_add_and_fetch_4": "0x386c40"
       }
     },
     "vehicles-BoatLoadExtraNodeElements": {

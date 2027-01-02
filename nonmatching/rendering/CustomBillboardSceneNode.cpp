@@ -1,7 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Unfinished: CustomBillboardSceneNode::onAnimate, 2 of 318 words differ. In the product
 // forward x right, retail multiplies forward.X * right.Z and forward.X * right.Y with the
-// forward operand first. The destructors match in src/game/rendering/CustomBillboardDestructor.cpp.
+// forward operand first. Round 7: 6 attempts, searches of 17 to 46 forms, limit reached. GCC orders the factors by SSA
+// number, and the sra pass takes the numbers of its PHI results from the released names. Retail needs forward.X below
+// right.Y and right.Z, and these below forward.Y and forward.Z. Here right takes the last three released names (43, 195,
+// 268) and forward gets new ones, 378 to 380. One more low number released before those three would give retail's order.
+// Tried without effect on that: the forms of both vectors, crossProduct, normalize, the assignments, the quaternion
+// and the animation code.
+// The destructors match in src/game/rendering/CustomBillboardDestructor.cpp.
 // Other matching functions: src/game/rendering/CustomBillboardSceneNode.cpp.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/CustomBillboardSceneNode.cpp.
@@ -139,7 +145,8 @@ private:
 class quaternion {
 public:
     explicit quaternion(const CMatrix4<float>& matrix) { *this = matrix; }
-    quaternion& operator=(const CMatrix4<float>& m);
+    // Retail has a shared copy of this function, so GCC expands it late, after the branch estimates.
+    __attribute__((used)) quaternion& operator=(const CMatrix4<float>& m);
     quaternion& normalize();
 
 private:
@@ -149,7 +156,7 @@ private:
 inline quaternion& quaternion::normalize()
 {
     const float length = X * X + Y * Y + Z * Z + W * W;
-    if (__builtin_expect(length != 0.0f, 1)) {
+    if (length != 0.0f) {
         const float scale = reciprocal_squareroot(length);
         X *= scale;
         Y *= scale;

@@ -9,6 +9,12 @@
 // which retail places first. Retail must reach it in less than 42 percent of the cases in which FLAG_USED is not set, here
 // 50 percent. Joined conditions with "else" raise the estimate to 892 (same 15 words), two separate conditions
 // give 428 bytes, and contains() with "used" weighs every comparison 61 percent, which turns all branches round (412).
+// Round 13, six attempts. The cause is confirmed: when the test of TAB_HOVERED is the body of a helper that is called in
+// the "else" and not expanded early, its block is estimated at 345 (29 percent, because it starts with a call), and all
+// blocks stand in the order of retail. But GCC then keeps the call ("call is unlikely and code size would grow": 7
+// instructions, growth 2 to 4), which gives 404 or 412 bytes. The helper must be expanded late and without growth. The whole block
+// in a late helper estimates the test at 61 percent (49 words), separate returns give 380 bytes, one helper with a result
+// for both buttons 412, and one helper without a result in both branches 396.
 class LevelObject;
 
 class ASprite;

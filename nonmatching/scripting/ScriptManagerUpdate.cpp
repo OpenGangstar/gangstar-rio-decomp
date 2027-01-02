@@ -17,6 +17,9 @@
 // a counter, one test of the flag), and the tutorial with equals(const T &, const T &) as in setState(), in line and as a
 // helper, do not give both ranges. equals() lowers the Power A tutorial to 14..20; !equals(flag, true) gives 54 and 43, in
 // range, but 4468 bytes, as the constant 0 is then no longer shared.
+// Round 9, three attempts: 22 combinations of helpers marked as used, so that GCC expands them after branch prediction (45
+// words at best, with the same two sections open), 50 forms of the two loops and of the test for waits, and a helper
+// areFinished() for the finished missions in 20 forms (80 words or other sizes).
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 
