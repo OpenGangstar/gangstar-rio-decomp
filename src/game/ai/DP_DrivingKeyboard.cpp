@@ -198,15 +198,29 @@ public:
     static Application *s_application;
 };
 
+namespace glitch {
+namespace video {
+class IVideoDriver;
+}
+}
+
 class DebugProfile {
 public:
+    virtual void activate();
+    virtual void deactivate();
     virtual void showHelp();
     virtual void onKeyboardInput(const glf::KeyboardEvent &event);
+    virtual void draw(glitch::video::IVideoDriver *driver);
+    virtual void draw2D(glitch::video::IVideoDriver *driver);
 };
 
 class DP_Driving : public DebugProfile {
 public:
+    // First, so that the vtable belongs to this file: the other three are in DP_Driving.cpp.
     virtual void onKeyboardInput(const glf::KeyboardEvent &event);
+    virtual void activate();
+    virtual void deactivate();
+    virtual void showHelp();
 
 private:
     enum { SELECTION_COUNT = 5 };

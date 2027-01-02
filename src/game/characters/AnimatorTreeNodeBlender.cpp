@@ -149,5 +149,4 @@ typedef AnimatorTreeNodeBlender<SetBlender, AnimatorTreeNodeSet> NestedSetBlende
 typedef AnimatorTreeNodeTrackBlender<SetBlender, NestedSetBlender> SetTrackBlender;
 
 template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet>;
-template class AnimatorTreeNodeBlender<SetBlender, AnimatorTreeNodeSet>;
 template class AnimatorTreeNodeBlender<SetTrackBlender, AnimatorTreeNodeSnapShot>;

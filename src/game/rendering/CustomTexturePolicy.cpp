@@ -95,10 +95,37 @@ struct SPolicyData {
     glf::ReadWriteMutexLock lock;
 };
 
-class CDefaultTexturePolicy {
+// Return types are not part of the names: void stands where the type is unknown.
+class ITexturePolicy {
+public:
+    virtual ~ITexturePolicy() {}
+    virtual void getMipmapCountToSkip(const ITexture *texture) const = 0;
+    virtual bool useOnlySmallSubstitute(const ITexture *texture) const = 0;
+    virtual void addToStreamingQueueOnLoad(const ITexture *texture) const = 0;
+    virtual bool useTextureStreaming(const ITexture *texture) const = 0;
+    virtual int getMipmapCountForSubstitute(const ITexture *texture) const = 0;
+    virtual void getMipmapNumberForSubstitute(const ITexture *texture) const;
+    virtual void customSubstitute(const ITexture *texture) const = 0;
+    virtual void add(ITexture *texture) = 0;
+    virtual void remove(ITexture *texture) = 0;
+    virtual void touch(ITexture *texture) = 0;
+    virtual void clearSpace(unsigned int size) = 0;
+};
+
+class CDefaultTexturePolicy : public ITexturePolicy {
 public:
     explicit CDefaultTexturePolicy(CTextureMemoryPoolManager *manager);
     virtual ~CDefaultTexturePolicy() { delete data; }
+    virtual void getMipmapCountToSkip(const ITexture *texture) const;
+    virtual bool useOnlySmallSubstitute(const ITexture *texture) const;
+    virtual void addToStreamingQueueOnLoad(const ITexture *texture) const;
+    virtual bool useTextureStreaming(const ITexture *texture) const;
+    virtual int getMipmapCountForSubstitute(const ITexture *texture) const;
+    virtual void customSubstitute(const ITexture *texture) const;
+    virtual void add(ITexture *texture);
+    virtual void remove(ITexture *texture);
+    virtual void touch(ITexture *texture);
+    virtual void clearSpace(unsigned int size);
 
 protected:
     SPolicyData *data;

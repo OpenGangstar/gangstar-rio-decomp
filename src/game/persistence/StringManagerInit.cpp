@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1100
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=847
 // StringManager::init, apart from the other sources of the class because it needs the complete
 // library containers. Retail inlined _M_mutate only in the innermost loop, because the growth
-// limit of the complete file was reached there; the two parameters set the same limit here.
+// limit of the complete file was reached there; the fitted parameter sets the same limit here.
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING
 #include "../core/LibraryContainers.h"

@@ -118,6 +118,7 @@ class MaterialMesh {
 
 class PhysicMesh {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) PhysicMesh(const PhysicMesh &other)
         : header(other.header), materials(other.materials), positions(other.positions), unknown_20(other.unknown_20)
     {

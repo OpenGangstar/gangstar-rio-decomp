@@ -85,12 +85,27 @@ typedef boost::intrusive_ptr<gui::ICursorControl> ICursorControlPtr;
 typedef boost::intrusive_ptr<gui::IGUIEnvironment> IGUIEnvironmentPtr;
 typedef boost::intrusive_ptr<scene::IMeshCache> IMeshCachePtr;
 
+class IOSOperator;
+class IResourceManager; // name inferred
+namespace collada {
+struct SSkin;
+struct SSkinCache;
+class ISkinTechnique; // name inferred
+}
+
 class CIrrFactory {
 public:
     virtual ~CIrrFactory();
     virtual IFileSystemPtr createFileSystem(glf::Fs &fs);
     virtual ISceneManagerPtr createSceneManager(const IVideoDriverPtr &driver, const IFileSystemPtr &fileSystem,
                                                 const ICursorControlPtr &cursor, const IGUIEnvironmentPtr &gui);
+    // The return types of these four are inferred from the names.
+    virtual IGUIEnvironmentPtr createGUIEnvironment(const IFileSystemPtr &fileSystem, const IVideoDriverPtr &driver,
+                                                    const boost::intrusive_ptr<IOSOperator> &osOperator);
+    virtual IResourceManager *createResourceManager();
+    virtual collada::ISkinTechnique *createSoftwareSkinTechnique(collada::SSkin &skin, collada::SSkinCache &cache);
+    virtual collada::ISkinTechnique *createHardwareMatrixSkinTechnique(collada::SSkin &skin,
+                                                                       collada::SSkinCache &cache);
 };
 
 }

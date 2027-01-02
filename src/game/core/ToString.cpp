@@ -93,5 +93,6 @@ GameString ToString(const T &value)
     return GameString(stream.str().c_str());
 }
 
+// Retail has these instances as separate functions.
 template GameString ToString<int>(const int &value);
 template GameString ToString<double>(const double &value);

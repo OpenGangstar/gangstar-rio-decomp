@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1700
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1299
 //
-// The inlining limits are fitted, and only the matching bytes support them. Retail used up the budget of its large file
-// between the release of the animator in Load and the releases of the two nodes found by name, which stay calls. Any
-// tested limit from 1650 to 1750 gives the same code; 1760 does not.
+// The inlining limit is fitted, and only the matching bytes support it. Retail used up the budget of its large file
+// between the release of the animator in Load and the releases of the two nodes found by name, which stay calls. The
+// limits 1252 and 1347 give the same code; 1251 and 1348 do not.
 //
 // Vehicle::Load, apart from Vehicle.cpp because it uses the library containers and the vehicle record.
 // The Miami Vindication version was the starting point.

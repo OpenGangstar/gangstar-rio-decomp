@@ -2,6 +2,8 @@
 // The class views follow CLightFactory.cpp.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
+#include "ColladaFactory.h"
+
 // The parts of boost's intrusive_ptr that this file uses. Its checked operator->
 // reports the original header path.
 namespace boost {
@@ -54,7 +56,7 @@ inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
 }
 void intrusive_ptr_release(const IReferenceCounted *object);
 
-namespace scene {
+namespace collada {
 
 class IMesh : public IReferenceCounted {
 };
@@ -101,27 +103,6 @@ struct SGeometry;
 struct SImage;
 struct SMaterial;
 
-class CColladaFactory {
-public:
-    explicit CColladaFactory(bool unknown_04) : unknown_04(unknown_04) {}
-    virtual ~CColladaFactory();
-    virtual boost::intrusive_ptr<video::ITexture> createImage(const CColladaDatabase &database,
-                                                              video::IVideoDriver *driver, SImage *image);
-    virtual boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(
-        const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, const char *platform,
-        const char *technique, CRootSceneNode *root);
-    virtual boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase &database,
-                                                                  video::IVideoDriver *driver, SMaterial *material,
-                                                                  CRootSceneNode *root);
-    virtual boost::intrusive_ptr<scene::IMesh> createMorph(const CColladaDatabase &database,
-                                                           video::IVideoDriver *driver, SController *controller,
-                                                           CRootSceneNode *root);
-    virtual boost::intrusive_ptr<CRootSceneNode> createScene(const CColladaDatabase &database);
-
-private:
-    bool unknown_04;
-};
-
 }
 }
 
@@ -139,31 +120,22 @@ public:
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SMaterial *material, glitch::collada::CRootSceneNode *root);
-    virtual boost::intrusive_ptr<glitch::scene::IMesh> createMorph(
+    virtual boost::intrusive_ptr<glitch::collada::CMesh> createGeometry(
+        const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
+        glitch::collada::SGeometry *geometry);
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createMorph(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SController *controller, glitch::collada::CRootSceneNode *root);
     virtual boost::intrusive_ptr<glitch::collada::CRootSceneNode> createScene(const glitch::collada::CColladaDatabase &database);
-};
-
-// The meaning of the members is unknown.
-struct BufferConfig {
-    BufferConfig(int unknown_00, bool unknown_04, int unknown_08)
-        : unknown_00(unknown_00), unknown_04(unknown_04), unknown_08(unknown_08)
-    {
-    }
-
-    int unknown_00;
-    bool unknown_04;
-    int unknown_08;
 };
 
 class CLightFactoryVBO : public CLightFactory {
 public:
     CLightFactoryVBO() : CLightFactory(false) {}
     __attribute__((used)) virtual ~CLightFactoryVBO() {}
-    virtual BufferConfig getVertexBufferConfig(const glitch::collada::CColladaDatabase &database,
+    virtual glitch::collada::SBufferConfig getVertexBufferConfig(const glitch::collada::CColladaDatabase &database,
                                                glitch::collada::SGeometry *geometry);
-    virtual BufferConfig getIndexBufferConfig(const glitch::collada::CColladaDatabase &database,
+    virtual glitch::collada::SBufferConfig getIndexBufferConfig(const glitch::collada::CColladaDatabase &database,
                                               glitch::collada::SGeometry *geometry);
 
     __attribute__((used)) static CLightFactoryVBO *getInstance()
@@ -173,14 +145,14 @@ public:
     }
 };
 
-BufferConfig CLightFactoryVBO::getVertexBufferConfig(const glitch::collada::CColladaDatabase &,
+glitch::collada::SBufferConfig CLightFactoryVBO::getVertexBufferConfig(const glitch::collada::CColladaDatabase &,
                                                      glitch::collada::SGeometry *)
 {
-    return BufferConfig(0, false, 6);
+    return glitch::collada::SBufferConfig(0, false, 6);
 }
 
-BufferConfig CLightFactoryVBO::getIndexBufferConfig(const glitch::collada::CColladaDatabase &,
+glitch::collada::SBufferConfig CLightFactoryVBO::getIndexBufferConfig(const glitch::collada::CColladaDatabase &,
                                                     glitch::collada::SGeometry *)
 {
-    return BufferConfig(0, false, 6);
+    return glitch::collada::SBufferConfig(0, false, 6);
 }

@@ -195,6 +195,7 @@ private:
     };
 
     // used: as in retail, GCC expands it only after branch prediction.
+    // Stand-in for callers elsewhere in the retail file: without used GS3DStuff::ChangeMaterialType does not match.
     __attribute__((used)) unsigned int size() const { return entriesEnd - entries; }
 
     static const T Invalid;

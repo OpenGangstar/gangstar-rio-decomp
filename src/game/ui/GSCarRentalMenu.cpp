@@ -597,3 +597,5 @@ void GSCarRentalMenu::askForClosing()
     MenuMgr::getInstance()->EnterShopMenu(false);
     g_openWithIgm = false;
 }
+
+bool GSCarRentalMenu::s_firstBuy = true;

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=6
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Retail reached the unit growth limit here: it expands vector::size() and the string destructor
 // in the loops only. The limit reproduces that.

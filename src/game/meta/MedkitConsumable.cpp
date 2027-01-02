@@ -117,7 +117,7 @@ protected:
 class MedkitConsumable : public ConsumableItem {
 public:
     MedkitConsumable(Player *player);
-    __attribute__((used)) virtual ~MedkitConsumable() {}
+    virtual ~MedkitConsumable() {}
     virtual void use();
 };
 

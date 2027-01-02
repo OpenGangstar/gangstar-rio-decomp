@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=190
-// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=708
+// The inlining limit is fitted and stands for the size of retail's larger source file: without it
 // RadioStationController::~RadioStationController() has 1572 bytes in place of 1176.
 //
 // The destructor of RadioStationController; it needs the library containers in full, while

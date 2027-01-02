@@ -1,6 +1,8 @@
 #ifndef GANGSTAR_RIO_PLAYER_H
 #define GANGSTAR_RIO_PLAYER_H
 
+#include "../world/GameObjectType.h"
+
 typedef __SIZE_TYPE__ size_t;
 
 // Partial reconstruction. Offsets come from the retail functions that access
@@ -1798,6 +1800,7 @@ public:
     LevelObject *rentedAircraft;              // 0xd04
     int oldLevelProgress;                     // 0xd08
     int newLevelProgress;                     // 0xd0c
+    static GameObjectType::Enum sType;
 };
 
 #endif

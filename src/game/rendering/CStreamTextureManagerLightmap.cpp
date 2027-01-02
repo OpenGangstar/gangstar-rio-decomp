@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=240
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
 // Retail reached GCC's inlining limit in the larger source file: the release of a texture is inlined in the second loop
-// and called in the first. The two parameters reproduce that limit.
+// and called in the first. The fitted parameter reproduces that limit.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

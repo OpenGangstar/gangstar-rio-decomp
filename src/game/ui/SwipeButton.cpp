@@ -166,6 +166,7 @@ void SwipeButton::update(double)
     float scaleX = 0.0f;
     float scaleY = 0.0f;
     Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
+    // Fitted branch hint: without it SwipeButton::update does not match.
     if (__builtin_expect(flags & ACTIVE, 1)) {
         TouchScreenBase *touchScreen = TouchScreenBase::s_touchScreenBase;
         TouchRegion region;

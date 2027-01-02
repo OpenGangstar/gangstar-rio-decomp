@@ -501,6 +501,7 @@ unsigned int crcReflect(unsigned int value, char bits);
 // emitting code, because the number of uses of the inlined helpers in the file decides which calls stay calls.
 
 // Deletes every pool and forgets the pool ids.
+// Stand-in for callers elsewhere in the retail file: without used SceneNodeManager::reclaimGarbage does not match.
 extern inline __attribute__((gnu_inline, used)) void SceneNodeManager::tearDown()
 {
     MutexLock lock(sceneNodeManagerMutex);
@@ -510,6 +511,7 @@ extern inline __attribute__((gnu_inline, used)) void SceneNodeManager::tearDown(
     poolIndex.clear();
 }
 
+// Stand-in for callers elsewhere in the retail file: without used SceneNodeManager::reclaimGarbage does not match.
 extern inline __attribute__((gnu_inline, used)) bool SceneNodeManager::manage(int poolID, LevelObject *owner, int count)
 {
     MutexLock lock(sceneNodeManagerMutex);
@@ -532,6 +534,7 @@ extern inline __attribute__((gnu_inline, used)) bool SceneNodeManager::manage(in
 
 // Returns a scene node to its pool. The nodes in use are at the end of the
 // vector.
+// Stand-in for callers elsewhere in the retail file: without used SceneNodeManager::reclaimGarbage does not match.
 extern inline __attribute__((gnu_inline, used)) bool SceneNodeManager::drop(int poolID, glitch::scene::ISceneNode *sceneNode)
 {
     MutexLock lock(sceneNodeManagerMutex);

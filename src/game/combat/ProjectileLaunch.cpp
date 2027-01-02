@@ -236,6 +236,7 @@ public:
         data->center = localCenter;
     }
 
+    // Stand-in for callers elsewhere in the retail file: without used Projectile::launch does not match.
     __attribute__((used)) void WakeUp()
     {
         if ((flags & FLAG_AWAKE) == 0) {
@@ -496,6 +497,7 @@ public:
         W *= scale;
         return *this;
     }
+    // Stand-in for callers elsewhere in the retail file: without used Projectile::launch does not match.
     __attribute__((used)) quaternion& normalize()
     {
         const float length = X * X + Y * Y + Z * Z + W * W;

@@ -203,7 +203,7 @@ public:
 class Radio : public SlideSelector {
 public:
     Radio(ASprite *sprite, const int *frames);
-    __attribute__((used)) virtual ~Radio() {}
+    virtual ~Radio() {}
     virtual void update(double elapsed);
     virtual void processTouch(long touch);
     virtual void processTouchRelease();

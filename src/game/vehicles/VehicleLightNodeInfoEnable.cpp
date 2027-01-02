@@ -5,7 +5,7 @@
 
 #define VEHICLE_CALLS_NODE_CONSTRUCT
 #include "Vehicle.h"
-template boost::intrusive_ptr<ISceneNode>::intrusive_ptr(ISceneNode *);
+// Stand-in for uses elsewhere in the retail file: without it Vehicle::LightNodeInfo::Enable does not match.
 template boost::intrusive_ptr<ISceneNode>::~intrusive_ptr();
 void Vehicle::LightNodeInfo::Enable(bool enabled)
 {

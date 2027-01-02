@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2980 bytes as in retail, 361 words differ (round 44 of w06, near the end of this list). Sections, by retail offset, with the
+// Not matching: 2984 bytes, retail has 2980; 304 words differ (round 46 of w06, near the end of this list). Sections, by retail offset, with the
 // instructions that differ when registers and stack offsets are ignored (the table is from round 10, with 57):
 //   0x000 corners and edge lengths                        2 of 128, one load at another place
 //   0x200 short edge, corner that faces the longest edge  2 of 114, two register copies
@@ -185,6 +185,43 @@
 // calculations of the point (+0x460 and +0x6fc) are exchanged, and so are the cold length tests at +0xa6c and +0xb3c. Calculated:
 // the block behind the flat tests (+0x3fc) has 104 of 900 and needs at least 180, 20% of the entry. That is 26% of the block of the
 // first test in place of 14.5%. With 37% to 39% the frame changes. The goto is not proved to be the source.
+// Round 45 of w06, six attempts (101 builds). New text: 2984 bytes, 308 words (361 before), 597 / 722 equal instructions (565 /
+// 691 before). The blocks now stand in retail's order, except for a tie of two equally cold length tests (+0xa6c and +0xb3c).
+//   1. Cause, calculated with the replay and then built: the block behind the flat tests is not what is too cold, as round 44
+//      says. The default case of the middle corner (+0x368) had 179 of 900, one below the limit of 180. With the test for zero
+//      lengths around the rest and "return false" behind the scope of the list, the exit for zero lengths has 20.7% in place of
+//      39%, and that block 198 of 949, above its limit of 189. This form is not proved to be the source.
+//   2. Without that scope: 26 forms of the flat tests with the references in front of them (328 words at best), both tests joined
+//      to one (647), and 26 forms of the test for zero lengths (328 at best).
+//   3. 8 choices of the returns that lie behind the scope, with the references in front: 402 at best. With this text, 3 further
+//      choices: 621 at best.
+//   4. 36 orders and declarations of end, start, flatMiddle and flatStart: the same code or worse.
+//   5. "if (bodies.empty()) return false;" in place of the flag was not built: retail does not read the list behind push_back().
+// Left: +0x14c; end before start at +0x358 and +0x36c; the base of the corners (here +0x280, retail +0x2a4) and the load at
+// +0x2b0; the address at +0x7c0, where two instructions are too many; two loads of constants or addresses at another place; the
+// tie of +0xa6c and +0xb3c with its stack slots.
+// Round 46 of w06, six attempts (141 builds). New text: two lengths in a loop and the third behind it. 2984 bytes, 304 words (308
+// before), 600 / 720 of 746 equal instructions (597 / 722 before).
+//   1. +0x14c is solved. Retail reads the second length from memory in the loop over the short edges and compares that value
+//      again at +0x268 and +0x274. GCC does so only if it cannot follow the stores of the lengths, as with a loop that writes
+//      them. The constants and the values from +0x200 to +0x264 then have retail's registers too. Of 24 loops this one is the
+//      best, because it also keeps the operands at +0x274. In exchange the comparison of the keys at +0x67c is turned now.
+//   2. The first length is in s6 and retail has it in s12, in front of the coordinates of the first two corners (s8 to s11). GCC
+//      ranks it behind them by its weight, so retail probably has one more use of it, which leaves no instruction.
+//   3. +0x7c0: two registers for the address of the corners (r8 and sl) in place of one. Both come from reload. The text before
+//      round 45 has one register there, with the same expressions, so no expression of this part is the cause. Probably the scope
+//      of round 45 does it: it changes the numbers of GCC's temporaries, and ties between registers go by them.
+//   4. 5 other ways to leave the scope for zero lengths: the same code. A variable for the result: 619. The list behind the
+//      corners, behind the lengths or inside the test: 601 or worse. 8 bodies of the destructor and 15 library forms of the tree,
+//      each with two or three texts: the same code.
+//   5. 30 forms with the flag or the goto, with or without the scope, with other references and with start in front of end: 315
+//      at best.
+//   6. 17 ways to write end and start. Only "start = (middle + 1) % 3; end = (start + 1) % 3" sets end before start at +0x358 and
+//      +0x36c, with retail's registers, but it chains the two divisions (624 words); retail calculates both from middle. Set in
+//      each branch: 2920 bytes.
+// Calculated for the tie of +0xa6c and +0xb3c: the three equally cold tests need weights that fall by one each, for example 18,
+// 17 and 16 (17 each now): first the test at +0xa6c, then the first of the other branch, then its second. Left besides: +0x280,
+// +0x2b0, +0x828.
 // Checked and not the cause of the blocks at +0xa6c and +0xad4: moves of a register to itself, which GCC would delete after the block order.
 // None is left at that point in this function.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
@@ -325,111 +362,115 @@ static inline bool isZero(const vector3df &v)
 // wall. The others are split at the corner that faces the longest edge.
 bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
 {
-    BodyList bodies;
-    vector3df corners[3];
-    corners[0] = cornerPosition(triangle, 0);
-    corners[1] = cornerPosition(triangle, 1);
-    corners[2] = cornerPosition(triangle, 2);
-    float lengths[3];
-    lengths[0] = flatDistanceSQ(corners[0], corners[1]);
-    lengths[1] = flatDistanceSQ(corners[1], corners[2]);
-    lengths[2] = flatDistanceSQ(corners[2], corners[0]);
-    if (lengths[0] == 0.0f && lengths[1] == 0.0f && lengths[2] == 0.0f)
-        return false;
-
-    vector3df a, b, c, d;
-    bool hasWalls = false;
-    for (int shortEdge = 0; shortEdge < 3; ++shortEdge) {
-        if (lengths[shortEdge] < 25.0f) {
-            const vector3df &first = corners[shortEdge];
-            const vector3df &second = corners[(shortEdge + 1) % 3];
-            if (first.v[2] > second.v[2]) {
-                a = first;
-                b = corners[(shortEdge + 2) % 3];
-                c = second;
-                d = corners[(shortEdge + 2) % 3];
-            } else {
-                a = corners[(shortEdge + 2) % 3];
-                b = second;
-                c = corners[(shortEdge + 2) % 3];
-                d = first;
-            }
-            const float x = a.v[0] - b.v[0];
-            const float y = a.v[1] - b.v[1];
-            if (!(x * x + y * y > 1.4210855e-14f))
-                return false;
-            bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            // Without a flag in between, GCC gives the walls behind the loop their weight; see round 44 in the head comment.
-            goto insertBodies;
-        }
-    }
     {
-        // The corner that faces the longest edge.
-        int middle;
-        if (lengths[1] < lengths[0]) {
-            if (lengths[2] < lengths[0])
-                middle = 2;
-            else
-                middle = 1;
-        } else if (lengths[2] < lengths[1]) {
-            middle = 0;
-        } else {
-            middle = 1;
-        }
-        const int end = (middle + 2) % 3;
-        const int start = (middle + 1) % 3;
-        const vector3df flatMiddle = flat(corners[middle]);
-        const vector3df flatStart = flat(corners[start]);
-        if (!isZero(flatDifference(corners[end], corners[middle]))) {
-            if (!isZero(flatStart - flatMiddle)) {
-                // The point of the longest edge above or below the middle corner.
-                // The references stand in front of "point" so that GCC estimates the last test at 50%; see the head comment.
-                const vector3df &endCorner = corners[end];
-                const vector3df &startCorner = corners[start];
-                vector3df point;
-                const vector3df direction = endCorner - startCorner;
-                if (fabsf(direction.v[0]) > fabsf(direction.v[1]))
-                    point = corners[start] + direction * ((corners[middle].v[0] - corners[start].v[0]) / direction.v[0]);
-                else
-                    point = corners[start] + direction * ((corners[middle].v[1] - corners[start].v[1]) / direction.v[1]);
-                if (point.v[2] > corners[middle].v[2]) {
-                    a = corners[end];
-                    b = corners[middle];
-                    b.v[2] = point.v[2];
-                    c = corners[end];
-                    d = corners[middle];
-                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
-                    a = corners[middle];
-                    a.v[2] = point.v[2];
-                    b = corners[start];
-                    c = corners[middle];
-                    d = corners[start];
-                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
-                } else {
-                    a = corners[start];
-                    b = point;
-                    b.v[2] = corners[middle].v[2];
-                    c = corners[start];
-                    d = point;
-                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
-                    a = point;
-                    a.v[2] = corners[middle].v[2];
-                    b = corners[end];
-                    c = point;
-                    d = corners[end];
-                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
+        // The function falls out of the scope of the list only when all lengths are zero. GCC then gives that way less weight; see
+        // round 45 in the head comment.
+        BodyList bodies;
+        vector3df corners[3];
+        corners[0] = cornerPosition(triangle, 0);
+        corners[1] = cornerPosition(triangle, 1);
+        corners[2] = cornerPosition(triangle, 2);
+        float lengths[3];
+        for (int i = 0; i < 2; ++i)
+            lengths[i] = flatDistanceSQ(corners[i], corners[i + 1]);
+        lengths[2] = flatDistanceSQ(corners[2], corners[0]);
+        if (lengths[0] != 0.0f || lengths[1] != 0.0f || lengths[2] != 0.0f) {
+            vector3df a, b, c, d;
+            bool hasWalls = false;
+            for (int shortEdge = 0; shortEdge < 3; ++shortEdge) {
+                if (lengths[shortEdge] < 25.0f) {
+                    const vector3df &first = corners[shortEdge];
+                    const vector3df &second = corners[(shortEdge + 1) % 3];
+                    if (first.v[2] > second.v[2]) {
+                        a = first;
+                        b = corners[(shortEdge + 2) % 3];
+                        c = second;
+                        d = corners[(shortEdge + 2) % 3];
+                    } else {
+                        a = corners[(shortEdge + 2) % 3];
+                        b = second;
+                        c = corners[(shortEdge + 2) % 3];
+                        d = first;
+                    }
+                    const float x = a.v[0] - b.v[0];
+                    const float y = a.v[1] - b.v[1];
+                    if (!(x * x + y * y > 1.4210855e-14f))
+                        return false;
+                    bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                    // Without a flag in between, GCC gives the walls behind the loop their weight; see round 44 in the head comment.
+                    goto insertBodies;
                 }
-                hasWalls = true;
             }
-        }
-        if (!hasWalls)
-            return false;
-    }
+            {
+                // The corner that faces the longest edge.
+                int middle;
+                if (lengths[1] < lengths[0]) {
+                    if (lengths[2] < lengths[0])
+                        middle = 2;
+                    else
+                        middle = 1;
+                } else if (lengths[2] < lengths[1]) {
+                    middle = 0;
+                } else {
+                    middle = 1;
+                }
+                const int end = (middle + 2) % 3;
+                const int start = (middle + 1) % 3;
+                const vector3df flatMiddle = flat(corners[middle]);
+                const vector3df flatStart = flat(corners[start]);
+                if (!isZero(flatDifference(corners[end], corners[middle]))) {
+                    if (!isZero(flatStart - flatMiddle)) {
+                        // The point of the longest edge above or below the middle corner.
+                        // The references stand in front of "point" so that GCC estimates the last test at 50%; see the head comment.
+                        const vector3df &endCorner = corners[end];
+                        const vector3df &startCorner = corners[start];
+                        vector3df point;
+                        const vector3df direction = endCorner - startCorner;
+                        if (fabsf(direction.v[0]) > fabsf(direction.v[1]))
+                            point = corners[start] + direction * ((corners[middle].v[0] - corners[start].v[0]) / direction.v[0]);
+                        else
+                            point = corners[start] + direction * ((corners[middle].v[1] - corners[start].v[1]) / direction.v[1]);
+                        if (point.v[2] > corners[middle].v[2]) {
+                            a = corners[end];
+                            b = corners[middle];
+                            b.v[2] = point.v[2];
+                            c = corners[end];
+                            d = corners[middle];
+                            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                                bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                            a = corners[middle];
+                            a.v[2] = point.v[2];
+                            b = corners[start];
+                            c = corners[middle];
+                            d = corners[start];
+                            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                                bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                        } else {
+                            a = corners[start];
+                            b = point;
+                            b.v[2] = corners[middle].v[2];
+                            c = corners[start];
+                            d = point;
+                            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                                bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                            a = point;
+                            a.v[2] = corners[middle].v[2];
+                            b = corners[end];
+                            c = point;
+                            d = corners[end];
+                            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                                bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                        }
+                        hasWalls = true;
+                    }
+                }
+                if (!hasWalls)
+                    return false;
+            }
 insertBodies:
-    s_triCollisionMap.insert(BodyPair<int, BodyList>(triangle.getValue(), bodies));
-    return true;
+            s_triCollisionMap.insert(BodyPair<int, BodyList>(triangle.getValue(), bodies));
+            return true;
+        }
+    }
+    return false;
 }

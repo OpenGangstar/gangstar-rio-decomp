@@ -442,8 +442,7 @@ private:
     int highestLevel;
 };
 
-// The offline copies that these instances keep make GCC expand the calls late, which gives the block order of retail.
-template bool WantedLevelManager::canEscape<int>() const;
+// The separate copy that this instance keeps makes GCC expand the calls late, which gives the block order of retail.
 template bool WantedLevelManager::updateEscape<int>(const double &);
 
 // applyLevelChange() is a helper of its own because GCC then does not place its block directly in front of the common end.

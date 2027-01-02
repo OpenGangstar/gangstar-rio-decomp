@@ -196,6 +196,7 @@ private:
 
 }
 
+// Stand-ins for instances elsewhere in the retail code: without them GPSManager::GPSManager and 1 more do not match.
 extern template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
 extern template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 

@@ -7,9 +7,13 @@ public:
     virtual int write(const void *data, unsigned int size);
 };
 
-class WriteFileStream {
+class WriteStream {
 public:
-    virtual ~WriteFileStream();
+    virtual int write(const void *data, unsigned int size) = 0;
+};
+
+class WriteFileStream : public WriteStream {
+public:
     virtual int write(const void *data, unsigned int size);
 
 private:

@@ -239,6 +239,26 @@
 //    through the _Rep * and so loads it a second time. By number the best has 22.
 // Next, not built: u6_BRBR0 with _M_is_shared() through the same _Rep_base * as the first test. Then the empty header as
 //    static_cast<_Rep_base *>(&_S_empty_rep()) against the cast from the storage. Scratch: build/workers/w15/r47 (a6.py, a6s.py).
+//
+// Round 48 of w15, six attempts (1, 30, 48, 36, 1 and 31 builds), code unchanged, because this draft still has the fewest unpaired instructions (6).
+// The next best form (c1) has retail's blocks at both joins, but 948 bytes and 20 unpaired.
+// 1. c1 is u6_BRBR0 of round 47 with the shared test through the same _Rep_base *. The count is no longer loaded twice, and both branches are "beq" as
+//    in retail. Three differences are left at each join: the copy of the header (mov r1, r3 at +0x108), the two moves of the empty header on the
+//    empty path (+0x388 and +0x3a4), and the empty header, which is loaded again from the GOT for end()'s comparison where retail still has it in r8.
+//    The cause of the last one: static_cast<_Rep_base *>(&_S_empty_rep()) folds to the address of the storage, so end() has a second name for it.
+// 2. A _Rep_base * of its own, calculated from the characters, for the test for leaked, the test for shared, the store and the length, each alone
+//    and together, with and without the hint: 892 to 1,004 bytes, at best 14 unpaired (only the length, with the hint).
+// 3. The same with begin() and end() apart, where a comparison uses _M_rep() or the converted _Rep_base *: 932 to 1,044 bytes, at best 22.
+// 4. The header by three routes for each use. Characters minus sizeof(_Rep) gives the code of _M_rep(). Only the _Rep_base * from the characters
+//    stays a different value. With it in end()'s comparison (c4_mmcm) GCC writes retail's "mov r1, r3" and "cmp r8, r1" with the empty header
+//    still in r8, but it copies the text pointer too: 1,004 bytes, 28 unpaired.
+// 5. End() compares the address of the header's first member: GCC turns it back into the header, 908 bytes. Only this one form was built.
+// 6. c1 with all types of the two comparisons, the count and the store: 908 to 1,020 bytes, at best 20. Exchanging the two types gives c1's numbers.
+// - The label of the late String constructors stands in front of the first load of the text pointer, not at a join.
+// - None of the 188 objects of rounds 47 and 48 that were searched has retail's tail "mov a, e; mov b, e; b".
+// Open, not built: a header for end() that dom2 cannot relate to the first one (as in 4) and that does not start at the characters, compared with
+//    the same name of the empty header. Whether c1 needs "used" on its two leak functions is not tested either.
+//    Scratch: build/workers/w15/r48 (c1.py to c6.py, scan.py, eq.py).
 
 typedef __SIZE_TYPE__ size_t;
 

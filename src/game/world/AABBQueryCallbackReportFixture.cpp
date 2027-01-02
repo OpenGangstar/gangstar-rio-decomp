@@ -378,7 +378,7 @@ enum EAABBQueryType {
 
 class AABBQueryCallback : public b2QueryCallback {
 public:
-    virtual ~AABBQueryCallback();
+    virtual ~AABBQueryCallback() {}
     virtual bool ReportFixture(b2Fixture *fixture);
 
 private:

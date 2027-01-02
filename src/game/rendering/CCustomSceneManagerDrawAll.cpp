@@ -948,6 +948,8 @@ public:
 
 class CCustomSceneManager : public glitch::scene::CSceneManager {
 public:
+    // First, so that the vtable belongs to the destructor's file, CCustomSceneManager.cpp.
+    virtual ~CCustomSceneManager();
     virtual void drawAll(const boost::intrusive_ptr<glitch::scene::ISceneNode> &root, bool unknown, bool unknown2);
 
 private:

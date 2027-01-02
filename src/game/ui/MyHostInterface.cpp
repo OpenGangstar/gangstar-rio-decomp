@@ -80,11 +80,15 @@ struct FontInfos {
     bool found; // name inferred
 };
 
+struct TextureInfos;
+
 class HostInterface {
 public:
     virtual ~HostInterface() {}
-    virtual glf::IOStream *getFile(const char *name, const char *mode) = 0;
-    virtual bool getFont(const FontDescriptor &descriptor, FontInfos &infos) = 0;
+    virtual bool getFont(const FontDescriptor &descriptor, FontInfos &infos);
+    virtual bool getTexture(const char *name, TextureInfos &infos);
+    virtual glf::IOStream *getFile(const char *name, const char *mode);
+    virtual void logMessage(bool error, const char *message); // The name of the first parameter is a guess.
 };
 
 }
@@ -134,6 +138,7 @@ public:
     __attribute__((used)) virtual ~MyHostInterface() {}
     virtual glf::IOStream *getFile(const char *name, const char *mode);
     virtual bool getFont(const gameswf::FontDescriptor &descriptor, gameswf::FontInfos &infos);
+    virtual bool getTexture(const char *name, gameswf::TextureInfos &infos);
 };
 
 bool MyHostInterface::getFont(const gameswf::FontDescriptor &descriptor, gameswf::FontInfos &infos)

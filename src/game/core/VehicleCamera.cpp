@@ -128,7 +128,7 @@ public:
     virtual void init(LevelObject *target, int unknown);
     virtual void update(float elapsed);
     virtual void enter();
-    __attribute__((used)) virtual void debug(glitch::video::IVideoDriver *) {}
+    virtual void debug(glitch::video::IVideoDriver *) {}
     virtual void goToSide(bool left);
     virtual void lookAt(LevelObject *object);
 

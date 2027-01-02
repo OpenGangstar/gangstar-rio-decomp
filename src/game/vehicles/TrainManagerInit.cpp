@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-ipa-cp -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=900
+// FLAGS: -O3 -fno-ipa-cp -fno-strict-aliasing -fsigned-char --param large-unit-insns=695
 // TrainManager::init: reads the names of the train paths and creates the trains. The library containers follow libstdc++
 // of GCC 4.4.3 and are written out, because retail expands the editing of the path name and the growth of the vector of paths.
 //
@@ -7,7 +7,7 @@
 //   call was there when GCC estimated the branches.
 // - -fno-ipa-cp is a fitted flag. Without it GCC makes a copy of _M_mutate() for the constant last argument and counts its
 //   calls as too rare; retail calls the plain function.
-// - The limit for the unit is fitted and stands for the size of retail's file. 900 and 910 match, 890 and 920 do not.
+// - The limit for the unit is fitted and stands for the size of retail's file. 690 and 700 match, 689 and 701 do not.
 // - The end of the text of a new string comes from a helper that is expanded late and tests for null first.
 // - _S_construct() also compares the allocators, as in libstdc++, and getInstance() returns a local pointer.
 // - The test of the byte swap is "== 0", as in src/game/core/Endian.cpp.

@@ -188,6 +188,7 @@ public:
     virtual void draw2d(const StateMachine *machine) = 0;
     virtual void sleep(const StateMachine *machine);
     virtual void wakeup(const StateMachine *machine);
+    virtual bool isDrawable();
 };
 
 typedef void (*CheatFunction)(bool active);

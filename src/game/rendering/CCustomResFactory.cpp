@@ -7,6 +7,8 @@ extern "C" char *strstr(const char *text, const char *part);
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void operator delete(void *memory);
 
+#include "ColladaFactory.h"
+
 namespace boost {
 
 // The assignment and the destructor are separate functions in retail.
@@ -40,13 +42,8 @@ public:
 }
 
 namespace glitch {
-
-namespace memory {
-enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
-}
-
 namespace core {
-template <class T, memory::E_MEMORY_HINT Hint = memory::EMH_DEFAULT> class SAllocator {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {
 public:
     SAllocator() {}
 };
@@ -55,8 +52,6 @@ public:
 }
 
 namespace std {
-template <class T> struct char_traits;
-
 // The part of the reference counted string that a temporary needs.
 template <class T, class Traits, class Allocator> class basic_string {
     struct _Rep {
@@ -75,7 +70,7 @@ private:
 };
 }
 
-typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char> > GlitchString;
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > GlitchString;
 
 namespace glitch {
 namespace video {
@@ -118,13 +113,6 @@ struct SImage {
     int unknown_00;
     int unknown_04;
     const char *fileName; // Name inferred.
-};
-
-class CColladaFactory {
-public:
-    virtual ~CColladaFactory();
-    virtual boost::intrusive_ptr<video::ITexture> createImage(const CColladaDatabase &database,
-                                                              video::IVideoDriver *driver, SImage *image);
 };
 
 }

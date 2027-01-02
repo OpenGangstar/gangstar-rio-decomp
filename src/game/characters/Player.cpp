@@ -1765,3 +1765,5 @@ void Player::Load(const Structs::Player &data, glitch::collada::CColladaFactory 
     removeCollisions(false);
     initSunOcclusion();
 }
+
+GameObjectType::Enum Player::sType = GameObjectType::PLAYER;

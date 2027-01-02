@@ -90,3 +90,5 @@ StateBase* StateMachine::getState()
 {
     return states.size() ? states.back() : 0;
 }
+
+bool StateMachine::s_isBeforSplashScreen = true;

@@ -2,6 +2,8 @@
 // Adapted in part from the matched Miami Vindication SpawnPoint.cpp. The
 // container declarations follow src/game/core/Structs.h; the string keeps its
 // reference counting inline here, as retail does.
+
+#include "GameObjectType.h"
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void *memmove(void *destination, const void *source, size_t size);
@@ -652,6 +654,7 @@ private:
     int unknown_d4;
     vector3df unknown_d8;
     bool unknown_e4;
+    static GameObjectType::Enum sType;
 };
 
 SpawnZone *SpawnZone::New(bool unknown)
@@ -766,3 +769,5 @@ bool SpawnZone::IsPointVisible(int kind, const vector3df &position)
 {
     return isInRange(getSpawnInfo(kind), position);
 }
+
+GameObjectType::Enum SpawnZone::sType = GameObjectType::SPAWN_ZONE;

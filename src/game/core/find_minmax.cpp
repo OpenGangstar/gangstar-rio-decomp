@@ -14,4 +14,5 @@ void find_minmax(T a, T b, T c, T &smallest, T &largest)
         largest = c;
 }
 
+// Retail has this instance as a separate function.
 template void find_minmax<float>(float, float, float, float &, float &);

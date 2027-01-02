@@ -21,6 +21,7 @@ void SwapFromLittleToSystem(T *value)
     }
 }
 
+// Retail has these instances as separate functions.
 template void SwapFromLittleToSystem<int>(int *value);
 template void SwapFromLittleToSystem<unsigned int>(unsigned int *value);
 

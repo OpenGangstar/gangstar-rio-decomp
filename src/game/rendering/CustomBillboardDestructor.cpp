@@ -146,7 +146,7 @@ private:
 inline quaternion& quaternion::normalize()
 {
     const float length = X * X + Y * Y + Z * Z + W * W;
-    if (__builtin_expect(length != 0.0f, 1)) {
+    if (length != 0.0f) {
         const float scale = reciprocal_squareroot(length);
         X *= scale;
         Y *= scale;

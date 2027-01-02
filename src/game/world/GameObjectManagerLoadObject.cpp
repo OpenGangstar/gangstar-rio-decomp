@@ -1035,6 +1035,7 @@ extern inline __attribute__((gnu_inline, used)) LevelObject *LevelObject::NewAnd
     return NewAndLoad(data, unknown);
 }
 
+// Stand-in for callers elsewhere in the retail file: without used GameObjectManager::LoadGameObject does not match.
 extern inline __attribute__((gnu_inline, used)) NPC *NPC::NewAndLoad(DataStream &stream, bool unknown)
 {
     Structs::NPC data;

@@ -502,6 +502,7 @@ public:
     vox::EmitterHandle playEx(const char* name, const Vector3* position, bool unknown1, float unknown2, float unknown3,
                               bool unknown4, float unknown5,
                               void (*callback)(vox::EmitterHandle&, void*, vox::EmitterExternState));
+    // Stand-in for callers elsewhere in the retail file: without used Weapon::playDrySound does not match.
     __attribute__((used)) vox::EmitterHandle play(const char* name, const Vector3& position)
     {
         if (isSuspended())

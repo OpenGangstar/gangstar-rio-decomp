@@ -109,6 +109,7 @@ void DataSharing::init(jclass gameClass)
         return;
     JNIEnv *env = 0;
     bool attached = false;
+    // Fitted branch hint: without it DataSharing::init does not match.
     if (__builtin_expect(AndroidOS_JavaVM->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) == JNI_EDETACHED, true)) {
         AndroidOS_JavaVM->AttachCurrentThread(&env, 0);
         attached = true;
@@ -126,6 +127,7 @@ void DataSharing::setSharedValue(const char *key, const char *value)
 {
     JNIEnv *env = 0;
     bool attached = false;
+    // Fitted branch hint: without it DataSharing::setSharedValue does not match.
     if (__builtin_expect(AndroidOS_JavaVM->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) == JNI_EDETACHED, true)) {
         AndroidOS_JavaVM->AttachCurrentThread(&env, 0);
         attached = true;
@@ -143,6 +145,7 @@ std::string DataSharing::getSharedValue(const char *key)
 {
     JNIEnv *env = 0;
     bool attached = false;
+    // Fitted branch hint: without it DataSharing::getSharedValue does not match.
     if (__builtin_expect(AndroidOS_JavaVM->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) == JNI_EDETACHED, true)) {
         AndroidOS_JavaVM->AttachCurrentThread(&env, 0);
         attached = true;

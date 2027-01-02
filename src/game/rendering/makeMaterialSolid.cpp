@@ -55,6 +55,7 @@ private:
 
 // The out-of-line copy keeps the original body here, which decides how its expansion is laid out below.
 namespace boost {
+// Stand-in for uses elsewhere in the retail file: without it makeMaterialSolid does not match.
 template glitch::video::CMaterial *intrusive_ptr<glitch::video::CMaterial>::operator->() const;
 }
 

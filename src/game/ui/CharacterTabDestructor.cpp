@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param max-inline-insns-single=60
+// --param max-inline-insns-single=60 is fitted and stands for something in retail's source that is not known: without
+// it CharacterTab::~CharacterTab() has 320 bytes in place of 28.
 // CharacterTab's destructors, apart from the rest of the class: retail's large source file reached GCC's
 // inlining limits, so the deleting destructor calls the complete one. The limit in FLAGS repeats that.
 // Partial layout; names without a retail symbol are inferred from their use.
@@ -165,6 +167,7 @@ class Character;
 class CharacterTab : public glitch::debugger::CTweakable {
 public:
     CharacterTab(Character *character, const char *prefix, const char *suffix);
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~CharacterTab() {}
     virtual void onSetValue(const std::string &name);
 

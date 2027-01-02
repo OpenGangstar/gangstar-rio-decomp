@@ -95,7 +95,7 @@ public:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
-        if (__builtin_expect(first == 0 && first != last, false))
+        if (first == 0 && first != last)
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);

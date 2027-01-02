@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing
-// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 43
+// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 46
 // (w08)"; the notes before "Round 29" describe an older base, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -291,7 +291,69 @@
 //     table (63 to 57).
 //   - Removed without effect, all four together: -fsigned-char, the assertion at line 700, the copy in fill(),
 //     and the bool of readLockImpl().
-//   - Open: these slots (7 words), and the code in front (34 words).
+// Round 44 (w08), code unchanged (41 words, 7 with the label counter of retail), four attempts:
+//   - Retail's two sections do the same step: the test of the lod object, the test of batch_node, the group,
+//     the lock, the lookup, the compare with the end, the assertion, the loops and the unlock, in the same
+//     order. Only registers and the operands of some compares differ. No symbol or text of retail names a
+//     common member.
+//   - One member of CLODStreaming or CCustomCuller for this step at both places, 38 variants (owner, form of
+//     the null tests, of the end test and of the loops, an accessor for the node, "!visited[id] &&
+//     getSegment(id)"): 3,064, 3,068 or 3,088 bytes, 513 to 648 words as in retail beside 748 here. The form
+//     that stands in CLODStreaming with nested tests does give retail's slots at +28 and +32 in the first
+//     section, as the loop over the cell weighs 834 there and the lock 106.
+//   - Why it does not fit: GCC expands such a member late. While it decides what to expand, the hottest loop is
+//     then not in cullStart, the code in front of the loops weighs more, and both calls of size() that retail
+//     has there are expanded, in every variant. The block that reads the end of the table also becomes lighter
+//     than the reader (54 to 65) in that form.
+//   - The weights (lock, loop over the cell): 106 and 834, 106 and 648, 94 and 741, 94 and 575, 94 and 517.
+//     Retail's slots and blocks together need about 109 and 700 to 709, or with two unlocks 93 to 97 and 600 to
+//     631.
+//   - A lock with a base class, or a guard that holds the base, was calculated and not built: it changes only
+//     the number of the register, and the sums here are 32 and 30, so it decides nothing.
+// Round 45 (w08), code unchanged (41 words, 7 with the label counter of retail), five attempts:
+//   - Explained: the two calls of size() that retail keeps. With a common member for the step of both sections
+//     they are ordinary candidates that come last in the queue. The growth limit of the unit keeps exactly
+//     these two and expands all that retail expands: inline-unit-growth=0 and a large-unit-insns between the
+//     last expansion and the next one (the value depends on the rest of the file). The function limit plays no
+//     part (at most 817 of 2,700 insns). In the draft below they stay calls for another reason, their weight is
+//     rounded to 0.
+//   - Best form with a common member, not in this draft because it has 3,096 bytes:
+//     CLODStreaming::showGroup(id, node) (name inferred) returns early for a null node, and releases the lock
+//     and returns at the end of the table. The first section calls it behind "if (lod_streaming)", the second
+//     behind "if (lod_streaming && batch_node)". All stack slots at +24 to +32 are then right in both sections,
+//     703 of 775 words stand as in retail with the label counter. Lock 94, unlock 90, loop over the cell 741:
+//     sum 27 beside 30 for the column.
+//   - Still wrong in that form: the order of the block that reads the end of the table and the reader (48
+//     beside 58), six compares, two exchanged registers in the second section (r6 and r8, which costs the 4
+//     bytes), and the arguments of three assertions.
+//   - With "!visited[id] && getSegment(id)" and both null tests in the caller the loop weighs 609, and the
+//     first section has retail's blocks. But the column then has 26 beside 27, and the loop of the second
+//     section is turned. Parameter types (27 forms) move only the compare at +0x61c; a timeout by value gives
+//     3,104 bytes.
+//   - findState() at both places with the same loops behind it: 3,104 bytes, 696 words. "used" is not needed
+//     then, as GCC no longer expands the only call early. The second section gets one more register copy, and
+//     the first keeps its wrong slots.
+// Round 46 (w08), code unchanged (41 words, 7 with the label counter of retail), two attempts, 11 variants:
+//   - The common member of round 45 (showGroup) cannot become the base with the estimates known so far. In the
+//     first section two conditions must hold together: the column's sum must not be below the lock's, and the
+//     block that reads the end of the table (0.512 of the lock) must weigh as much as the reader (0.078 of the
+//     loop). Calculated for all combinations of the null tests, the end test, the form of the segment test and
+//     a second test of the node, findState() included: with 10/11 for the loop over the levels there is none
+//     within 2 percent, the nearest is 4 percent off. With 91 percent there are 12.
+//   - Retail rules out the 91 percent. They need an access to the level without the array bound. An accessor
+//     "*(&levels[0] + i)" does give the weights (lock 93, unlock 89, loop 602, sums 26 and 26), but GCC then
+//     computes the address of the level anew each time, and the stack frame is 8 bytes smaller (523 words).
+//     Retail walks a pointer with the offset 52 folded in. A pointer walked in the source costs 40 bytes. Four
+//     other forms of the access keep 10/11.
+//   - The 4 missing bytes of that form: in the second section the two bucket values are saved at +4 and +8 the
+//     other way round, so GCC joins them to stmib and ldmib (8 bytes less), and the lod object and the state
+//     are in r6 with the iterator in r8, which needs "mov r8, r6" (4 bytes more). The timeout by value cures
+//     the first (3,104 bytes, 706 words, large-unit-insns=1663). Six forms of the second call do not turn the
+//     registers.
+//   - So either an estimate in front of the loops is one that is not known here, or the two sections do not
+//     share the loops. This draft stays the base.
+//   - Open: these slots (7 words), and the code in front (34 words). No stand-in for the label counter was
+//     tried.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

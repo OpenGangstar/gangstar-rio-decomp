@@ -209,7 +209,7 @@ extern bool g_updateVehicleMaterials;
 
 class PerfTweak : public glitch::debugger::CTweakable {
 public:
-    __attribute__((used)) virtual ~PerfTweak() {}
+    virtual ~PerfTweak() {}
     virtual void onSetValue(const std::string &name);
     void registerValues();
 

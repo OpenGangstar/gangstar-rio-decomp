@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::canSeeTarget, open: 1664 of 1664 bytes, 21 words differ. The notes are in CharacterCanSeeTarget.md.
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 19 words differ. The notes are in CharacterCanSeeTarget.md.
 // isPassenger(), isNpc(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
 // removes the second test.
 #define SINGLETONS_OUT_OF_LINE
@@ -24,21 +24,12 @@ __attribute__((used)) inline bool isPerson(const LevelObject *o)
     return true;
 }
 
-__attribute__((used)) inline bool isRiding(const Character *c)
-{
-    if (c->vehicle) {
-        if (c->hasState(Character::STATE_IN_VEHICLE))
-            return true;
-    }
-    return false;
-}
-
 // Name inferred. "used" is a stand-in for other callers in the retail file.
 __attribute__((used)) inline bool isPassenger(const Character *c)
 {
-    if (c->isCurrentPlayer())
-        return false;
-    return isRiding(c);
+    if (!c->isCurrentPlayer() && c->vehicle && c->hasState(Character::STATE_IN_VEHICLE))
+        return true;
+    return false;
 }
 
 // Name inferred.
@@ -49,12 +40,22 @@ static inline float getViewRange(const Character *c)
 
 // Stand-in for operator+ of vector3d: retail stores each component before it computes the next one. The constructor of three
 // values in the operator of Character.h computes y and z first. difference() in CharacterInternal.h has this form already.
+// Fitted: only X is computed in the constructor, here and in subtractVector(). The default constructor would clear all three components,
+// which the compiler removes again, and that changes the compare of the distance in the loop.
 static inline Vector3 addVector(const Vector3 &left, const Vector3 &right)
 {
-    Vector3 result;
-    result.X = left.X + right.X;
+    Vector3 result(left.X + right.X, 0.0f, 0.0f);
     result.Y = left.Y + right.Y;
     result.Z = left.Z + right.Z;
+    return result;
+}
+
+// Stand-in for operator- of vector3d, with the same body.
+static inline Vector3 subtractVector(const Vector3 &left, const Vector3 &right)
+{
+    Vector3 result(left.X - right.X, 0.0f, 0.0f);
+    result.Y = left.Y - right.Y;
+    result.Z = left.Z - right.Z;
     return result;
 }
 
@@ -123,24 +124,25 @@ bool Character::canSeeTarget(LevelObject *object)
         LevelObject *aimed = object; // a variable of its own: with "object" itself GCC would not use it for the last known position
         const bool human = object->isHuman();
         const bool driver = isDriver(object);
+        Character *const person = static_cast<Character *>(object);
         if (!human) {
             position = object->GetPosition();
             position.Z += 50.0f;
         } else if (driver) {
-            LevelObject *const vehicle = static_cast<Character *>(object)->getVehicle();
+            LevelObject *const vehicle = person->getVehicle();
             position = vehicle->GetPosition();
             aimed = vehicle;
             position.Z += 50.0f;
         } else {
-            position = static_cast<Character *>(object)->headNode->getAbsolutePosition();
+            position = person->headNode->getAbsolutePosition();
             position.Z += 50.0f;
         }
 
         b2Fixture *hit = 0;
         if (isCurrentPlayer() || !isInAVehicle())
-            TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
+            TestRay(eye, subtractVector(position, eye), false, false, false, true, 0, 0, &hit, 0);
         else
-            getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
+            getVehicle()->TestRay(eye, subtractVector(position, eye), false, false, false, true, 0, 0, &hit, 0);
 
         const bool covered = hit && hit->body->cover && hit->body->cover->object != aimed;
         if (covered)

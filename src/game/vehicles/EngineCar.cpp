@@ -289,3 +289,5 @@ float EngineCar::getTrainLength()
         total += (*car)->length + CAR_GAP;
     return total;
 }
+
+GameObjectType::Enum EngineCar::sType = GameObjectType::ENGINE_CAR;

@@ -300,6 +300,7 @@ class WeaponManager {
 public:
     WeaponManager();
     ~WeaponManager();
+    // Stand-in for callers elsewhere in the retail file: without used WeaponShop::LoadStock does not match.
     __attribute__((used)) static WeaponManager *getInstance()
     {
         static WeaponManager s_weaponManager;

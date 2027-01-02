@@ -78,7 +78,6 @@ typedef basic_string<char, char_traits<char>, allocator<char> > string;
 
 // Compiled out of line in another file.
 template <> string::basic_string(const char *text, const allocator<char> &allocator);
-extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 struct _Bit_reference {
     _Bit_reference(unsigned long *word, unsigned long mask) : word(word), mask(mask) {}

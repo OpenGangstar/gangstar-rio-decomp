@@ -78,4 +78,5 @@ void AnimatableType<T>::update(float elapsed)
                 start.Z + (end.Z - start.Z) * progress);
 }
 
+// Retail has this instance as a separate function.
 template void AnimatableType<glitch::core::vector3d<float> >::update(float elapsed);

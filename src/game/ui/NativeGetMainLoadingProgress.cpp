@@ -130,6 +130,7 @@ void AndroidSetPSKeyEnable(bool enable);
 // Taking the address here has the same effect. The two growth limits in the flags are fitted to the retail inlining.
 static StateBase *(StateMachine::*const useState)() __attribute__((used)) = &StateMachine::getState;
 
+// Stand-in for uses elsewhere in the retail file: without it NativeGetMainLoadingProgress does not match.
 template GSMain *glf::DynamicCast<GSMain, StateBase>(StateBase *object);
 
 extern bool gWaitCoarseHide;

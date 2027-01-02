@@ -39,6 +39,7 @@ inline size_t findText(const GameString &string, const char *text, size_t positi
 }
 
 // Kept with "used": retail weighs the search as a function of its own, which puts the loop in line.
+// Stand-in for callers elsewhere in the retail file: without used SpawnPoint::Load does not match.
 static inline __attribute__((used)) bool contains(const GameString &string, const char *text)
 {
     return findText(string, text, 0, __builtin_strlen(text)) != static_cast<size_t>(-1);

@@ -797,11 +797,8 @@ using glitch::scene::ISceneNode;
 
 // Retail keeps these checks out of line. Without the first one the assertions of createGeometry change places.
 template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
-template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
-template glitch::video::IBuffer *boost::intrusive_ptr<glitch::video::IBuffer>::operator->() const;
 template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
 template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
-template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 glitch::video::IVideoDriver *GetVideoDriver();
 boost::intrusive_ptr<ISceneNode> ConstructScene(const char *file, bool unknown, glitch::collada::CColladaFactory *factory);
 

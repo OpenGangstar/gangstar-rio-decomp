@@ -2,6 +2,7 @@
 #define RIO_MISSIONS_CHECKPOINT_H
 
 #include "../characters/Transformation.h"
+#include "../world/GameObjectType.h"
 
 class DataStream {
 public:
@@ -65,6 +66,7 @@ protected:
     bool unknown_95;
     bool active; // Update does nothing when false.
     bool unknown_97;
+    static GameObjectType::Enum sType;
 };
 
 class MiniMap {

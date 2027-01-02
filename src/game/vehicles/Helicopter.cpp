@@ -501,3 +501,5 @@ void Helicopter::Load(const Structs::Helicopter &data)
     impactSound = data.impactSound;
     waterImpactSound = data.waterImpactSound;
 }
+
+GameObjectType::Enum Helicopter::sType = GameObjectType::HELICOPTER;

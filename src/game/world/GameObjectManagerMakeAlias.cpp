@@ -1,4 +1,8 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=24 -fno-tree-copy-prop
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// GameObjectManager::MakeAlias() has 1152 bytes in place of 1024.
+// -fno-tree-copy-prop is fitted and stands for something in retail's source that is not known: without it 1 of the 256
+// words of GameObjectManager::MakeAlias() differs.
 // Alias names of game objects.
 // The inliner limits select which releases of the strings GCC expands, and -fno-tree-copy-prop the
 // operand order of a pointer comparison in the growth of the vector.

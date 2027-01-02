@@ -188,6 +188,7 @@ private:
 
 CustomShopLayout::~CustomShopLayout()
 {
+    // Fitted branch hint: without it CustomShopLayout::~CustomShopLayout and 1 more do not match.
     if (__builtin_expect(!g_openWithIgm, true)) {
         scene->node->remove();
         gameswf::clearFonts(0);

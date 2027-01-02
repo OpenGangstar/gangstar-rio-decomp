@@ -40,7 +40,7 @@ class IUpdatable {
 public:
     virtual ~IUpdatable() {}
     virtual void update(double elapsed) = 0;
-    virtual bool canUpdate() const = 0;
+    virtual bool canUpdate() const;
 };
 
 class IDrawable {
@@ -791,7 +791,6 @@ public:
     static void drawNitroIndicatorButton(const void *button);
 
     virtual void update(double elapsed);
-    virtual bool canUpdate() const { return true; }
 
     void setSteeringMode(SteeringMode mode);
     void setThrottleMode(ThrottleMode mode);

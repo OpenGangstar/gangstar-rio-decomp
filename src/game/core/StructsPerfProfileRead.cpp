@@ -134,4 +134,5 @@ USED inline void PerfProfile::Read(DataStream &stream)
 
 }
 
+// Stand-in for uses elsewhere in the retail file: without it Structs::PerfProfile::Read does not match.
 template void std::vector<float>::resize(size_t count, float value);

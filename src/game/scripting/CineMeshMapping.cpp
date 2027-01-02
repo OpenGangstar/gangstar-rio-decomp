@@ -51,6 +51,7 @@ private:
 // Connects a mesh of a cinematic with its marker. Members without a known use are named after their offset.
 struct CineMeshMapping {
     // Written out, because retail holds a copy of the implicit constructor.
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) CineMeshMapping(const CineMeshMapping &other)
         : node(other.node), unknown_04(other.unknown_04), unknown_08(other.unknown_08), unknown_0c(other.unknown_0c),
           unknown_10(other.unknown_10), unknown_14(other.unknown_14), unknown_18(other.unknown_18),

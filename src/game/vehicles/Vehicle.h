@@ -5,6 +5,8 @@
 // constant below comes from the Rio library. Members called unknown_* and
 // virtual functions called slot_* have no name evidence in Rio.
 
+#include "../world/GameObjectType.h"
+
 #ifndef GANGSTAR_RIO_VEHICLE_H
 #define GANGSTAR_RIO_VEHICLE_H
 
@@ -2979,6 +2981,9 @@ public:
     bool heavyHitActive;
     unsigned char unknown_815[3];
     VehicleTab *debuggerTab;
+    static GameObjectType::Enum sType;
+    static int accelerometerLeanCenter;
+    static const int FIRST_CAR_STRID;
 };
 
 // Number of engine sounds that vehicles driven by others are playing (unnamed in retail).

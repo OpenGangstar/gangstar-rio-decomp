@@ -154,7 +154,7 @@ public:
 
 class MyIoStream : public glf::IOStream {
 public:
-    virtual __attribute__((used)) ~MyIoStream() {}
+    virtual ~MyIoStream() {}
     bool Open(const char *name, const char *mode);
     virtual void Close();
     virtual int Read(void *destination, unsigned int size);

@@ -2,6 +2,7 @@
 #include "RandomEncounterManager.h"
 
 // Inline, because retail exports the name of the local static.
+// Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
 inline __attribute__((used)) RandomEncounterManager *RandomEncounterManager::getInstance()
 {
     static RandomEncounterManager s_randomEncounterManager;

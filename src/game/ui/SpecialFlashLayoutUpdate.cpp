@@ -162,9 +162,14 @@ extern int keyReleased_CtoF;
 
 class SpecialFlashLayout {
 public:
-    virtual ~SpecialFlashLayout();
+    virtual ~SpecialFlashLayout()
+    {
+        if (ownsFlash)
+            Release();
+    }
     virtual void Update(int elapsed);
     virtual void Render();
+    void Release();
 
 private:
     gameswf::FlashFX *flash;

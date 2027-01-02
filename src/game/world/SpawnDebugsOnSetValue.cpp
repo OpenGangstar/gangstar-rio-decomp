@@ -47,6 +47,22 @@ private:
 };
 }
 
+namespace glf {
+namespace debugger {
+class Tweakable {
+public:
+    virtual ~Tweakable();
+    virtual const char *GetInstanceName() const = 0;
+    virtual void *GetXML() const;
+    virtual void WriteValues(std::string &values);
+    virtual void OnSetValue(const std::string &name) = 0;
+
+private:
+    int unknown_04[20];
+};
+}
+}
+
 namespace glitch {
 class IDevice;
 
@@ -67,13 +83,13 @@ template <class T> struct vector3d {
 }
 
 namespace debugger {
-class CTweakable {
+class CTweakable : public glf::debugger::Tweakable {
 public:
-    virtual ~CTweakable();
+    virtual ~CTweakable() {}
     virtual const char *GetInstanceName() const;
-
-private:
-    int unknown_04[20];
+    virtual void OnSetValue(const std::string &name);
+    virtual const char *getInstanceName() const;
+    virtual void onSetValue(const std::string &name);
 };
 }
 }
@@ -213,7 +229,7 @@ extern SpawnMgr gSpawnMgr;
 class SpawnDebugs : public glitch::debugger::CTweakable {
 public:
     void activateSpawnType(int type);
-    virtual ~SpawnDebugs();
+    virtual ~SpawnDebugs() {}
     virtual void onSetValue(const std::string &name);
 
 private:

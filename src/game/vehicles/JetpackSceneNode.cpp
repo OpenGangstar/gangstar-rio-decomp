@@ -1,4 +1,7 @@
 // FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Jetpack::grabSceneNode() has 2864 bytes in place of 2884.
+
 #include "Jetpack.h"
 
 bool Jetpack::grabSceneNode(int parameterCount, void ***, bool unknown)

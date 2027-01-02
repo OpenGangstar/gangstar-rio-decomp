@@ -120,7 +120,6 @@ private:
 
 }
 
-extern template class std::basic_string<char, std::char_traits<char>, std::allocator<char> >;
 template <typename T>
 class GameAllocator : public std::allocator<T> {
 };

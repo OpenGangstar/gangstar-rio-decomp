@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted from gangstar-mv-decomp src/game/core/SceneCamera.cpp and its
 // gangstar-wch original; layouts and logic follow the Rio bytes.
+
+#include "../world/GameObjectType.h"
 void operator delete(void *) throw();
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
@@ -387,6 +389,7 @@ private:
     Vector3 lookAtLocal;    // +0xd4
     Vector3 positionOffset; // +0xe0
     Vector3 lookAtOffset;   // +0xec
+    static GameObjectType::Enum sType;
 };
 
 LevelObject *SceneCamera::New(bool unknown)
@@ -453,3 +456,5 @@ bool SceneCamera::isOnWater() const
 void SceneCamera::debug(glitch::video::IVideoDriver *)
 {
 }
+
+GameObjectType::Enum SceneCamera::sType = GameObjectType::SCENE_CAMERA;

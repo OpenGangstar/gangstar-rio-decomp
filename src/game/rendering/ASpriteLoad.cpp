@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param hot-bb-frequency-fraction=1500
+// --param hot-bb-frequency-fraction=1500 is fitted and stands for something in retail's source that is not known:
+// without it ASprite::ASprite() has 2988 bytes in place of 3096.
 // Both constructors of ASprite that load a sprite file and its texture.
 //
 // The helpers marked used are inferred from code generation: GCC keeps a copy of them and expands them late, as in
@@ -59,6 +61,7 @@ public:
     mutable int ReferenceCounter;           // +4
 };
 
+// Stand-in for callers elsewhere in the retail file: without used ASprite::ASprite and 1 more do not match.
 __attribute__((used)) inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { atomicIncrement(&object->ReferenceCounter); }
 inline void intrusive_ptr_release(const IReferenceCounted* object)
 {
@@ -174,10 +177,6 @@ inline CMatrix4<T>& CMatrix4<T>::setbyproduct_nocheck(const CMatrix4<T>& first, 
     return *this;
 }
 
-// Inferred: another file holds the instantiation, so GCC inlines the product only after the
-// estimates of the caller, as retail's stack slots show.
-extern template CMatrix4<float>& CMatrix4<float>::setbyproduct_nocheck(
-    const CMatrix4<float>& first, const CMatrix4<float>& second);
 } // namespace core
 
 namespace video {

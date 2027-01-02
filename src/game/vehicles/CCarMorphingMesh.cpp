@@ -39,12 +39,41 @@ private:
 class IReferenceCounted : public ReferenceCounter {
 public:
     virtual ~IReferenceCounted();
+    virtual void onDelete();
 };
 
 void intrusive_ptr_release(const IReferenceCounted *object);
 
+namespace core {
+template <class T> class CMatrix4;
+template <class T> class aabbox3d;
+}
+
 namespace video {
+class CMaterial;
+class CMaterialVertexAttributeMap;
 class IVideoDriver;
+}
+
+// Return types that no file of the game shows are inferred from the names.
+namespace scene {
+class IMeshBuffer;
+
+class IMesh : public IReferenceCounted {
+public:
+    virtual boost::intrusive_ptr<IMesh> clone() const = 0;
+    virtual unsigned int getMeshBufferCount() const = 0;
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const = 0;
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const = 0;
+    virtual boost::intrusive_ptr<video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(
+        unsigned int index) const = 0;
+    virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial> &material,
+                             const boost::intrusive_ptr<video::CMaterialVertexAttributeMap> &map) = 0;
+    virtual const core::aabbox3d<float> &getBoundingBox() const = 0;
+    virtual void setBoundingBox(const core::aabbox3d<float> &box) = 0;
+    virtual void *getUserProperty() const;
+    virtual int getType() const = 0;
+};
 }
 
 namespace collada {
@@ -60,16 +89,44 @@ struct MorphTarget {
     float weight;
 };
 
-class CMorphingMesh {
+enum E_PREPARE_BUFFER_STEP { PREPARE_BUFFER_STEP_0 };
+
+class IMesh : public scene::IMesh {
+public:
+    virtual void onAnimate(float time);
+    virtual void onPrepareBufferForRendering(E_PREPARE_BUFFER_STEP step, video::IVideoDriver *driver,
+                                             unsigned int index) = 0;
+    virtual void releaseProcessBuffer(video::IVideoDriver *driver, unsigned int index) = 0;
+    virtual void init(video::IVideoDriver *driver, bool unknown) = 0;
+    virtual void setTransform(video::IVideoDriver *driver, const core::CMatrix4<float> &transform);
+};
+
+class CMorphingMesh : public IMesh {
 public:
     CMorphingMesh(const CColladaDatabase &database, video::IVideoDriver *driver, SController &controller,
                   const boost::intrusive_ptr<CRootSceneNode> &root);
     virtual ~CMorphingMesh();
+    virtual boost::intrusive_ptr<scene::IMesh> clone() const;
+    virtual unsigned int getMeshBufferCount() const;
+    virtual boost::intrusive_ptr<scene::IMeshBuffer> getMeshBuffer(unsigned int index) const;
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const;
+    virtual boost::intrusive_ptr<video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(
+        unsigned int index) const;
+    virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial> &material,
+                             const boost::intrusive_ptr<video::CMaterialVertexAttributeMap> &map);
+    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual void setBoundingBox(const core::aabbox3d<float> &box);
+    virtual int getType() const;
+    virtual void onPrepareBufferForRendering(E_PREPARE_BUFFER_STEP step, video::IVideoDriver *driver,
+                                             unsigned int index);
+    virtual void releaseProcessBuffer(video::IVideoDriver *driver, unsigned int index);
+    virtual void init(video::IVideoDriver *driver, bool unknown);
+    virtual scene::IMesh *getSourceMesh() const;
 
 protected:
     unsigned int getTargetCount() const { return m_targetsEnd - m_targetsBegin; }
 
-    unsigned char unknown_04[48];
+    unsigned char unknown_08[44];
     MorphTarget *m_targetsBegin;
     MorphTarget *m_targetsEnd;
     unsigned char unknown_3c[16];

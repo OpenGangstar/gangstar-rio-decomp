@@ -219,16 +219,16 @@ public:
     virtual bool isOnWater() const;
     virtual void init(LevelObject *object, int mode) = 0;
     virtual void update(float elapsed) = 0;
-    __attribute__((used)) virtual void enter() {}
-    __attribute__((used)) virtual void exit() {}
+    virtual void enter() {}
+    virtual void exit() {}
     virtual vector3df getFacing() const;
     virtual void updateAngles(int x, int y);
     virtual void debug(glitch::video::IVideoDriver *driver) = 0;
     virtual void zoom(float distance);
     virtual void resetZoom();
-    __attribute__((used)) virtual void goToSide(bool) {}
-    __attribute__((used)) virtual void lookAt(LevelObject *) {}
-    __attribute__((used)) virtual void onShoot() {}
+    virtual void goToSide(bool) {}
+    virtual void lookAt(LevelObject *) {}
+    virtual void onShoot() {}
 
     void setPosition(const vector3df &value);
     void setLookAt(const vector3df &value);

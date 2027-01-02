@@ -71,7 +71,7 @@ public:
 
 inline void addReference(const ReferenceCount* object) { atomicIncrement(&object->ReferenceCounter); }
 inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { atomicIncrement(&object->ReferenceCounter); }
-__attribute__((used)) inline void intrusive_ptr_release(const IReferenceCounted* object)
+inline void intrusive_ptr_release(const IReferenceCounted* object)
 {
     if (atomicDecrement(&object->ReferenceCounter) == 0) {
         const_cast<IReferenceCounted*>(object)->onRelease();
@@ -757,6 +757,7 @@ public:
         void Begin();
         void Clear();
         void End();
+        // Stand-in for callers elsewhere in the retail file: without used ASprite::PaintModule does not match.
         __attribute__((used)) boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture; }
         void setTexture(unsigned short id, const boost::intrusive_ptr<glitch::video::ITexture>& texture);
         void AppendQuad(const glitch::core::rect<int>& destination,

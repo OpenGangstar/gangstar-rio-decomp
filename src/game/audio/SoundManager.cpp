@@ -1690,3 +1690,7 @@ NPCVehicleSoundPack *SoundManager::getNPCVehicleSoundPack(int vehicle)
     }
     return 0;
 }
+
+const char *SoundManager::s_maskNames[] = {"MUSIC", "SFX", "VFX"};
+const RadioStationController::PlayFrequencies SoundManager::s_playFreqs = {3, 1, 1};
+int SoundManager::m_iPodPlayerState = 2;

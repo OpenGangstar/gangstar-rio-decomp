@@ -247,3 +247,5 @@ bool TouchScreenBase::isEnabled() const
 {
     return enabled;
 }
+
+const double TouchScreenBase::CLEAN_UP_DELAY = 0.5; // seconds

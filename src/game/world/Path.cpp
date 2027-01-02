@@ -2,6 +2,7 @@
 // Adapted from the Miami Vindication reconstruction of the same class. Partial layouts;
 // members named unknown_ and most other member names are inferred.
 #include "LevelObject.h"
+#include "GameObjectType.h"
 
 using glitch::core::quaternion;
 typedef glitch::core::vector3d<float> Vector3;
@@ -112,6 +113,7 @@ private:
     quaternion unknown_94;
     std::vector<Vector3, GameAllocator<Vector3> > waypoints;
     FloatList lengths; // Distance from the start to each waypoint.
+    static GameObjectType::Enum sType;
 };
 
 int Path::getSize() const { return waypoints.size(); }
@@ -190,3 +192,5 @@ Line3 Path::getClosestSegment(const Vector3 &point, Vector3 &closest)
     }
     return best;
 }
+
+GameObjectType::Enum Path::sType = GameObjectType::PATH;

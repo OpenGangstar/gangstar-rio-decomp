@@ -79,7 +79,6 @@ private:
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
 }
 
-extern template class std::basic_string<char, std::char_traits<char>, std::allocator<char> >;
 
 namespace gameswf {
 

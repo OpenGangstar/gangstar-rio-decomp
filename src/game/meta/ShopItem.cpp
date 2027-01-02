@@ -1,6 +1,4 @@
 // FLAGS: -fno-strict-aliasing
-#define USED __attribute__((used))
-
 class Player;
 
 namespace Structs {
@@ -65,20 +63,20 @@ class ShopItem {
 public:
     ShopItem(Structs::ShopItem *data, int index);
 
-    USED virtual bool isBought(Player *) const { return bought; }
-    USED virtual bool Buy(Player *, bool) { bought = true; return true; }
-    USED virtual void ThrowOut(Player *) { bought = false; }
-    USED virtual bool isLocked(Player *) const { return locked; }
-    USED virtual void Lock(Player *) { locked = true; }
-    USED virtual void Unlock(Player *) { locked = false; }
-    USED virtual bool isEquipped(Player *) const { return equipped; }
-    USED virtual void Equip(Player *) { equipped = true; }
-    USED virtual void Unequip(Player *) { equipped = false; }
-    USED virtual bool isNew(Player *) const { return isNewItem; }
-    USED virtual void New(Player *) { isNewItem = true; }
-    USED virtual void Old(Player *) { isNewItem = false; }
-    USED virtual void Preview(Player *) {}
-    USED virtual void ClearPreview(Player *) {}
+    virtual bool isBought(Player *) const { return bought; }
+    virtual bool Buy(Player *, bool) { bought = true; return true; }
+    virtual void ThrowOut(Player *) { bought = false; }
+    virtual bool isLocked(Player *) const { return locked; }
+    virtual void Lock(Player *) { locked = true; }
+    virtual void Unlock(Player *) { locked = false; }
+    virtual bool isEquipped(Player *) const { return equipped; }
+    virtual void Equip(Player *) { equipped = true; }
+    virtual void Unequip(Player *) { equipped = false; }
+    virtual bool isNew(Player *) const { return isNewItem; }
+    virtual void New(Player *) { isNewItem = true; }
+    virtual void Old(Player *) { isNewItem = false; }
+    virtual void Preview(Player *) {}
+    virtual void ClearPreview(Player *) {}
 
     GameString getCostString();
     int getDescription() const;

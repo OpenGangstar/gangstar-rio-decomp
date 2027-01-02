@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Reused from gangstar-mv-decomp (src/game/characters/NPC.cpp) and adapted to Rio.
+
+#include "../world/GameObjectType.h"
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size);
 inline void *operator new(__SIZE_TYPE__, void *pointer) throw() { return pointer; }
@@ -1088,6 +1090,7 @@ private:
     int sound;                     // +0xb18
     int unknown_b1c;
     vox::EmitterHandle sound_emitter; // +0xb20
+    static GameObjectType::Enum sType;
 };
 
 #define GAME_OBJECT_MANAGER_FILE "../../sources/Game/World/GameObjectManager.h"
@@ -1428,3 +1431,5 @@ int NPC::applyDamage(int damage, int type, LevelObject *source, int unknown)
         playSFX(SOUND_HURT);
     return applied;
 }
+
+GameObjectType::Enum NPC::sType = GameObjectType::NPC;

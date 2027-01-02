@@ -103,9 +103,9 @@ public:
     virtual void Equip(Player *player);
     virtual void Unequip(Player *player);
     virtual void Preview(Player *player);
-    __attribute__((used)) virtual bool isFull(Player *) const { return full; }
-    __attribute__((used)) virtual void Full(Player *) { full = true; }
-    __attribute__((used)) virtual void NotFull(Player *) { full = false; }
+    virtual bool isFull(Player *) const { return full; }
+    virtual void Full(Player *) { full = true; }
+    virtual void NotFull(Player *) { full = false; }
 
 private:
     enum { NO_WEAPON = -1 };

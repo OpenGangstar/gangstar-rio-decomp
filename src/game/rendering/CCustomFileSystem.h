@@ -29,6 +29,10 @@ enum E_MEMORY_HINT { EMH_DEFAULT };
 void *GlitchAlloc(size_t size, glitch::memory::E_MEMORY_HINT hint);
 
 namespace glitch {
+namespace video {
+class IVideoDriver;
+}
+
 class IReferenceCountedBase;
 class IReferenceCounted;
 void intrusive_ptr_add_ref(const IReferenceCountedBase *object);
@@ -379,7 +383,7 @@ public:
     virtual void createXMLReaderUTF8(const boost::intrusive_ptr<IReadFile> &file);
     virtual void createXMLWriter(const char *name);
     virtual void createXMLWriter(const boost::intrusive_ptr<IWriteFile> &file);
-    virtual void createEmptyAttributes(void *driver);
+    virtual void createEmptyAttributes(video::IVideoDriver *driver);
     virtual void clear();
     virtual void releaseUnusedPoolHandles();
     virtual void releaseUnusedPoolHandles(const char *name);

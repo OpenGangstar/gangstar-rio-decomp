@@ -1832,7 +1832,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ee200	2452	arm	7	16762	world		game	matched	src/game/world/WorldLoad.cpp
 0x3eeb94	196	arm	7	12253	world		game	matched	src/game/world/World.cpp
 0x3eec58	720	arm	7	25854	world		game	matched	src/game/world/WorldRemove.cpp
-0x3eef28	2756	arm	7	2376	world		game	pending	
+0x3eef28	2756	arm	7	2376	world		game	matched	src/game/world/WorldUpdateStreaming.cpp
 0x3ef9ec	16	arm	7	9503	world		game	matched	src/game/world/World.cpp
 0x3ef9fc	200	arm	7	903	world		game	matched	src/game/world/World.cpp
 0x3efac4	256	arm	7	20992	world		game	matched	src/game/world/World.cpp
@@ -5564,7 +5564,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4d0d24	568	arm	7	15172	vehicles		game	matched	src/game/vehicles/Airplane.cpp
 0x4d0f5c	4	arm	7	36116	vehicles		game	matched	src/game/vehicles/Airplane.cpp
 0x4d0f60	312	arm	7	34253	vehicles		game	matched	src/game/vehicles/Airplane.cpp
-0x4d1098	8472	arm	7	5895	vehicles		game	pending	
+0x4d1098	8472	arm	7	5895	vehicles		game	matched	src/game/vehicles/AirplaneUpdatePhysic.cpp
 0x4d31b0	3224	arm	7	34478	vehicles		game	matched	src/game/vehicles/AirplaneStepPhysic.cpp
 0x4d3e48	832	arm	7	32586	vehicles		game	matched	src/game/vehicles/Airplane.cpp
 0x4d4188	180	arm	7	10986	vehicles		game	matched	src/game/vehicles/Airplane.cpp
@@ -6581,7 +6581,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x52bd40	52	arm	7	33690	world		game	matched	src/game/world/SSegmentExt.cpp
 0x52bd74	52	arm	7	4401	world		game	matched	src/game/world/SSegmentExt.cpp
 0x52bda8	76	arm	7	26397	world		game	matched	src/game/world/SSegmentExt.cpp
-0x52bdf4	6800	arm	7	16571	world		game	pending	
+0x52bdf4	6800	arm	7	16571	world		game	matched	src/game/world/SSegmentExtCreateWallCollisionsList.cpp
 0x52d884	120	arm	7	8681	world		game	matched	src/game/world/SSegmentExt.cpp
 0x52d8fc	592	arm	7	31466	world		game	matched	src/game/world/SSegmentExtMakeWallCollision.cpp
 0x52db4c	288	arm	7	12239	world		game	matched	src/game/world/SSegmentExt.cpp

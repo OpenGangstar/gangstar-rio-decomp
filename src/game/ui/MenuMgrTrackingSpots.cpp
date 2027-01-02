@@ -184,6 +184,7 @@ private:
 
     // The other string functions of the retail unit call this one too, so GCC expands it late: that gives the order of
     // the two branches.
+    // Stand-in for callers elsewhere in the retail file: without used MenuMgr::AssociateTrackingSpotAndScript does not match.
     __attribute__((used)) static void _M_copy(C *to, const C *from, size_t count)
     {
         if (count == 1)
@@ -208,7 +209,7 @@ private:
     {
         if (first == last && allocator == Allocator())
             return _S_empty_rep().characters();
-        if (__builtin_expect(isNullPointer(first) && first != last, 0))
+        if (isNullPointer(first) && first != last)
             throwLogicError("basic_string::_S_construct NULL not valid");
         const size_t length = static_cast<size_t>(distance(first, last));
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);

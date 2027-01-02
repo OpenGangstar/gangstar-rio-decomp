@@ -574,3 +574,5 @@ void StoryManager::TrackItemUnlockForLevel(int level)
         }
     }
 }
+
+int StoryManager::s_bribeTimer = -9999;

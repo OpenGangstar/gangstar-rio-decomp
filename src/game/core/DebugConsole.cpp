@@ -73,8 +73,8 @@ public:
     DebugProfile(const char *name) : active(false), name(name) {}
     virtual void activate();
     virtual void deactivate();
-    virtual void slot_08();
-    virtual void onKeyboardEvent(const glf::KeyboardEvent &event);
+    virtual void showHelp();
+    virtual void onKeyboardInput(const glf::KeyboardEvent &event);
     virtual void draw(glitch::video::IVideoDriver *driver);
     virtual void draw2D(glitch::video::IVideoDriver *driver);
 
@@ -102,7 +102,9 @@ private:
 class DP_Bike : public DebugProfile {
 public:
     DP_Bike() : DebugProfile("Bike"), unknown_0c(-1) {}
-    virtual void activate();
+    // Defined in the class in retail, where the symbols are weak; DP_Bike.cpp holds the matching copies.
+    virtual inline void showHelp();
+    virtual inline void onKeyboardInput(const glf::KeyboardEvent &event);
 
 private:
     int unknown_0c;
@@ -235,7 +237,7 @@ void DebugConsole::onKeyboardEvent(const glf::KeyboardEvent &event)
     } else {
         int current = s_currentActiveProfile;
         if (current > 0 && current < getProfileCount())
-            s_profiles[current]->onKeyboardEvent(event);
-        s_profiles[0]->onKeyboardEvent(event);
+            s_profiles[current]->onKeyboardInput(event);
+        s_profiles[0]->onKeyboardInput(event);
     }
 }

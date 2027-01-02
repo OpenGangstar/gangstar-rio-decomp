@@ -146,7 +146,7 @@ const char *AndroidGetDeviceModel();
 
 // Unnamed in retail.
 static unsigned int s_firstUpdateTime;
-static float s_frameTime __attribute__((used));
+static float s_frameTime;
 static float s_measuredTime;
 static unsigned int s_measuredFrames;
 

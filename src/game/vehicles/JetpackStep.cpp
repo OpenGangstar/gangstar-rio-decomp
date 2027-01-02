@@ -6,7 +6,7 @@
 // Box2D works at one hundredth of the game's scale.
 void Jetpack::ResetBodyPosition()
 {
-    if (!object()->isEnabled())
+    if (!isEnabled())
         return;
     vector3df rotation(0.0f, 0.0f, 0.0f);
     GetRotation().toEulerDegree(rotation);
@@ -32,7 +32,7 @@ void Jetpack::ResetBodyPosition()
 // The shadow lies on the ground below the jetpack and is hidden above 1000 units.
 void Jetpack::step()
 {
-    if (!object()->isEnabled())
+    if (!isEnabled())
         return;
     soundFlags &= ~15;
     previousVelocity = linearVelocity;

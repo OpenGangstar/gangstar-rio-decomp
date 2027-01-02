@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 6 of the 137 words of EnvZone::NewAndLoad() differ.
 // The stack order of the temporaries needs -fno-early-inlining: retail seems to have inlined the
 // larger library functions of its headers only in the later inlining pass.
 // Adapted from the Miami Vindication reconstruction of the same class. Partial layouts;

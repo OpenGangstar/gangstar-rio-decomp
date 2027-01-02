@@ -264,6 +264,7 @@ void SceneAnimationSet::destroyColladaDatabase()
 
 // The out-of-line copy keeps the original body here, which decides the order of the assertion blocks below.
 namespace boost {
+// Stand-in for uses elsewhere in the retail file: without it SceneAnimationSet::setAnimDataBaseId does not match.
 template glitch::collada::CAnimationSet* intrusive_ptr<glitch::collada::CAnimationSet>::operator->() const;
 }
 

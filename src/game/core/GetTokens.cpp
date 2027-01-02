@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=515
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=398
 // GetTokens, which splits a text at separators. The string, iterator and vector are reduced to what this file needs.
 // The limit is a fitted stand-in for the rest of the original file, which used up the growth that GCC allows for inlining.
-// Limits of 500 to 530 give the same code: the iterator difference is expanded, and the last release of a string stays a call, as
+// With it the iterator difference is expanded, and the last release of a string stays a call, as
 // in retail.
 typedef unsigned int size_t;
 
@@ -219,8 +219,6 @@ private:
 };
 }
 
-// Retail holds this copy, which the last call of push_back in GetTokens uses.
-template void std::vector<std::string>::push_back(const std::string &);
 
 typedef std::vector<std::string> Tokens;
 

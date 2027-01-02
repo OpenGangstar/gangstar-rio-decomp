@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=4
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// SideMission::removeCheckpoint() has 328 bytes in place of 204.
 // The retail unit was large enough to reach GCC's inline growth limit: only calls inside
 // loops are inlined. The two parameters reproduce that in this smaller file.
 #include "SideMission.h"

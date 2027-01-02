@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=629 --param inline-unit-growth=0 -fno-tree-copy-prop
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=484 -fno-tree-copy-prop
 // CCustomFileSystem::CreateAndOpenFile, apart from the other sources of the class because it
 // expands the strings of the standard library.
 //
-// The limits stand for the size of the original file, where the inliner stopped after the
+// The limit is fitted (only 484 and 485 match) and stands for the size of the original file, where the inliner stopped after the
 // second _M_clone in reserve and left _M_grab, reserve and _M_dispose of the last use as calls.
 // -fno-tree-copy-prop decides the operand order of one comparison in _S_create.
 
@@ -54,6 +54,7 @@ public:
     IReferenceCountedBase counter;
 };
 
+// Stand-in for callers elsewhere in the retail file: without used CCustomFileSystem::CreateAndOpenFile does not match.
 __attribute__((used)) inline void intrusive_ptr_add_ref(const IReferenceCountedBase *object)
 {
     atomicAdd(&object->references, 1);
@@ -483,9 +484,11 @@ private:
     std::vector<GlitchString> folders;  // 0x3c
 };
 
+// Stand-ins for uses elsewhere in the retail file: without them CCustomFileSystem::CreateAndOpenFile does not match.
 template void GlitchString::_M_copy(char *, const char *, size_t);
 template void GlitchString::_Rep::_M_dispose(const glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> &);
 
+// Stand-in for uses elsewhere in the retail file: without it CCustomFileSystem::CreateAndOpenFile does not match.
 template size_t std::char_traits<char>::length(const char *);
 inline GlitchString pathInFolder(const GlitchString &folder, const char *name)
 {

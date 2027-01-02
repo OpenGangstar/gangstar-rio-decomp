@@ -63,6 +63,10 @@ namespace debugger {
 class Tweakable {
 public:
     virtual ~Tweakable();
+    virtual const char *GetInstanceName() const = 0;
+    virtual void *GetXML() const;
+    virtual void WriteValues(std::string &values);
+    virtual void OnSetValue(const std::string &name) = 0;
 
 private:
     char unknown_04[0x54];
@@ -75,6 +79,10 @@ namespace debugger {
 class CTweakable : public glf::debugger::Tweakable {
 public:
     virtual ~CTweakable() {}
+    virtual const char *GetInstanceName() const;
+    virtual void OnSetValue(const std::string &name);
+    virtual const char *getInstanceName() const;
+    virtual void onSetValue(const std::string &name);
 };
 }
 }
@@ -82,6 +90,8 @@ public:
 class GlobalTweaks : public glitch::debugger::CTweakable {
 public:
     __attribute__((used, noinline)) virtual ~GlobalTweaks() {}
+    // Defined in the class in retail, where the symbol is weak; GlobalTweaks.cpp holds the matching copy.
+    virtual inline void onSetValue(const std::string &name);
 
 private:
     int factionA;

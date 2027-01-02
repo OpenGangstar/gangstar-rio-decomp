@@ -132,7 +132,7 @@ public:
 class IFileStreamGlf : public IFileStream {
 public:
     // Inline, so the deleting destructor repeats the body.
-    __attribute__((used)) virtual ~IFileStreamGlf() { file.reset(); }
+    virtual ~IFileStreamGlf() { file.reset(); }
     bool Open(const char *path);
     virtual long long size() const;
     virtual bool canRead() const;

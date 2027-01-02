@@ -68,6 +68,7 @@ extern SpawnInfo gSpawnInfos[];
 class SpawnDebugs : public glitch::debugger::CTweakable {
 public:
     SpawnDebugs(glitch::IDevice *device);
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~SpawnDebugs() {}
 
     static SpawnDebugs *Create(glitch::IDevice *device);

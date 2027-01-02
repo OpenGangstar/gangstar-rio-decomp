@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=506
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=380
 // Gives the menu the texts of one skill: a name and its bonus in percent for each entry.
-// Both unit limits are fitted and stand in for the size of the original file. 500 to 530 for the second one give the same code.
+// The unit limit is fitted and stands in for the size of the original file. 351 to 409 give the same code.
 // The small functions isArray(), isAllocated(), isValid() and isEmpty() return their result from two places. GCC leaves a name behind
 // for each such result, and these names decide the order of the operands at +0x12c. The names of the functions are inferred.
 #include <stddef.h>

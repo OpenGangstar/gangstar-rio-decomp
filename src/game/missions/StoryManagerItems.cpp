@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=380 --param inline-unit-growth=0
-// The part of StoryManager where retail kept the growth of a vector in line. The two limits are fitted:
-// they stop GCC after the push_back calls of the last two loops.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=306
+// The part of StoryManager where retail kept the growth of a vector in line. The limit is fitted:
+// it stops GCC after the push_back calls of the last two loops.
 #define GAME_VECTOR_GROWTH
 #include "../core/LibraryContainers.h"
 

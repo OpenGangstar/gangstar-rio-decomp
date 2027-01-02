@@ -41,10 +41,9 @@ template<> inline void vector<LightValues>::_M_insert_aux(iterator position, con
 
 }
 
-// Stand-ins for the shared copies that retail keeps out of line, at 0x5152fc and 0x515288. Without them GCC would expand
-// other calls in addLight().
+// Stand-in for the shared copy that retail keeps out of line, at 0x5152fc. Without it GCC would expand other calls in
+// addLight().
 extern template void std::vector<GameString>::push_back(const GameString &);
-extern template std::vector<GameString>::~vector();
 
 void LightZoneInfo::addLight(std::string name)
 {

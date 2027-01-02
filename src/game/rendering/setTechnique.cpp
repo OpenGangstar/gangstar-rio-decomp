@@ -38,6 +38,8 @@ public:
 };
 
 // Two references remain when only the root scene node still shares the material.
+// Stand-in for callers elsewhere in the retail file: without used void setTechnique<std::vector<glitch::scene::CSceneManager::SDefaultNodeEntry,
+// glitch::core::SAllocator<glitch::scene::CSceneManager::SDefaultNodeEntry,  does not match.
 __attribute__((used)) inline void intrusive_ptr_release(CMaterial *material)
 {
     if (material->references == 2)
@@ -61,6 +63,8 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    // Stand-in for callers elsewhere in the retail file: without used void setTechnique<std::vector<glitch::scene::CSceneManager::SDefaultNodeEntry,
+    // glitch::core::SAllocator<glitch::scene::CSceneManager::SDefaultNodeEntry,  does not match.
     __attribute__((used)) T *operator->() const
     {
         if (!px)
@@ -171,4 +175,5 @@ typedef std::vector<glitch::scene::CSceneManager::SDefaultNodeEntry,
                     glitch::core::SAllocator<glitch::scene::CSceneManager::SDefaultNodeEntry,
                                              glitch::memory::E_MEMORY_HINT(0)> >
     DefaultNodeList;
+// Retail has this instance as a separate function.
 template void setTechnique<DefaultNodeList>(DefaultNodeList &nodes, unsigned char technique);

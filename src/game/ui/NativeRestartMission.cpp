@@ -192,6 +192,7 @@ void NativeRestartMission(const gameswf::FunctionCall &)
         int index = 0;
         ScriptCommand *command;
         while ((command = g_missionHistory->peekCommand(index++))) {
+            // Fitted branch hint: without it NativeRestartMission does not match.
             if (__builtin_expect(command->getType() == ScriptCommands::StoryWaitCheckpoint::TYPE, false)) {
                 LevelObject *checkpoint = ScriptManager::findObject(
                     static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)->getCheckpointName());

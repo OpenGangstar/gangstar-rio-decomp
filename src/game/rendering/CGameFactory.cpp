@@ -3,6 +3,8 @@
 // The Collada factory of the game. The class views are partial; members
 // without a name in the binary are named after their use.
 
+#include "ColladaFactory.h"
+
 extern "C" char *strstr(const char *text, const char *pattern);
 
 namespace glf {
@@ -63,23 +65,19 @@ struct SEffect {
     SEffectParameter *parameters;
 };
 
-class CColladaFactory {
-public:
-    virtual ~CColladaFactory();
-    boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(
-        const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, const char *technique,
-        const char *profile, CRootSceneNode *root);
-};
 }
 }
 
 class CGameFactory : public glitch::collada::CColladaFactory {
 public:
     virtual __attribute__((used)) ~CGameFactory() {}
-    boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(
+    virtual boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SEffect *effect, const char *technique, const char *profile,
         glitch::collada::CRootSceneNode *root);
+    virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
+        const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
+        glitch::collada::SMaterial *material, glitch::collada::CRootSceneNode *root);
 };
 
 extern bool g_isLoadingBatch;

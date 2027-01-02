@@ -27,6 +27,7 @@ public:
     MissionConditionBeQuick(int duration, int unknown = -1);
     virtual ~MissionConditionBeQuick();
     virtual void draw();
+    virtual int cause() const;
 
 private:
     int duration; // +4

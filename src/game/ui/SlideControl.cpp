@@ -282,7 +282,7 @@ void SlideControl::update(double)
     float scaleX = 0.0f;
     float scaleY = 0.0f;
     application->GetScreenScaleFactors(scaleX, scaleY);
-    if (__builtin_expect(!(m_flags & 1), 0))
+    if (!(m_flags & 1))
         return;
     TouchScreenBase *screen = TouchScreenBase::s_touchScreenBase;
     const float &x = scaleX;

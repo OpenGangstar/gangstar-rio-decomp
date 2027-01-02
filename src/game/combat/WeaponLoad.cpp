@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1180
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=902
 // Weapon::Load. The classes repeat those of Weapon.cpp, which has the notes on their origin; the outline of the function
 // follows gangstar-mv-decomp src/game/combat/Weapon.cpp. Members named unknown have no known meaning. The names of the
 // other members are inferred from their use.
-// The inliner parameters stand for the size of the retail unit: with them GCC expands the same calls as in retail. The
+// The inliner parameter is fitted and stands for the size of the retail unit: with it GCC expands the same calls as in retail. The
 // explicit instantiations and the "used" attribute keep separate copies of the functions that retail also calls.
 extern "C" int memcmp(const void* left, const void* right, unsigned int size);
 void* CustomAlloc(unsigned int size, const char* file, int line, int pool);
@@ -328,6 +328,7 @@ public:
 };
 
 inline void intrusive_ptr_add_ref(const ReferenceCounter* object) { object->grab(); }
+// Stand-in for callers elsewhere in the retail file: without used Weapon::Load does not match.
 __attribute__((used)) inline void intrusive_ptr_release(const IReferenceCounted* object)
 {
     if (object->drop()) {

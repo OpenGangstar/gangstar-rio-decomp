@@ -530,6 +530,7 @@ private:
     bool screenPressed;
     bool canLeave;
     unsigned int timeout;
+    static int s_bustedFineTimer;
 };
 
 const Rtti &GSFailure::GetRtti() const
@@ -712,3 +713,7 @@ void GSFailure::update(StateMachine *machine)
         leave();
     }
 }
+
+int GSFailure::s_bustedFineTimer = -9999;
+int GSFailure::s_deadFineTimer = -9999;
+int GSFailure::s_fine = 500;

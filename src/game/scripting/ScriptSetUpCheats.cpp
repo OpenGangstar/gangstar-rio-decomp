@@ -114,6 +114,7 @@ public:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
+        // Fitted branch hint: without it Script::setUpCheats does not match.
         if (__builtin_expect(!first, false))
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
@@ -239,4 +240,3 @@ void Script::setUpCheats()
     Player::s_player->setNameStrID(Player::s_player->level >= 0 ? 0x3004 : 0x3003);
 }
 
-template GameString::basic_string(const char *, const GameAllocator<char> &);

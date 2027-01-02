@@ -1222,3 +1222,6 @@ int Mission::getMissionChapter(int index) const
         return -1;
     return missions[index]->chapter;
 }
+
+int Mission::s_lastSkippedMission = -1;
+int Mission::s_lastFailedMissionIndex = -1;

@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=60 -fno-tree-copyrename
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=727 -fno-tree-copyrename
 // List of the weapons with their state, category and ammunition for the weapon shop.
-// The two inlining limits and -fno-tree-copyrename are fitted, not known build flags; only the matching bytes support
+// The inlining limit and -fno-tree-copyrename are fitted, not known build flags; only the matching bytes support
 // them. Without -fno-tree-copyrename, 15 words differ: the _Rep pointer of the third "selected" assignment is in r3
 // instead of ip. Tried in the source for these words: 18 forms of the "selected" test, 11 of the category and
 // ammunition flags, one and two helpers for the assignment, and explicit instances of the string members.

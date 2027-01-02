@@ -394,7 +394,7 @@ extern float g_max_dratio_rate;
 class VehicleTab : public glitch::debugger::CTweakable {
 public:
     VehicleTab(Vehicle *vehicle, const char *prefix, const char *suffix);
-    __attribute__((used)) virtual ~VehicleTab() {}
+    virtual ~VehicleTab() {}
     virtual void onSetValue(const std::string &name);
 
 private:

@@ -5,6 +5,7 @@
 extern "C" char *strstr(const char *text, const char *part);
 
 // Name inferred. "used" makes GCC expand it only after it has estimated the branches, as in retail.
+// Stand-in for callers elsewhere in the retail file: without used Character::finalizeDeath does not match.
 __attribute__((used)) inline bool contains(const char *text, const char *part)
 {
     if (strstr(text, part))

@@ -165,6 +165,10 @@ class CommonShop {
 public:
     CommonShop(ShopItemType::Enum type, ShopManager::ShopIDType id);
     virtual ~CommonShop();
+    // CommonShop's own versions return bool, those of WeaponShop set no result.
+    virtual void Buy(int item, Player *player);
+    virtual void Buy(const GameString &item, Player *player);
+    virtual void LoadStock(const GameString &name) = 0;
 
 private:
     int unknown_04;
@@ -179,8 +183,9 @@ public:
     WeaponShop(const GameString &fileName);
     virtual ~WeaponShop();
 
-    void Buy(int item, Player *player);
-    void Buy(const GameString &item, Player *player);
+    virtual void Buy(int item, Player *player);
+    virtual void Buy(const GameString &item, Player *player);
+    virtual void LoadStock(const GameString &name);
     WeaponStock getWeaponStock();
 
 private:

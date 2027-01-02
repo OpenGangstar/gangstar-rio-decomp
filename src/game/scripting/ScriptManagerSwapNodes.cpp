@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=118
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=385
 // Places every actor where its cinematic double stands once a cinematic ends.
-// The two inlining limits and the explicit instantiations stand for the rest of the retail source file:
+// The inlining limit and the explicit instantiations stand for the rest of the retail source file:
 // they leave one release of a node pointer as a call. They are a means to reproduce the bytes,
 // not evidence of the retail command line.
 #include "ScriptManager.h"

@@ -16,7 +16,7 @@ void Vehicle::setCollisionParams(vector3df position, vector3df normal, int mater
         pendingCollisions += 1;
 }
 
-__attribute__((used)) const glitch::core::aabbox3d<float> &Vehicle::getBoundingBox()
+const glitch::core::aabbox3d<float> &Vehicle::getBoundingBox()
 {
     if (collisionNode)
         return collisionMesh.getAABB();

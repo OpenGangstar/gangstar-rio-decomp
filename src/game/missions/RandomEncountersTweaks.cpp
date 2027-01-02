@@ -181,7 +181,7 @@ public:
 class RandomEncountersTweaks : public glitch::debugger::CTweakable {
 public:
     RandomEncountersTweaks();
-    __attribute__((used, noinline)) virtual ~RandomEncountersTweaks() {}
+    __attribute__((noinline)) virtual ~RandomEncountersTweaks() {}
     virtual void onSetValue(const std::string &name);
 
 private:

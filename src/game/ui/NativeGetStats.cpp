@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=240
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them NativeGetStats()
+// has 1144 bytes in place of 1072.
 // The two parameters limit the inline expansion as in retail; the expected value in dropRef keeps its block in line. The two
 // returns of isOnHeap put the block that frees "title" behind the one of "value".
 // Partial layouts; members without a name in the binary are named after their use.

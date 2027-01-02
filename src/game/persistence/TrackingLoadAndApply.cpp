@@ -114,6 +114,7 @@ extern double g_lastSessionDuration;
 // Stores the values that the session tracking compares between two runs.
 class Tracking : public Persistence {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) static Tracking *getInstance()
     {
         static Tracking instance;

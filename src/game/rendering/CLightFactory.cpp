@@ -1,7 +1,6 @@
 // FLAGS: -fno-strict-aliasing
 // Adapted from gangstar-mv-decomp, src/game/rendering/CGameFactory.cpp. Retail
-// path: sources/Utils/CGameFactory.cpp. Only the virtual functions that this
-// file defines or needs are declared, so the slot order is not modelled.
+// path: sources/Utils/CGameFactory.cpp.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -10,6 +9,8 @@ inline void *operator new(unsigned int size, const char *file, int line, int typ
 {
     return CustomAlloc(size, file, line, type);
 }
+
+#include "ColladaFactory.h"
 
 // The parts of boost's intrusive_ptr that this file uses. Its checked operator->
 // reports the original header path.
@@ -63,7 +64,7 @@ inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
 }
 void intrusive_ptr_release(const IReferenceCounted *object);
 
-namespace scene {
+namespace collada {
 
 class IMesh : public IReferenceCounted {
 };
@@ -109,31 +110,10 @@ struct SEffect;
 struct SImage;
 struct SMaterial;
 
-class CColladaFactory {
-public:
-    explicit CColladaFactory(bool unknown_04) : unknown_04(unknown_04) {}
-    virtual ~CColladaFactory();
-    virtual boost::intrusive_ptr<video::ITexture> createImage(const CColladaDatabase &database,
-                                                              video::IVideoDriver *driver, SImage *image);
-    virtual boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(
-        const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, const char *platform,
-        const char *technique, CRootSceneNode *root);
-    virtual boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase &database,
-                                                                  video::IVideoDriver *driver, SMaterial *material,
-                                                                  CRootSceneNode *root);
-    virtual boost::intrusive_ptr<scene::IMesh> createMorph(const CColladaDatabase &database,
-                                                           video::IVideoDriver *driver, SController *controller,
-                                                           CRootSceneNode *root);
-    virtual boost::intrusive_ptr<CRootSceneNode> createScene(const CColladaDatabase &database);
-
-private:
-    bool unknown_04;
-};
-
 }
 }
 
-class CCarMorphingMesh : public glitch::scene::IMesh {
+class CCarMorphingMesh : public glitch::collada::IMesh {
 public:
     CCarMorphingMesh(const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
                      glitch::collada::SController &controller, glitch::collada::CRootSceneNode *root);
@@ -156,7 +136,10 @@ public:
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SMaterial *material, glitch::collada::CRootSceneNode *root);
-    virtual boost::intrusive_ptr<glitch::scene::IMesh> createMorph(
+    virtual boost::intrusive_ptr<glitch::collada::CMesh> createGeometry(
+        const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
+        glitch::collada::SGeometry *geometry);
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createMorph(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SController *controller, glitch::collada::CRootSceneNode *root);
     virtual boost::intrusive_ptr<glitch::collada::CRootSceneNode> createScene(const glitch::collada::CColladaDatabase &database);
@@ -175,7 +158,7 @@ CLightFactory::CLightFactory(bool unknown)
 {
 }
 
-boost::intrusive_ptr<glitch::scene::IMesh> CLightFactory::createMorph(
+boost::intrusive_ptr<glitch::collada::IMesh> CLightFactory::createMorph(
     const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
     glitch::collada::SController *controller, glitch::collada::CRootSceneNode *root)
 {

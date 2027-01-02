@@ -243,7 +243,7 @@ public:
         data->center = localCenter;
     }
 
-    __attribute__((used)) void WakeUp()
+    void WakeUp()
     {
         if ((flags & FLAG_AWAKE) == 0) {
             flags |= FLAG_AWAKE;
@@ -501,7 +501,7 @@ public:
         W *= scale;
         return *this;
     }
-    __attribute__((used)) quaternion& normalize()
+    quaternion& normalize()
     {
         const float length = X * X + Y * Y + Z * Z + W * W;
         if (length == 0.0f)

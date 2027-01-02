@@ -262,3 +262,5 @@ bool Boat::isAlive() const
 {
     return LevelObject::isAlive() && !unknown_791 && !unknown_374 && !getProperty(168);
 }
+
+GameObjectType::Enum Boat::sType = GameObjectType::BOAT;

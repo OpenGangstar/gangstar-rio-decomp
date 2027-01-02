@@ -5,6 +5,7 @@
 #define LIGHT_ZONE_CALLS_GRAB
 #include "LightZoneInfoLibrary.h"
 
+// Stand-in for uses elsewhere in the retail file: without it LightZoneInfo::renameLight does not match.
 template void std::vector<GameString>::push_back(const GameString &);
 
 void LightZoneInfo::renameLight(int index, std::string name)

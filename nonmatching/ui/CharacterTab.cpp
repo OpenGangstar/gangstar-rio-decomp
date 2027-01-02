@@ -1,7 +1,23 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-access-control
 //
 // CharacterTab::CharacterTab(Character *, const char *, const char *), 18304 bytes (C1) and 18264 bytes (C2).
-// Not matching: C1 has 18348 bytes and C2 has 18304.
+// Both match since round 54, each with its own table of stand-ins: CONSTRUCTOR 1 below gives C1 and CONSTRUCTOR 2 gives C2.
+// The table is not retail's source. It stands for the state of the inliner's queue in the lost original file, so this file
+// stays a draft until the project decides whether it accepts that. The flag -fno-access-control is not retail's either: it
+// only lets the stand-ins use private members of the string class from outside the shared header.
+//
+// Round 54 (what was missing besides the table, each confirmed in both copies by leaving it out alone):
+// - Retail's _M_copy tests "count == 1" first, as the library does. With "count != 1" the copy of one character stands in
+//   line and memcpy out of line, because GCC predicts the other branch.
+// - std::string's destructor is expanded late in retail: three one-byte temporaries get the slots behind those of the lists.
+// - _M_clone is expanded late too. Then "if (_M_length)" in it is taken with 39 percent instead of 29, calculated from the
+//   order of retail's blocks: the copy has to be between 0.233 and 0.255 of reserve(), and 0.61 * 0.39 = 0.238 fits.
+// - appendText needs "used": if its body goes away, GCC expands the body itself for the last call and does not scale the
+//   frequencies of the calls in it (0.15 instead of 15), so one reserve() of 16 stays a call.
+// - Without the table this source expands 32 calls of reserve() in each copy (24 and 22 sites differ from retail), because
+//   reserve() counts 26 instructions until _M_clone is expanded into it. Retail expands 16, so there _M_clone was probably
+//   expanded into reserve() before the lists were reached. A later attempt without the table should start here.
+// - setstate() no longer needs "used". The notes below are older and describe the draft without the table.
 //
 // Sections, cut after each call of PushGroup. Addresses are offsets in retail; the numbers are instruction counts in
 // retail and here. Shifted branch and literal addresses are ignored. "stack" means equal apart from stack offsets (the
@@ -263,6 +279,8 @@
 // Wrong sites in C1 + C2, of 64: 36, 42, 46, 36, 42, and 32 to 40 in the seven builds of the last attempt. All of them are
 // chance. The expansions of reserve come early in the order, so the limit of the unit does not choose them; the history of the
 // heap does.
+#define CONSTRUCTOR 1
+
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.
@@ -285,9 +303,7 @@ inline ios_base::iostate operator|(ios_base::iostate left, ios_base::iostate rig
 class ios : public ios_base {
 public:
     void clear(iostate newState);
-    // Stand-in: "used" stands for the other callers that the stream library has. GCC then expands setstate() late, as with the
-    // library's own headers, and operator<< for a text counts 22 instructions instead of 21.
-    __attribute__((used)) void setstate(iostate newState) { clear(iostate(state | newState)); }
+    void setstate(iostate newState) { clear(iostate(state | newState)); }
 
 private:
     // The padding is int: with -fstack-protector an array of characters would move the whole stream in the frame.
@@ -350,6 +366,89 @@ extern bool g_oldCalculateRotation;
 extern int g_minCone;
 extern int g_maxCone;
 extern const char *animationSetNames[235];
+
+// Stand-in: an explicit instance for the other callers that this destructor has in retail's own file. It keeps its body, so
+// GCC expands it late, as in retail. That gives the slots of three one-byte temporaries.
+template std::string::~basic_string();
+
+namespace std {
+
+// The library tests for one character first. The shared header has the two branches the other way round.
+template<> inline void GameString::_M_copy(char *target, const char *source, unsigned int count)
+{
+    if (count == 1)
+        char_traits<char>::assign(*target, *source);
+    else
+        char_traits<char>::copy(target, source, count);
+}
+
+// Stand-in: "used" stands for the other callers in retail's own file. GCC then expands this function late, and the copy in
+// it is less likely, which gives the order of the blocks behind the lists. The body is that of the shared header.
+template<> __attribute__((used)) inline char *GameString::_Rep::_M_clone(const GameAllocator<char> &allocator, unsigned int extra)
+{
+    const unsigned int requested = _M_length + extra;
+    _Rep *const copy = _S_create(requested, _M_capacity, allocator);
+    if (_M_length)
+        _M_copy(copy->_M_refdata(), _M_refdata(), _M_length);
+    copy->_M_set_length_and_sharable(_M_length);
+    return copy->_M_refdata();
+}
+
+}
+
+// Stand-in, not retail's source: retail writes "range += text" in the loops below. Each += holds two calls of reserve(),
+// one for a text outside the string and one for a text inside it. All 40 calls in the loops look equal to GCC's inliner,
+// which expands 16 of them in each constructor. Which ones it takes follows from the state of its queue in the lost
+// original file. The table gives retail's choice, and appendText() is operator+= with that choice made by hand.
+enum Expanded { NONE, OUTSIDE, INSIDE };
+
+#if CONSTRUCTOR == 1
+enum {
+    ACTION_NUMBER = NONE, ACTION_EQUALS = NONE, ACTION_NAME = OUTSIDE, ACTION_END = INSIDE,
+    NEXT_ACTION_NUMBER = INSIDE, NEXT_ACTION_EQUALS = NONE, NEXT_ACTION_NAME = OUTSIDE, NEXT_ACTION_END = OUTSIDE,
+    ANIMATION_NUMBER = INSIDE, ANIMATION_EQUALS = NONE, ANIMATION_NAME = INSIDE, ANIMATION_END = OUTSIDE,
+    ANIMATION1_NUMBER = OUTSIDE, ANIMATION1_EQUALS = OUTSIDE, ANIMATION1_NAME = OUTSIDE, ANIMATION1_END = OUTSIDE,
+    ANIMATION2_NUMBER = OUTSIDE, ANIMATION2_EQUALS = OUTSIDE, ANIMATION2_NAME = OUTSIDE, ANIMATION2_END = OUTSIDE
+};
+#else
+enum {
+    ACTION_NUMBER = NONE, ACTION_EQUALS = OUTSIDE, ACTION_NAME = OUTSIDE, ACTION_END = INSIDE,
+    NEXT_ACTION_NUMBER = INSIDE, NEXT_ACTION_EQUALS = OUTSIDE, NEXT_ACTION_NAME = OUTSIDE, NEXT_ACTION_END = INSIDE,
+    ANIMATION_NUMBER = NONE, ANIMATION_EQUALS = OUTSIDE, ANIMATION_NAME = INSIDE, ANIMATION_END = INSIDE,
+    ANIMATION1_NUMBER = NONE, ANIMATION1_EQUALS = INSIDE, ANIMATION1_NAME = INSIDE, ANIMATION1_END = NONE,
+    ANIMATION2_NUMBER = OUTSIDE, ANIMATION2_EQUALS = OUTSIDE, ANIMATION2_NAME = INSIDE, ANIMATION2_END = INSIDE
+};
+#endif
+
+// The same reserve() under a second name without a body, so that GCC can only call it.
+void callReserve(GameString &text, unsigned int count) __asm__("_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE7reserveEj");
+
+template<int Site> __attribute__((used)) inline GameString &appendText(GameString &text, const char *other)
+{
+    const unsigned int count = std::char_traits<char>::length(other);
+    if (count) {
+        text._M_check_length(0, count, "basic_string::append");
+        const unsigned int length = count + text.size();
+        if (length > text.capacity() || text._M_rep()->_M_is_shared()) {
+            if (text._M_disjunct(other)) {
+                if (Site == OUTSIDE)
+                    text.reserve(length);
+                else
+                    callReserve(text, length);
+            } else {
+                const unsigned int offset = other - text._M_data();
+                if (Site == INSIDE)
+                    text.reserve(length);
+                else
+                    callReserve(text, length);
+                other = text._M_data() + offset;
+            }
+        }
+        GameString::_M_copy(text._M_data() + text.size(), other, count);
+        text._M_rep()->_M_set_length_and_sharable(length);
+    }
+    return text;
+}
 
 CharacterTab::CharacterTab(Character *character, const char *prefix, const char *suffix)
     : CTweakable(Application::s_application->device), character(character)
@@ -648,10 +747,10 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
         for (int i = 1; i < 235; ++i) {
             char number[16];
             sprintf(number, "%d", i);
-            range += number;
-            range += "=";
-            range += animationSetNames[i];
-            range += ";";
+            appendText<ACTION_NUMBER>(range, number);
+            appendText<ACTION_EQUALS>(range, "=");
+            appendText<ACTION_NAME>(range, animationSetNames[i]);
+            appendText<ACTION_END>(range, ";");
         }
         setRangeDesc("Action", range.c_str(), "");
     }
@@ -661,10 +760,10 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
         for (int i = 1; i < 235; ++i) {
             char number[16];
             sprintf(number, "%d", i);
-            range += number;
-            range += "=";
-            range += animationSetNames[i];
-            range += ";";
+            appendText<NEXT_ACTION_NUMBER>(range, number);
+            appendText<NEXT_ACTION_EQUALS>(range, "=");
+            appendText<NEXT_ACTION_NAME>(range, animationSetNames[i]);
+            appendText<NEXT_ACTION_END>(range, ";");
         }
         setRangeDesc("Next action", range.c_str(), "");
     }
@@ -678,10 +777,10 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
                 animation = i;
             char number[16];
             sprintf(number, "%d", i);
-            range += number;
-            range += "=";
-            range += animationSetNames[i];
-            range += ";";
+            appendText<ANIMATION_NUMBER>(range, number);
+            appendText<ANIMATION_EQUALS>(range, "=");
+            appendText<ANIMATION_NAME>(range, animationSetNames[i]);
+            appendText<ANIMATION_END>(range, ";");
         }
         setRangeDesc("Animation", range.c_str(), "");
     }
@@ -700,10 +799,10 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
                 animation1 = i;
             char number[16];
             sprintf(number, "%d", i);
-            range += number;
-            range += "=";
-            range += animationSetNames[i];
-            range += ";";
+            appendText<ANIMATION1_NUMBER>(range, number);
+            appendText<ANIMATION1_EQUALS>(range, "=");
+            appendText<ANIMATION1_NAME>(range, animationSetNames[i]);
+            appendText<ANIMATION1_END>(range, ";");
         }
         setRangeDesc("Animation1", range.c_str(), "");
     }
@@ -719,10 +818,10 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
         range += ";";
         for (int i = 1; i < 235; ++i) {
             sprintf(number, "%d", i);
-            range += number;
-            range += "=";
-            range += animationSetNames[i];
-            range += ";";
+            appendText<ANIMATION2_NUMBER>(range, number);
+            appendText<ANIMATION2_EQUALS>(range, "=");
+            appendText<ANIMATION2_NAME>(range, animationSetNames[i]);
+            appendText<ANIMATION2_END>(range, ";");
         }
         setRangeDesc("Animation2", range.c_str(), "");
     }

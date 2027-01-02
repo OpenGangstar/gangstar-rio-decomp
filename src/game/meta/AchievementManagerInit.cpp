@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=255 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=194
 // AchievementManager::init at 0x45df70.
-// The two --param values stand for the size of the original source file: GCC calls push_back() in the first loop and
+// The --param value is fitted and stands for the size of the original source file: GCC calls push_back() in the first loop and
 // expands it in the second. The containers below are the members of libstdc++ 4.4.3 that push_back() uses, with the
 // same levels of helpers, because these decide the order in which GCC expands them.
 

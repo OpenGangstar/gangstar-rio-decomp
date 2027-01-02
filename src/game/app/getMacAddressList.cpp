@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=110 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
 // Retail reached GCC's inlining limit in this unit: the strings are released in line in the loop
-// and by a call elsewhere. The two parameters stand in for the size of the retail source file.
+// and by a call elsewhere. The parameter is fitted and stands in for the size of the retail source file.
 #include <stddef.h>
 
 inline void *operator new(size_t, void *place) throw() { return place; }
@@ -76,6 +76,7 @@ private:
 };
 
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
+// Stand-in for the same declaration in the library's header: without it getMacAddressList does not match.
 extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class First, class Second>

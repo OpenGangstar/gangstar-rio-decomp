@@ -109,6 +109,7 @@ struct Weapon : public GameObjectBasic {
     void Read(DataStream &stream);
 
     // The out-of-line copy keeps the operand order of the comparisons in the base destructor apart from those here.
+    // Stand-in for callers elsewhere in the retail file: without used Weapon::NewAndLoad does not match.
     __attribute__((used)) ~Weapon() {}
     unsigned char unknown100[48];
     GameString unknown148;

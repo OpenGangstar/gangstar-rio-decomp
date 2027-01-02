@@ -105,7 +105,7 @@ static inline DestructibleInfo *findDestructible(Predicate matches)
 
 class DestructionListener {
 public:
-    __attribute__((used)) virtual ~DestructionListener() {}
+    virtual ~DestructionListener() {}
     virtual void SayGoodbye(b2Joint *joint);
     virtual void SayGoodbye(b2Fixture *fixture);
 };

@@ -6,6 +6,8 @@
 
 #include <stddef.h>
 
+#include "GameObjectType.h"
+
 void *CustomAlloc(size_t size, const char *file, int line, int category);
 void *CustomAlloc(size_t size);
 void CustomFree(void *memory, int unknown);
@@ -816,6 +818,7 @@ protected:
     bool unknown_fc;
     glitch::scene::ITimelineController *animation;
     LevelObject *attacker;
+    static GameObjectType::Enum sType;
 };
 
 #endif

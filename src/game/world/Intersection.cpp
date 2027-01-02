@@ -154,6 +154,7 @@ private:
 // A junction of roads. Only the types of the members are known; the names are placeholders by offset.
 struct Intersection {
     // Written out, because retail holds a copy of the implicit assignment.
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) Intersection &operator=(const Intersection &other)
     {
         unknown_00 = other.unknown_00;

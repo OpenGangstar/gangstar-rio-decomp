@@ -1,4 +1,7 @@
 // FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it PhysicAttributes::DeleteCollisionForTri() has 268 bytes in place of 280.
+
 #include "PhysicAttributes.h"
 
 typedef std::vector<b2Body *, GameAllocator<b2Body *> > BodyList;

@@ -368,7 +368,7 @@ public:
 
 protected:
     template <bool (EventManager::*operation)(int, IEventReceiver*)>
-    inline __attribute__((always_inline)) void updateOnFootEvents()
+    inline void updateOnFootEvents()
     {
         EventManager* events = EventManager::getInstance();
         (events->*operation)(7, this);

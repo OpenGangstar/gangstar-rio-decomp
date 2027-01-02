@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param large-unit-insns=0 --param inline-unit-growth=19
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Retail reached GCC's inlining limit here and calls intrusive_ptr<MyBillboard>::operator=, so it is only declared.
 // -fno-ipa-cp keeps GCC from specializing functions for constant arguments.
 

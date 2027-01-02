@@ -375,27 +375,26 @@ namespace std {
 template <> void GameString::_Rep::_M_dispose(const GameAllocator<char> &allocator);
 template <> char *GameString::_Rep::_M_clone(const GameAllocator<char> &allocator, unsigned int extra);
 template <> void CaseInsensitiveString::_M_copy(char *destination, const char *source, unsigned int count);
+// Stand-in for uses elsewhere in the retail file: without this instance StringManager::String::operator= does not match.
+template GameString &GameString::operator=(const GameString &other);
 }
 
 class StringManager {
 public:
     struct String {
         struct InlineCopy {};
-        __attribute__((used)) String(const String &other) : name(other.name), text(other.text) {}
+        String(const String &other) : name(other.name), text(other.text) {}
         String(const String &other, InlineCopy)
             : name(other.name, GameString::InlineCopy()), text(other.text, CaseInsensitiveString::InlineCopy())
         {
         }
+        // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
         __attribute__((used, noinline)) String &operator=(const String &other)
         {
             name = other.name;
             text = other.text;
             return *this;
         }
-
-        // Not a function of the game: GCC only orders the assignment above like retail when a
-        // second function of the file uses the assignment of the name.
-        __attribute__((used)) void setName(const GameString &other) { name = other; }
 
         GameString name;
         CaseInsensitiveString text;
@@ -404,6 +403,7 @@ public:
     struct Sheet {
         Sheet();
         Sheet(const Sheet &other);
+        // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
         __attribute__((used)) ~Sheet() {}
 
         bool isLoaded;

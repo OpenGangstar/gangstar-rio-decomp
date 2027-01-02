@@ -92,3 +92,5 @@ glitch::core::vector3d<float> Transformation::GetRight() const
 {
     return rotation * glitch::core::vector3d<float>(-1.0f, 0.0f, 0.0f);
 }
+
+GameObjectType::Enum Transformation::sType = GameObjectType::TRANSFORMATION;

@@ -256,6 +256,7 @@ private:
     int blendDuration;        // +12
 };
 
+// Stand-ins for uses elsewhere in the retail file: without them AnimatorTree::enableInterpolation does not match.
 template CustomSceneNodeAnimatorBlender *boost::intrusive_ptr<CustomSceneNodeAnimatorBlender>::operator->() const;
 template CustomSceneNodeAnimatorTrackBlender *boost::intrusive_ptr<CustomSceneNodeAnimatorTrackBlender>::operator->() const;
 AnimatorTree::AnimatorTree() : root(0) {}

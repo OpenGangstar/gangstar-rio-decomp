@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Character::teleport() has 344 bytes in place of 340.
 //
 // Character functions that show the retail compiler deciding on some inline
 // functions late. It inlines a function early only when that does not grow the

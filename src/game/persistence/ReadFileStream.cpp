@@ -8,12 +8,17 @@ public:
     virtual int read(void* destination, unsigned int size);
 };
 
-class ReadFileStream {
+class ReadStream {
 public:
-    int read(void* destination, unsigned int size);
+    virtual int read(void* destination, unsigned int size) = 0;
+};
+
+class ReadFileStream : public ReadStream {
+public:
+    virtual int read(void* destination, unsigned int size);
 
 private:
-    unsigned char unknown_00[12];
+    unsigned char unknown_04[8];
     unsigned int position;
     IReadFile* file;
 };

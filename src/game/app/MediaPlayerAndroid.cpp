@@ -1,11 +1,11 @@
 // Movie playback was left empty on Android; the Java side plays videos.
 class MediaPlayerAndroid {
 public:
-    void playMovie(const char *name);
-    void playMovie();
-    void stopMovie();
-    void pauseMovie();
-    bool isFinish();
+    virtual void playMovie(const char *name);
+    virtual void playMovie();
+    virtual void stopMovie();
+    virtual void pauseMovie();
+    virtual bool isFinish();
 };
 
 void MediaPlayerAndroid::playMovie(const char *)

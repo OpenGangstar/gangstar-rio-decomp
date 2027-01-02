@@ -1,6 +1,8 @@
 #ifndef GAME_VEHICLES_MOTO_H
 #define GAME_VEHICLES_MOTO_H
 
+#include "../world/GameObjectType.h"
+
 // Declarations used by the Moto sources, reduced to what they need.
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int type);
@@ -937,6 +939,7 @@ private:
     bool riderAccelerating;
     int unknown_838;
     float brakingTime; // name inferred from the grip factor it enables
+    static GameObjectType::Enum sType;
 };
 
 extern bool g_overrideMotoSpecs;

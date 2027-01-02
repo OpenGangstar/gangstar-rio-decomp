@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=250 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=192
 // Retail reached GCC's inlining limit in this unit: one of the strings is released by a call and
-// the others in line. The two parameters stand in for the size of the retail source file.
+// the others in line. The parameter is fitted and stands in for the size of the retail source file.
 #include <stddef.h>
 
 inline void *operator new(size_t, void *place) throw() { return place; }
@@ -96,6 +96,7 @@ private:
 };
 
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
+// Stand-in for the same declaration in the library's header: without it void RegisterVariable<int> does not match.
 extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class First, class Second>
@@ -268,5 +269,6 @@ void RegisterVariable(glitch::debugger::CTweakable *tweakable, const char *name,
     tweakable->setRange(name, range);
 }
 
+// Retail has this instance as a separate function.
 template void RegisterVariable<int>(glitch::debugger::CTweakable *tweakable, const char *name, int &value,
                                     const char *range);

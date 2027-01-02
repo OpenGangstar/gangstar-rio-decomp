@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "GameObject.h"
+#include "GameObjectType.h"
 
 namespace Structs {
 struct Jesus : GameObject {
@@ -37,6 +38,7 @@ public:
     virtual void OnEvent(GameObject::Event event, void *data);
     virtual void repair(bool force);
     virtual void setDestroyedState(bool destroyed);
+    static GameObjectType::Enum sType;
 };
 
 class GS3DStuff {
@@ -191,3 +193,5 @@ void Jesus::enable()
 {
     GameObject::enable();
 }
+
+GameObjectType::Enum Jesus::sType = GameObjectType::JESUS;

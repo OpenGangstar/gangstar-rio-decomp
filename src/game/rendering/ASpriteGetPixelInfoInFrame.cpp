@@ -15,6 +15,7 @@ template <class T> struct rect {
     // Other code of retail's compiled file uses this function too, so GCC keeps a copy and expands it only after its
     // branch prediction. The early return then gives the estimate that puts the end of GetPixelInfoInFrame
     // behind the branch that finds the module.
+    // Stand-in for callers elsewhere in the retail file: without used ASprite::GetPixelInfoInFrame does not match.
     __attribute__((used)) bool isPointInside(T x, T y) const
     {
         if (x < UpperLeftCorner.X || y < UpperLeftCorner.Y || x > LowerRightCorner.X || y > LowerRightCorner.Y)

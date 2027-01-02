@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=755 --param inline-unit-growth=0
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// DrivingControlHandler::activate() has 560 bytes in place of 364.
 
 // The inline limits reproduce which singleton calls the larger retail unit inlined.
 // Adapted from gangstar-mv-decomp src/game/input/DrivingControlHandler.cpp

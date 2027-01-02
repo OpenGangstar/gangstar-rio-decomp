@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
+// The inlining limit is fitted and stands for the size of retail's larger source file: without it
+// Character::calculateRotation() has 1280 bytes in place of 1136.
 //
 // Retail expands the vector functions in the usual branch and calls them in the
 // other one, because the inliner reached its limit in the large Character.cpp.

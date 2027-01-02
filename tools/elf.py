@@ -171,7 +171,7 @@ class Symbol:
     @property
     def is_thumb(self) -> bool:
         """ARM Thumb functions carry the low bit of their address set."""
-        return bool(self.st_value & 1)
+        return self.is_func and bool(self.st_value & 1)
 
 
 @dataclass

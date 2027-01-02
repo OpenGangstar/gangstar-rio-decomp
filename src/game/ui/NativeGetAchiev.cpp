@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1280
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them NativeGetAchiev()
+// has 7668 bytes in place of 5452.
 // The two parameters limit the inline expansion as in retail: only the first three member names of category 0 and
 // two calls of getPlayer are expanded, everything else calls StringI::StringI and getPlayer.
 // The layers of SmartPointer and WeakPointer and the null test in operator delete decide which blocks GCC moves out

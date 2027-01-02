@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2390
-// Not matching: 7,864 bytes as in retail; 40 words differ (37 without relocations), first at +0x3f8. All 195 calls, the frame and
+// Not matching: 7,864 bytes as in retail; 38 words differ (35 without relocations), first at +0x3f8. All 195 calls, the frame and
 // all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
-// Up to +0x1d7c only 5 instructions and 10 branches differ. Open, by cause (round 38 at the end is the newest):
-// 1. +0x584: the end test of the first find() has its operands exchanged (+0x604 agrees since round 38). GCC orders them by the number of the
+// Up to +0x1d7c only 3 instructions and 10 branches differ. Open, by cause (round 54 at the end is the newest):
+// 1. Solved in round 54. +0x584: the end test of the first find() has its operands exchanged (+0x604 agrees since round 38). GCC orders them by the number of the
 //    variable, which depends on the order in which it expands and releases names.
 // 2. +0x118c: two spilled values are reloaded into other registers.
 // 3. From +0x1d7c on: cold blocks that round to the same frequency, 0 or 1, stand in another order; their branches follow.
@@ -278,6 +278,23 @@
 // 5: 42 spellings together with that one: place 229 in all that were measured. 6: 46 forms with the other tests in functions with two returns and with
 // four bodies for B and W: the same four comparisons, some with more words, or another size. A change that frees one more name behind this place is still wanted.
 // +0x118c and the cold blocks are the same in every build of retail's size above.
+// Round 54 (w01): 6 attempts, 226 builds in the searches with their probes, 17 builds of checks. 37 words became 35 (38 with relocations): +0x584 is solved.
+// The three forms that round 53 took out are back. Without them the tests for the bundle and "KRW" no longer put +0x584 right, and the library of
+// GCC 4.4 is probably written with these forms (from memory, not compared with a copy).
+// The name of the empty string: the list that copyprop2 frees holds one entry for each repeated read that FRE replaced. One entry less behind the
+// place, with both tests in functions with two returns, gives place 229 with a name of about 600. Two forms do it: one local for the text in
+// _S_construct(), used here, or one for the own text in _M_disjunct(). Both together are wrong again (+0x83c, +0x95c, +0x1138, +0x114c), and
+// so is one expression in equals(). Without the function for the bundle +0x584 turns; without the one for "KRW" the size is 7,808 bytes.
+// The comparisons at +0x83c, +0x95c, +0x1138 and +0x114c are of this same name; they need it above about 348, those at +0x110c and +0x111c below 660.
+// 1 and 2: 16 bodies of the access to the items, then two of them with other tests and limits: 42 words at best. 3: 20 bodies of String and
+// ASValue: the place does not move. 4: nine forms that spare a repeated read in the library, five limits each: the two above. They keep
+// their size with the limits 2390 to 2402.
+// +0x118c: in the replay of round 48 the last reload before the exit must take sl, which is five reloads behind our last one (r1). The blocks at the
+// end of our chain are copies that the last two jump-threading passes make (vrp2, dom2). Five more reloads there are not explained. 5: seven ways to leave an
+// inner scope for the texts early, six limits each, so that the destructors stand twice: 7,712 to 7,980 bytes, never retail's size.
+// 6: 14 orders and spellings of statements near the discount and the texts: the same words or another size.
+// Cold blocks: nothing new is calculated. Retail has the releases in the order +0x111c, +0x112c, +0x1154, +0x964, +0x844, __stack_chk_fail,
+// +0x1140 (named by the place they return to), this draft +0x112c, +0x1140, +0x964, +0x111c, +0x844, __stack_chk_fail, +0x1154.
 #include <stddef.h>
 
 extern "C" {
@@ -388,12 +405,13 @@ public:
     size_t find(const T *text, size_t position, size_t count) const
     {
         const size_t length = size();
+        const T *const characters = data;
         if (count == 0)
             return position;
         if (count <= length) {
             for (; position <= length - count; ++position)
-                if (Traits::eq(data[position], text[0])
-                    && Traits::compare(data + position + 1, text + 1, count - 1) == 0)
+                if (Traits::eq(characters[position], text[0])
+                    && Traits::compare(characters + position + 1, text + 1, count - 1) == 0)
                     return position;
         }
         return npos;
@@ -446,9 +464,10 @@ public:
             _M_mutate(position, count, length);
             _M_copy(data + position, data + offset, length);
             return *this;
+        } else {
+            const basic_string temporary(text, length);
+            return _M_replace_safe(position, count, temporary.data, length);
         }
-        const basic_string temporary(text, length);
-        return _M_replace_safe(position, count, temporary.data, length);
     }
     size_t _M_check(size_t position, const char *name) const
     {
@@ -463,7 +482,8 @@ public:
     }
     size_t _M_limit(size_t position, size_t count) const
     {
-        return count < size() - position ? count : size() - position;
+        const bool isInside = count < size() - position;
+        return isInside ? count : size() - position;
     }
     bool _M_disjunct(const T *text) const { return text < data || data + size() < text; }
     basic_string &_M_replace_safe(size_t position, size_t oldLength, const T *text, size_t newLength)
@@ -502,9 +522,11 @@ private:
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
-        _S_copy_chars(rep->text(), first, last);
+        // Inferred: one read of the place instead of two; that gives the operands at +0x110c (round 54).
+        T *const text = rep->text();
+        _S_copy_chars(text, first, last);
         rep->setLengthAndSharable(length);
-        return rep->text();
+        return text;
     }
 
     _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
@@ -775,6 +797,21 @@ inline bool isCash(const GameString &currency)
     return result;
 }
 
+// Inferred: the two returns of this and of the next function give the names that decide the operands at +0x584 (round 54).
+inline bool isBundleItem(const iap::StoreItem *info)
+{
+    if (strcmp(info->GetUid(), kBundleId) == 0)
+        return true;
+    return false;
+}
+
+inline bool isWon(const iap::StoreItem *item)
+{
+    if (strcmp(item->GetCurrency(), "KRW") == 0)
+        return true;
+    return false;
+}
+
 // Fills the list of the shop with the items that sell the given currency, and with the bundle.
 void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *> items, const GameString &currency)
 {
@@ -790,7 +827,7 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
     int position = 0;
     for (int i = 0; i < items.Size(); ++i) {
         const iap::StoreItem *info = iap::InAppStore::GetStoreInstance()->GetItemInfo(items[i]->GetUid());
-        const bool isBundle = strcmp(info->GetUid(), kBundleId) == 0;
+        const bool isBundle = isBundleItem(info);
         if (!info || !(isBundle || currency.equals(info->GetProperty("virtual_cash_type"))))
             continue;
 
@@ -843,7 +880,7 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
 
         char formattedPrice[32];
         char formattedRegularPrice[32];
-        if (strcmp(items[i]->GetCurrency(), "KRW") == 0) {
+        if (isWon(items[i])) {
             sprintf(formattedPrice, "%s %s", priceText.c_str(), items[i]->GetCurrency());
             sprintf(formattedRegularPrice, "%s %s", regularPriceText.c_str(), items[i]->GetCurrency());
         } else {

@@ -2504,3 +2504,7 @@ void Character::setHealth(int value)
     if (value <= 0)
         shield = 0;
 }
+
+float Character::s_lambertPower = 12.0f;
+bool Character::b_isBloodOn = true;
+bool Character::b_isFireOn = true;

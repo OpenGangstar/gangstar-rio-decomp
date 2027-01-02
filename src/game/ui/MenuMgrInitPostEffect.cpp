@@ -389,7 +389,6 @@ intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
 
 // Other files instantiate these functions as well. The compiler has to know, because it expands functions with few
 // callers before it orders the blocks.
-extern template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
 extern template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 extern template glitch::video::ITexture *boost::intrusive_ptr<glitch::video::ITexture>::operator->() const;
 

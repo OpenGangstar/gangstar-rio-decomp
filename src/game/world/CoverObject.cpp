@@ -2,6 +2,7 @@
 // Adapted from the Miami Vindication reconstruction of the same class. Partial layouts;
 // member names are inferred.
 #include "LevelObject.h"
+#include "GameObjectType.h"
 
 class b2World;
 
@@ -28,6 +29,7 @@ public:
 
 private:
     b2Body *body;
+    static GameObjectType::Enum sType;
 };
 
 CoverObject *CoverObject::New(bool unknown)
@@ -57,3 +59,5 @@ void CoverObject::Release()
     DestroyBody(PhysicAttributes::s_world, body, true);
     LevelObject::Release();
 }
+
+GameObjectType::Enum CoverObject::sType = GameObjectType::COVER_OBJECT;

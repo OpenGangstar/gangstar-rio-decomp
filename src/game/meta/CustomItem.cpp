@@ -275,6 +275,8 @@ private:
     GameString module; // +0x3c
     std::vector<int, GameAllocator<int> > unknown_40;
     int unknown_4c;
+    static const int FIRST_CUSTOM_STRID;
+    static const int FIRST_CUSTOM_UPDATE1_STRID;
 };
 
 bool CustomItem::Buy(Player *, bool)
@@ -382,3 +384,6 @@ int CustomItem::GetBodyPart()
         return BODY_LEGS;
     return BODY_OTHER;
 }
+
+const int CustomItem::FIRST_CUSTOM_STRID = 20480;
+const int CustomItem::FIRST_CUSTOM_UPDATE1_STRID = 20524;

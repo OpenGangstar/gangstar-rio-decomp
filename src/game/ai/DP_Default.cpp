@@ -9,10 +9,20 @@ public:
 };
 }
 
+namespace glitch {
+namespace video {
+class IVideoDriver;
+}
+}
+
 class DebugProfile {
 public:
+    virtual void activate();
+    virtual void deactivate();
     virtual void showHelp();
     virtual void onKeyboardInput(const glf::KeyboardEvent &event);
+    virtual void draw(glitch::video::IVideoDriver *driver);
+    virtual void draw2D(glitch::video::IVideoDriver *driver);
 };
 
 class DP_Default : public DebugProfile {

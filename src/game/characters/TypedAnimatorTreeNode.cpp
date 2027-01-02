@@ -59,6 +59,7 @@ private:
     boost::intrusive_ptr<T> animator;
 };
 
+// Retail has these instances as separate functions.
 template class TypedAnimatorTreeNode<CustomSceneNodeAnimatorSet>;
 template class TypedAnimatorTreeNode<CustomSceneNodeAnimatorBlender>;
 template class TypedAnimatorTreeNode<CustomSceneNodeAnimatorTrackBlender>;

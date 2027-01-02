@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -finline-limit=300
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // SceneNodeManager::grab. Two things outside the function decide the order of its blocks: the conversion of the
 // intrusive pointer to a condition is boost's member pointer, and the other functions of the retail unit use the
 // vector of nodes too, so GCC expands the allocation of the vector late.

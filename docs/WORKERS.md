@@ -276,3 +276,18 @@ These rules apply to every file in `src/game`. A function that needs more than t
 
 A file in `src/game` must build from the repository and the toolchain alone. `build/ndk-headers` is ignored by Git, so neither CI nor
 ByteMatch has it. A function that matches only with these headers stays a draft in `nonmatching/` and is not counted.
+
+## Closing rules of every round
+
+These hold for each round unless its brief says otherwise.
+
+- Six attempts per round. One search of at most 50 variants counts as one and holds one kind of change. Probe a single form first.
+- Save the best draft after each difference that is solved.
+- A function moves to `src/game` only on MATCH and within the limits for fitted forms; then remove its draft if nothing else stands in it.
+  Notes of the rounds do not go into `src/game`.
+- Never delete a file in `src/game` and change no shared header. Give the orchestrator the lines.
+- A denied command stays undone.
+- No header text from the NDK goes into the repository. No Git, no downloads, no sub-agents, at most two processes, each command under
+  ten minutes.
+- Finish with a report of at most 200 words: matched functions and bytes, new files, open differences with words and attempts, new
+  patterns, and any deviation from the rules.

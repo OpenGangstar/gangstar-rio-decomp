@@ -133,7 +133,7 @@ class GSSpaceCheckAtStartup : public StateBase {
 public:
     GSSpaceCheckAtStartup();
     virtual ~GSSpaceCheckAtStartup();
-    __attribute__((used)) virtual const RttiInfo &GetRtti() const { return sRtti; }
+    virtual const RttiInfo &GetRtti() const { return sRtti; }
     virtual void ctor(const StateMachine *machine);
     virtual void dtor(const StateMachine *machine);
     virtual void update(StateMachine *machine);

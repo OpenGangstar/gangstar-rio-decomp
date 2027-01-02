@@ -99,6 +99,7 @@ private:
     Char *data;
 };
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
+// Stand-in for the same declaration in the library's header: without it GameDataFilesMgr::GameDataFilesMgr and 1 more do not match.
 extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class T, class Allocator> class vector {

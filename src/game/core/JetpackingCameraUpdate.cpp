@@ -237,7 +237,6 @@ public:
 namespace video { class IVideoDriver; }
 }
 
-extern template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 typedef glitch::core::vector3d<float> Vector3;
 

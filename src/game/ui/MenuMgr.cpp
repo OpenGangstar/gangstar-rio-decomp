@@ -224,6 +224,7 @@ private:
     int unknown_f4;
     int unknown_f8;
     TrackingSpotList trackingSpots;
+    static const int s_cheatActivationSequence[8];
 };
 
 void MenuMgr::AddTrackingSpot(LevelObject *object)
@@ -287,3 +288,6 @@ void MenuMgr::LoadShopsFlash()
     if (gIsIPhone5)
         RescaleForIPhone5("./shops.abc", shopsFlash);
 }
+
+// Order in which the two corner zones have to be touched.
+const int MenuMgr::s_cheatActivationSequence[8] = {0, 0, 1, 1, 0, 1, 1, 0};

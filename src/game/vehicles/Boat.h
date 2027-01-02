@@ -2,6 +2,7 @@
 #define GANGSTAR_RIO_VEHICLES_BOAT_H
 
 #include "../world/GameObject.h"
+#include "../world/GameObjectType.h"
 
 // Partial layouts. Members named unknown_ have no confirmed use; the other names follow the Miami Vindication
 // reconstruction or their use.
@@ -322,6 +323,7 @@ private:
     vox::EmitterHandle waterSound; // 0x850
     int beaconPool;                // 0x878
     float unknown_87c;
+    static GameObjectType::Enum sType;
 };
 
 #endif

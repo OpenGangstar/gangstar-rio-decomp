@@ -344,7 +344,7 @@ extern glitch::core::rect<int> g_sourceRect;
 template boost::intrusive_ptr<glitch::video::ITexture> &boost::intrusive_ptr<glitch::video::ITexture>::operator=(glitch::video::ITexture *);
 template boost::intrusive_ptr<glitch::video::ITexture> &boost::intrusive_ptr<glitch::video::ITexture>::operator=(const boost::intrusive_ptr<glitch::video::ITexture> &);
 template boost::intrusive_ptr<glitch::video::CMaterial> &boost::intrusive_ptr<glitch::video::CMaterial>::operator=(const boost::intrusive_ptr<glitch::video::CMaterial> &);
-template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+// Stand-in for uses elsewhere in the retail file: without it Application::InitRenderTarget does not match.
 template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 // Retail keeps most of these out of line, which delays their expansion in InitRenderTarget.
 template glitch::video::IRenderTarget *boost::intrusive_ptr<glitch::video::IRenderTarget>::operator->() const;

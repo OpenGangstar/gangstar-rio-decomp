@@ -3,6 +3,8 @@
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" char *strstr(const char *text, const char *part);
 
+#include "ColladaFactory.h"
+
 // The parts of boost's intrusive_ptr that this file uses. Its checked operator->
 // reports the original header path.
 namespace boost {
@@ -61,7 +63,7 @@ inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
 }
 void intrusive_ptr_release(const IReferenceCounted *object);
 
-namespace scene {
+namespace collada {
 
 class IMesh : public IReferenceCounted {
 };
@@ -106,27 +108,6 @@ struct SController;
 struct SEffect;
 struct SImage;
 struct SMaterial;
-
-class CColladaFactory {
-public:
-    explicit CColladaFactory(bool unknown_04) : unknown_04(unknown_04) {}
-    virtual ~CColladaFactory();
-    virtual boost::intrusive_ptr<video::ITexture> createImage(const CColladaDatabase &database,
-                                                              video::IVideoDriver *driver, SImage *image);
-    virtual boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(
-        const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, const char *platform,
-        const char *technique, CRootSceneNode *root);
-    virtual boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase &database,
-                                                                  video::IVideoDriver *driver, SMaterial *material,
-                                                                  CRootSceneNode *root);
-    virtual boost::intrusive_ptr<scene::IMesh> createMorph(const CColladaDatabase &database,
-                                                           video::IVideoDriver *driver, SController *controller,
-                                                           CRootSceneNode *root);
-    virtual boost::intrusive_ptr<CRootSceneNode> createScene(const CColladaDatabase &database);
-
-private:
-    bool unknown_04;
-};
 
 }
 }
@@ -196,13 +177,27 @@ public:
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SMaterial *material, glitch::collada::CRootSceneNode *root);
-    virtual boost::intrusive_ptr<glitch::scene::IMesh> createMorph(
+    virtual boost::intrusive_ptr<glitch::collada::CMesh> createGeometry(
+        const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
+        glitch::collada::SGeometry *geometry);
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createMorph(
         const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
         glitch::collada::SController *controller, glitch::collada::CRootSceneNode *root);
     virtual boost::intrusive_ptr<glitch::collada::CRootSceneNode> createScene(const glitch::collada::CColladaDatabase &database);
 };
 
-class CHijackWithFadeFactoy : public CLightFactory {
+// The buffer configuration is the one of CLightFactoryVBO, so retail has that class between the two.
+class CLightFactoryVBO : public CLightFactory {
+public:
+    CLightFactoryVBO();
+    virtual ~CLightFactoryVBO() {}
+    virtual glitch::collada::SBufferConfig getVertexBufferConfig(const glitch::collada::CColladaDatabase &database,
+                                                                 glitch::collada::SGeometry *geometry);
+    virtual glitch::collada::SBufferConfig getIndexBufferConfig(const glitch::collada::CColladaDatabase &database,
+                                                                glitch::collada::SGeometry *geometry);
+};
+
+class CHijackWithFadeFactoy : public CLightFactoryVBO {
 public:
     CHijackWithFadeFactoy();
     __attribute__((used)) virtual ~CHijackWithFadeFactoy() {}

@@ -2172,9 +2172,9 @@ public:
 class ActorDriveBad {
 public:
     ActorDriveBad() : unknown_0c(0) {}
-    virtual ~ActorDriveBad() { delete[] unknown_0c; }
     virtual void finalize();
     virtual void read(IStreamBase *stream);
+    virtual ~ActorDriveBad() { delete[] unknown_0c; }
 
     int type;
     unsigned int unknown_08;
@@ -2241,9 +2241,9 @@ public:
 class ActorDriveWell {
 public:
     ActorDriveWell() : unknown_0c(0) {}
-    virtual ~ActorDriveWell() { delete[] unknown_0c; }
     virtual void finalize();
     virtual void read(IStreamBase *stream);
+    virtual ~ActorDriveWell() { delete[] unknown_0c; }
 
     int type;
     unsigned int unknown_08;
@@ -3438,9 +3438,9 @@ public:
 class ObjectSpawnFromList {
 public:
     ObjectSpawnFromList() : metatypes(0) {}
-    virtual ~ObjectSpawnFromList() ;
     virtual void finalize();
     virtual void read(IStreamBase *stream);
+    virtual ~ObjectSpawnFromList() ;
 
     int type;
     GameString placeName;
@@ -3860,9 +3860,9 @@ public:
 class ScriptPlayRandom {
 public:
     ScriptPlayRandom() : scriptIDs(0) {}
-    virtual ~ScriptPlayRandom() { delete[] scriptIDs; }
     virtual void finalize();
     virtual void read(IStreamBase *stream);
+    virtual ~ScriptPlayRandom() { delete[] scriptIDs; }
 
     int type;
     unsigned int scriptCount;

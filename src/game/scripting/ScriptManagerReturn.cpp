@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=35
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=377
 // Return to a mission vehicle and the cinematic timeline.
 // The first two follow gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
-// The growth limit reproduces which singleton accessors retail inlined.
+// The fitted limit reproduces which singleton accessors retail inlined.
 #include "ScriptManager.h"
 
 extern int IsFlyBefore;

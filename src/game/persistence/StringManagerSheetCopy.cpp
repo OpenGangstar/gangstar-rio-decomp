@@ -271,6 +271,7 @@ public:
 
     struct Sheet {
         Sheet();
+        // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
         __attribute__((used)) Sheet(const Sheet &other)
             : isLoaded(other.isLoaded), name(other.name), strings(other.strings)
         {

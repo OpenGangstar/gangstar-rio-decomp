@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
+#include "../world/GameObjectType.h"
+
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);
@@ -456,6 +458,7 @@ private:
     PlainVector<int> unknown_1b4;
     PlainVector<int> unknown_1c0;
     int unknown_1cc;
+    static GameObjectType::Enum sType;
 };
 
 ExplosiveCar::ExplosiveCar(bool unknown)
@@ -538,3 +541,5 @@ bool ExplosiveCar::onSetLod(unsigned char)
     effectNode->setVisible(false);
     return false;
 }
+
+GameObjectType::Enum ExplosiveCar::sType = GameObjectType::EXPLOSIVE_CAR;

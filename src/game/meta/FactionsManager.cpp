@@ -222,3 +222,7 @@ void FactionsManager::init()
 FactionsManager* FactionsManager::s_factionsManager;
 int FactionsManager::s_factions[FACTION_COUNT][FACTION_COUNT];
 bool FactionsManager::s_factionStatus[FACTION_COUNT];
+
+const char* FactionsManager::s_factionNames[FACTION_COUNT] = {
+    "Player", "Civilian", "Police", "Assassinos", "Disciples", "Syndicate", "Zombies"
+};

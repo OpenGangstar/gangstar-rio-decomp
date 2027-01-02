@@ -71,7 +71,7 @@ extern template Data::AnimationDescriptor *__uninitialized_move_a(Data::Animatio
 
 // The library of the game moves these elements; the vector of LibraryContainers.h calls the copying function.
 template <>
-__attribute__((always_inline)) inline Data::AnimationDescriptor *__uninitialized_copy_a(Data::AnimationDescriptor *first,
+inline Data::AnimationDescriptor *__uninitialized_copy_a(Data::AnimationDescriptor *first,
                                                          Data::AnimationDescriptor *last,
                                                          Data::AnimationDescriptor *result,
                                                          GameAllocator<Data::AnimationDescriptor> &allocator)

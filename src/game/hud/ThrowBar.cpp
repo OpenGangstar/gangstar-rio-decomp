@@ -149,7 +149,7 @@ public:
     ThrowBar(ASprite *sprite, int frame, int unknown_1, int unknown_2);
     virtual ~ThrowBar();
     virtual void update(double elapsed);
-    __attribute__((used)) virtual void show() {}
+    virtual void show() {}
     virtual void draw2d() const;
 
 private:

@@ -396,7 +396,7 @@ public:
 class CustomBillboardSceneNode : public glitch::collada::CRootSceneNode {
 public:
     CustomBillboardSceneNode(const glitch::collada::CColladaDatabase& database, glitch::collada::SNode* node);
-    virtual ~CustomBillboardSceneNode();
+    virtual ~CustomBillboardSceneNode() {}
 
     void setParent(glitch::scene::ISceneNode* parent);
     virtual void onAnimate(float time);

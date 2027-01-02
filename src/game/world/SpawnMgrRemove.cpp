@@ -139,6 +139,7 @@ public:
 
 // Kept with "used": retail weighs the removal as a function of its own, which makes GCC repeat the
 // test of the result for the second list.
+// Stand-in for callers elsewhere in the retail file: without used SpawnMgr::Remove does not match.
 template <class T>
 static inline __attribute__((used)) bool removeFrom(std::vector<T *> &objects, LevelObject *const &object)
 {

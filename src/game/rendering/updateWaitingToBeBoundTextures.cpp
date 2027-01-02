@@ -1,6 +1,6 @@
-// FLAGS: -O2 -ftree-vectorize -fgcse-after-reload -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=640
+// FLAGS: -O2 -ftree-vectorize -fgcse-after-reload -fno-strict-aliasing -fsigned-char --param large-unit-insns=491
 // The flags are fitted and only the matching bytes support them: with -O3 GCC keeps the ends of the list in registers over the loop test, which
-// retail reads again. The limit of 640 (630 to 652 give the same code) stands for the size of the original file.
+// retail reads again. The limit of 491 (480 to 502 give the same code) stands for the size of the original file.
 #define GAME_COPY_TWO_ITERATORS
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_FILL_INLINE

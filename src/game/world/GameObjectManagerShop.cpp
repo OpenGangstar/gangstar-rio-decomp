@@ -69,6 +69,7 @@ LevelObject *GameObjectManager::NewAndLoad(DataStream &stream, bool unknown)
     return T::NewAndLoad(data, unknown);
 }
 
+// Retail has this instance as a separate function.
 template LevelObject *GameObjectManager::NewAndLoad<Shop>(DataStream &stream, bool unknown);
 
 // This library function is part of the retail unit. With it GCC takes the shrinking path of the

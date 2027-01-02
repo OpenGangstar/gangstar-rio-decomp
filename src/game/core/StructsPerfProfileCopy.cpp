@@ -27,7 +27,6 @@ vector<float> &vector<float>::operator=(const vector &other);
 
 }
 
-template size_t std::vector<Structs::ATexInfo>::size() const;
 template size_t std::vector<Structs::ALodOverride>::size() const;
 template void GameAllocator<Structs::ALodOverride>::construct(Structs::ALodOverride *, const Structs::ALodOverride &);
 template String::basic_string(const String &);

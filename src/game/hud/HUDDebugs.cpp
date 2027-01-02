@@ -62,6 +62,10 @@ class Tweakable {
 public:
     Tweakable();
     virtual ~Tweakable();
+    virtual void GetInstanceName() const; // Return types are not part of the names and are not known.
+    virtual void GetXML() const;
+    virtual void WriteValues(std::string &values);
+    virtual void OnSetValue(const std::string &variable);
 
     unsigned char unknown_04[60];
     std::string name;
@@ -77,6 +81,10 @@ class CTweakable : public glf::debugger::Tweakable {
 public:
     explicit CTweakable(IDevice *device) : device(device) {}
     virtual ~CTweakable() {}
+    virtual void GetInstanceName() const;
+    virtual void OnSetValue(const std::string &variable);
+    virtual void getInstanceName() const;
+    virtual void onSetValue(const std::string &variable);
 
     void registerVariable(const char *name, std::string &variable);
     void registerVariable(const char *name, int &variable);

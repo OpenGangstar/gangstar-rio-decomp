@@ -30,7 +30,7 @@ void Jetpack::stepPhysic()
     newFront.Z = 0.0f;
     newFront.normalize();
     if (equals(sqrtf(newFront.getLengthSQ()) == 0.0f, true))
-        front = object()->LevelObject::GetFront();
+        front = LevelObject::GetFront();
     else
         front = newFront;
 

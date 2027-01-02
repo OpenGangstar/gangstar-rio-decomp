@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // The sound declarations follow src/game/world/GhettoBlaster.cpp.
 #include "GameObject.h"
+#include "GameObjectType.h"
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -130,6 +131,7 @@ private:
     int radius; // Distance at which the player scares the parrot.
     vox::EmitterHandle emitter;
     float soundDelay; // Seconds until the next idle sound.
+    static GameObjectType::Enum sType;
 };
 
 const glf::Rtti *Parrot::GetRtti() const
@@ -278,3 +280,5 @@ void Parrot::OnDespawn()
     _cleanupSounds();
     GameObject::OnDespawn();
 }
+
+GameObjectType::Enum Parrot::sType = GameObjectType::PARROT;

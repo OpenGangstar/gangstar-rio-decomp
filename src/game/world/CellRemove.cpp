@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=5
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them Cell::remove() has
+// 636 bytes in place of 796.
 // The game reached GCC's unit growth limit here: size() is inlined in some places and called in others.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
@@ -266,6 +268,7 @@ class LevelObject;
 // One square of the world grid.
 class Cell {
 public:
+    // Stand-in for callers elsewhere in the retail file: without used Cell::remove does not match.
     __attribute__((used)) Cell &operator=(const Cell &other)
     {
         objects = other.objects;

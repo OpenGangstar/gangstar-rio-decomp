@@ -55,4 +55,5 @@ template<class T> void SafeDeleteArray(T *&array)
     array = 0;
 }
 
+// Retail has this instance as a separate function.
 template void SafeDeleteArray<Structs::FileEntry>(Structs::FileEntry *&array);

@@ -568,3 +568,5 @@ void GameObject::notifyDespawned(LevelObject *object)
     if (attacker == object)
         attacker = 0;
 }
+
+GameObjectType::Enum GameObject::sType = GameObjectType::GAME_OBJECT;

@@ -43,74 +43,21 @@ private:
 
 namespace glitch {
 namespace io {
+class IAttributes;
+struct SAttributeReadWriteOptions;
+
 class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
-    virtual void serializeAttributes() const;
-    virtual void deserializeAttributes();
+    virtual void serializeAttributes(IAttributes *out, SAttributeReadWriteOptions *options) const;
+    virtual void deserializeAttributes(IAttributes *in, SAttributeReadWriteOptions *options);
     virtual ~IAttributeExchangingObject();
 };
 }
-
-// The receiver of events. Its name is not known.
-class IEventReceiver {
-public:
-    virtual ~IEventReceiver();
-    virtual bool OnEvent();
-};
-
-namespace scene {
-// The slots that later classes add are counted here. Unknown ones have the name
-// of their place in the retail vtable.
-class ISceneNodeAnimator : public io::IAttributeExchangingObject, public IEventReceiver {
-public:
-    virtual ~ISceneNodeAnimator();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual bool OnEvent();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-    virtual void slot_70();
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
-    virtual void slot_84();
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
-
-private:
-    int unknown_08[4];
-};
 }
 
+#include "CSceneNodeAnimator.h"
+
+namespace glitch {
 namespace collada {
 class CAnimationTrackWeights : public IReferenceCounted {
 };
@@ -123,22 +70,16 @@ inline void intrusive_ptr_release(CAnimationTrackWeights *weights)
     }
 }
 
-class ISceneNodeAnimator : public scene::ISceneNodeAnimator {
-public:
-    virtual ~ISceneNodeAnimator();
-};
-
-class CSceneNodeAnimatorBlender : public ISceneNodeAnimator {
-public:
-    virtual ~CSceneNodeAnimatorBlender();
-
-private:
-    int unknown_18[15];
-};
-
 class CSceneNodeAnimatorTrackBlender : public CSceneNodeAnimatorBlender {
 public:
     virtual ~CSceneNodeAnimatorTrackBlender() {}
+    using CSceneNodeAnimatorBlender::applyAnimationValues;
+    using CSceneNodeAnimatorBlender::computeAnimationValues;
+    virtual void onBindEx(scene::ISceneNode *node, boost::intrusive_ptr<CAnimationTreeCookie> &cookie);
+    virtual void onUnbindEx(CRootSceneNode *root, boost::intrusive_ptr<CAnimationTreeCookie> &cookie);
+    virtual void computeAnimationValues(float time, boost::intrusive_ptr<CAnimationTreeCookie> &cookie, void *output,
+                                        int first, int last);
+    virtual void applyAnimationValues(float time, boost::intrusive_ptr<CAnimationTreeCookie> &cookie);
     void setTrackWeights(boost::intrusive_ptr<CAnimationTrackWeights> &weights);
 
 private:

@@ -324,7 +324,7 @@ extern std::set<std::string> gBatchLoadedTextures;
 
 class OnBatchEventCallback : public glitch::IBatchEventCallback {
 public:
-    virtual ~OnBatchEventCallback();
+    virtual ~OnBatchEventCallback() {}
     virtual void operator()(unsigned int event, const boost::intrusive_ptr<glitch::video::CMaterial> &material);
 
 private:

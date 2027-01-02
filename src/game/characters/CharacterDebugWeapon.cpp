@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
+// The inlining limit is fitted and stands for the size of retail's larger source file: without it
+// Character::debugWeaponAdd() has 1888 bytes in place of 676.
 //
 // Retail reached the unit growth limit here: it calls push_back for the first list
 // and expands it for the second one. The limit reproduces that.

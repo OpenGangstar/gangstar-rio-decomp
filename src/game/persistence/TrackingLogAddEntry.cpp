@@ -619,7 +619,7 @@ public:
 // The copy constructor is a function of its own in retail (0x55dd4c), and its source is TrackingLogEntry.cpp. Its
 // body is visible here because push_back() expands it in one place and calls it in the others; gnu_inline emits no
 // second copy.
-extern inline __attribute__((gnu_inline, used)) TrackingLogEntry::TrackingLogEntry(const TrackingLogEntry &other)
+extern inline __attribute__((gnu_inline)) TrackingLogEntry::TrackingLogEntry(const TrackingLogEntry &other)
     : event(other.event), timestamp(other.timestamp), time(other.time), parameters(other.parameters), source(other.source),
       unknown_2c(other.unknown_2c), text(other.text)
 {

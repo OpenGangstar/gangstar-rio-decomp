@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "GameObject.h"
+#include "GameObjectType.h"
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -149,6 +150,7 @@ private:
     int rechargeDelay;
     int rechargeTimer;
     bool tutorialVisible;
+    static GameObjectType::Enum sType;
 };
 
 const glf::Rtti *VendingMachine::GetRtti() const
@@ -283,3 +285,5 @@ void VendingMachine::RechargeDrinks()
 {
     drinks = 5;
 }
+
+GameObjectType::Enum VendingMachine::sType = GameObjectType::VENDING_MACHINE;

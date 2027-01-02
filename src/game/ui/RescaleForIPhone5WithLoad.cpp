@@ -282,7 +282,6 @@ extern template class basic_string<char, char_traits<char>, allocator<char> >;
 extern template class basic_streambuf<char, char_traits<char> >;
 extern template class basic_stringbuf<char, char_traits<char>, allocator<char> >;
 extern template class basic_ios<char, char_traits<char> >;
-extern template class basic_istream<char, char_traits<char> >;
 extern template class basic_istringstream<char, char_traits<char>, allocator<char> >;
 
 template <class From, class To, class Alloc>

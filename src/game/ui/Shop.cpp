@@ -3,6 +3,7 @@
 // Shop::trigger is in ShopTrigger.cpp.
 
 #include "../characters/Transformation.h"
+#include "../world/GameObjectType.h"
 
 typedef glitch::core::vector3d<float> Vec3;
 
@@ -112,6 +113,7 @@ private:
     int shopId;         // +152
     int scriptId;       // +156
     bool triggerActive; // +160
+    static GameObjectType::Enum sType;
 };
 
 class Vehicle : public LevelObject {
@@ -268,3 +270,5 @@ int Shop::getId()
 {
     return shopId;
 }
+
+GameObjectType::Enum Shop::sType = GameObjectType::SHOP;

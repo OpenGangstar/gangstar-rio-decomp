@@ -227,68 +227,12 @@ public:
     unsigned char unknown_0f4[44];
 };
 
-class IMeshCache;
-
 class ICuller : public IReferenceCounted {
 };
-
-// Retail keeps a non-virtual polymorphic base first; its name is unknown.
-class SceneManagerRoot {
-public:
-    virtual void unknown_00();
-};
-
-// Only the fields that this file uses.
-class CSceneManager : public SceneManagerRoot, public virtual io::IAttributeExchangingObject {
-public:
-    CSceneManager(const boost::intrusive_ptr<video::IVideoDriver> &driver,
-                  const boost::intrusive_ptr<io::IFileSystem> &fileSystem,
-                  const boost::intrusive_ptr<ICuller> &culler,
-                  const boost::intrusive_ptr<gui::ICursorControl> &cursorControl,
-                  const boost::intrusive_ptr<IMeshCache> &meshCache,
-                  const boost::intrusive_ptr<gui::IGUIEnvironment> &gui);
-    virtual ~CSceneManager();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
-    virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
-    virtual void unknown_54();
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
-    virtual void update(float time, bool force);
-
-    ISceneNode *getRootSceneNode() { return root.operator->(); }
-
-    boost::intrusive_ptr<ISceneNode> root;
-    unsigned char unknown_008[8];
-    video::IVideoDriver *driver;
-    unsigned char unknown_014[4];
-    char fileSystem[4];    // An intrusive_ptr<io::IFileSystem>.
-    char gui[4];           // An intrusive_ptr<gui::IGUIEnvironment>.
-    char cursorControl[4]; // An intrusive_ptr<gui::ICursorControl>.
-    unsigned char unknown_024[228];
-    char meshCache[4]; // An intrusive_ptr<IMeshCache>.
-    unsigned char unknown_10c[52];
-};
 }
 }
+
+#include "CSceneManager.h"
 
 // Other files instantiate operator-> as well. The compiler has to know, because it expands functions
 // with few callers before it orders the blocks.
@@ -317,9 +261,10 @@ public:
                         const boost::intrusive_ptr<glitch::gui::ICursorControl> &cursorControl,
                         const boost::intrusive_ptr<glitch::scene::IMeshCache> &meshCache,
                         const boost::intrusive_ptr<glitch::gui::IGUIEnvironment> &gui);
+    // First, so that the vtable belongs to this file.
+    virtual ~CCustomSceneManager();
     virtual void drawAll(const boost::intrusive_ptr<glitch::scene::ISceneNode> &root, bool unknown, bool unknown2);
     __attribute__((used)) virtual void update(float time, bool force) { glitch::scene::CSceneManager::update(time, force); }
-    virtual ~CCustomSceneManager();
 
     CLowResCitySceneManager *getLowResCitySceneManager();
     void setLowResCity(const boost::intrusive_ptr<glitch::scene::ISceneNode> &city);

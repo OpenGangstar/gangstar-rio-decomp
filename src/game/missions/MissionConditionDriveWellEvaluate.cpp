@@ -2,7 +2,7 @@
 // Adapted from gangstar-mv-decomp src/game/missions/MissionConditionDriveWell.cpp.
 // Rio adds the reward scripts, a time bonus, a penalty for destroyed objects and console output.
 // The inliner parameters stand for the size of the retail unit: with them GCC expands ScriptManager::getInstance only in
-// the last loop, as in retail. The "used" attribute keeps the separate copy that the other calls need.
+// the last loop, as in retail.
 // The constructor and the destructor are not here.
 
 void operator delete(void *memory);
@@ -102,7 +102,7 @@ class ScriptManager {
 public:
     ScriptManager();
     ~ScriptManager();
-    __attribute__((used)) static ScriptManager *getInstance()
+    static ScriptManager *getInstance()
     {
         static ScriptManager s_scriptManager;
         return &s_scriptManager;

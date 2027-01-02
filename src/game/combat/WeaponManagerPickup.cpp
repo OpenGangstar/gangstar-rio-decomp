@@ -57,7 +57,7 @@ public:
     T *begin() { return start; }
     T *end() { return finish; }
     // Retail keeps the calls from checkLength() out of line.
-    __attribute__((noinline)) unsigned int size() const { return finish - start; }
+    unsigned int size() const { return finish - start; }
     unsigned int max_size() const { return 0x3fffffff; }
     bool empty() const { return start == finish; }
     T &operator[](unsigned int index) { return start[index]; }

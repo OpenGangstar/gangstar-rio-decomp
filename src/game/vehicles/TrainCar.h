@@ -2,6 +2,7 @@
 #define GANGSTAR_RIO_VEHICLES_TRAINCAR_H
 
 #include "../world/GameObject.h"
+#include "../world/GameObjectType.h"
 
 namespace glitch {
 namespace core {
@@ -71,6 +72,7 @@ protected:
     int unknown_14c;
     float unknown_150;
     EngineCar *masterTrainCar; // 0x154
+    static GameObjectType::Enum sType;
 };
 
 #endif

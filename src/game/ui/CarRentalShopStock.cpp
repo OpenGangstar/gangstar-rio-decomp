@@ -208,8 +208,6 @@ private:
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 typedef std::vector<int, GameAllocator<int> > IntVector;
 
-// Retail has this member as a function of its own.
-template int GameString::compare(const GameString &) const;
 
 namespace glf {
 class Console {

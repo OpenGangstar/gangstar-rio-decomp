@@ -3,6 +3,7 @@
 
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 #include "../core/Structs.h"
+#include "../world/GameObjectType.h"
 
 extern "C" float sqrtf(float value);
 extern "C" int abs(int value);
@@ -592,6 +593,7 @@ private:
     TrainCarList cars;
     bool isVisible;
     float lastKnownSpeed;
+    static GameObjectType::Enum sType;
 };
 
 const float CAR_GAP = 60.0f;

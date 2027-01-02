@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "GameObject.h"
+#include "GameObjectType.h"
 
 namespace Structs {
 struct GasTank : GameObject {
@@ -77,6 +78,7 @@ public:
 private:
     int damage; // +0x108
     int radius;
+    static GameObjectType::Enum sType;
 };
 
 GasTank *GasTank::New(bool unknown)
@@ -151,3 +153,5 @@ void GasTank::repair(bool force)
 {
     GameObject::repair(force);
 }
+
+GameObjectType::Enum GasTank::sType = GameObjectType::GAS_TANK;

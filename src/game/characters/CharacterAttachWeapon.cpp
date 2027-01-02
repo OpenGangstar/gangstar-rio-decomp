@@ -4,7 +4,6 @@
 #define RELEASE_INLINED
 #include "CharacterInternal.h"
 
-template class boost::intrusive_ptr<glitch::video::CMaterialRenderer>;
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::intrusive_ptr(glitch::scene::ISceneNode *);
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
 

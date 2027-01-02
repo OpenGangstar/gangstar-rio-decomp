@@ -353,7 +353,6 @@ inline void resize(std::vector<int> &items, size_t count) { reinterpret_cast<Vec
 
 template String &String::operator=(const char *);
 template void std::vector<String>::resize(size_t, String);
-template size_t std::vector<String>::size() const;
 template void String::_Rep::_M_dispose(const GameAllocator<char> &);
 template std::vector<int>::~vector();
 

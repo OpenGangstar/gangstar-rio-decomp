@@ -135,7 +135,8 @@ struct PhysicsBodyData {
 
 class ContactFilter : public b2ContactFilter {
 public:
-    virtual ~ContactFilter();
+    // Defined in the class in retail, where the symbol is weak; ContactFilter.cpp holds the matching copy.
+    virtual inline ~ContactFilter();
     virtual bool ShouldCollide(b2Fixture* first, b2Fixture* second);
 };
 

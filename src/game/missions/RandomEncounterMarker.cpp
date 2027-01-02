@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
 #include "../characters/Transformation.h"
+#include "../world/GameObjectType.h"
 
 // A place where a random encounter can start; it adds nothing to Transformation.
 class RandomEncounterMarker : public Transformation {
@@ -14,6 +15,7 @@ public:
     static LevelObject *NewAndLoad(const Structs::Marker &data, bool unknown);
 
     static const glf::Rtti sRtti;
+    static GameObjectType::Enum sType;
 };
 
 inline CLightFactory *CLightFactory::getInstance()
@@ -42,3 +44,5 @@ LevelObject *RandomEncounterMarker::NewAndLoad(const Structs::Marker &data, bool
     marker->WarmUp();
     return marker;
 }
+
+GameObjectType::Enum RandomEncounterMarker::sType = GameObjectType::RANDOM_ENCOUNTER_MARKER;

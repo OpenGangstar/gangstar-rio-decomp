@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// The string helpers are marked as used because GCC must expand them only after it has estimated the branch
+// Two of the string helpers are marked as used because GCC must expand them only after it has estimated the branch
 // probabilities, as it does for the library's own functions. replace() and the assignment of a text are instantiated
 // because they call the helpers with other arguments: without them GCC specialises the helpers for the empty text
 // (-fdump-ipa-cp), and _S_create stays a call.
@@ -67,6 +67,7 @@ public:
         }
         T *data() { return reinterpret_cast<T *>(this + 1); }
         bool _M_is_shared() const { return referenceCount > 0; }
+        // Stand-in for callers elsewhere in the retail file: without used LightsManager::serialize does not match.
         __attribute__((used)) static _Rep *_S_create(unsigned int capacity, unsigned int oldCapacity)
         {
             if (capacity > 0x3ffffffcu)
@@ -103,7 +104,7 @@ public:
 
     static void _M_copy(T *d, const T *s, unsigned int n) { if (n == 1) *d = *s; else __builtin_memcpy(d, s, n); }
     static void _M_move(T *d, const T *s, unsigned int n) { if (n == 1) *d = *s; else __builtin_memmove(d, s, n); }
-    __attribute__((used)) void _M_mutate(unsigned int position, unsigned int removed, unsigned int added)
+    void _M_mutate(unsigned int position, unsigned int removed, unsigned int added)
     {
         const unsigned int oldSize = this->size();
         const unsigned int newSize = oldSize + added - removed;
@@ -121,7 +122,7 @@ public:
             _M_move(pointer + position + added, pointer + position + removed, moved);
         rep()->_M_set_length_and_sharable(newSize);
     }
-    __attribute__((used)) basic_string &_M_replace_safe(unsigned int position, unsigned int n1, const T *s, unsigned int n)
+    basic_string &_M_replace_safe(unsigned int position, unsigned int n1, const T *s, unsigned int n)
     {
         _M_mutate(position, n1, n);
         if (n)
@@ -133,7 +134,7 @@ public:
     {
         return _M_replace_safe(position, n1, s, n2);
     }
-    __attribute__((used)) basic_string &assignText(const T *s, unsigned int n)
+    basic_string &assignText(const T *s, unsigned int n)
     {
         if (!_M_disjunct(s) && !rep()->_M_is_shared()) {
             const unsigned int position = s - pointer;
@@ -243,6 +244,7 @@ protected:
 template <class T, class Allocator = allocator<T> > class vector : protected vector_base<T, Allocator> {
 public:
     ~vector() { destroy(this->first, this->last); }
+    // Stand-in for callers elsewhere in the retail file: without used LightsManager::serialize does not match.
     __attribute__((used)) unsigned int size() const { return this->last - this->first; }
     bool empty() const { return this->first == this->last; }
     T &operator[](unsigned int index) { return this->first[index]; }

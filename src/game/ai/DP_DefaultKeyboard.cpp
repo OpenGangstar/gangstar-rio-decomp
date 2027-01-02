@@ -320,6 +320,12 @@ public:
         };
         static float zoom = 50.0f;
         static float moveSpeed = 1.0f;
+        // The function reads none of these five; retail still holds them. The type of NOTRANS follows TRANS.
+        static const float NOTRANS = 0.0f;
+        static const float TRANS = 250.0f;
+        static const float RUN = 1.0f;
+        static const float WALK = 0.5f;
+        static float trans = 250.0f;
         static bool isMovingForeward;
         static bool isMovingBackward;
         static bool isMovingRightard;

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=32
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100
 // Start of a cinematic.
 // Stand-ins: the two inlining limits are fitted (an earlier draft gave the same code for every growth from 28 to 36).
 // SCRIPT_MANAGER_LATE_HELPERS marks DayTime::Get() and char_traits::compare() as used; for Get() this stands for its other
@@ -42,7 +42,7 @@ inline __attribute__((used)) unsigned int lengthOf(const char *text)
     return __builtin_strlen(text);
 }
 
-inline __attribute__((used)) bool equalChars(char first, char second)
+inline bool equalChars(char first, char second)
 {
     return first == second;
 }
@@ -87,8 +87,7 @@ template<> inline void _List_base<LevelObject *, allocator<LevelObject *> >::rel
 // Stand-in: an explicit instance, as if the unit had this member out of line as well; that gives the operand order of the comparison in clear().
 template void std::list<LevelObject *>::clear();
 
-// Retail's unit releases more than one type through intrusive_ptr_release.
-template boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::~intrusive_ptr();
+// Stand-in: an explicit instance of this destructor.
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
 
 namespace boost {

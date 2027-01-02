@@ -9,9 +9,24 @@ public:
 };
 }
 
-class ItemsComparator {
+namespace glwt {
+template <class T>
+class ObjectArray {
 public:
-    bool Compare(iap::StoreItem *const &left, iap::StoreItem *const &right) const;
+    class Comparator {
+    public:
+        virtual bool operator()(const T &left, const T &right) const;
+        virtual bool Compare(const T &left, const T &right) const;
+
+    protected:
+        const Comparator *original; // name inferred
+    };
+};
+}
+
+class ItemsComparator : public glwt::ObjectArray<iap::StoreItem *>::Comparator {
+public:
+    virtual bool Compare(iap::StoreItem *const &left, iap::StoreItem *const &right) const;
 };
 
 // Orders shop items by currency type, then by price.

@@ -291,6 +291,7 @@ typedef std::vector<CustomItem *, GameAllocator<CustomItem *> > CustomItems;
 
 // Inferred helper. The attribute keeps its own copy, which delays inlining as in retail: the
 // address of the list stays in a register next to the item's.
+// Stand-in for callers elsewhere in the retail file: without used FillArray does not match.
 __attribute__((used)) static void fillBonuses(gameswf::ASArray *array, const CustomItem::Bonuses &bonuses)
 {
     eraseArray(array);

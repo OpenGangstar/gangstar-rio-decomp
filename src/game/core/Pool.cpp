@@ -264,7 +264,6 @@ private:
     glf::Mutex mutex;
 };
 
-template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
 void Pool::extend(int newSize)
 {
     MutexLock lock(mutex);

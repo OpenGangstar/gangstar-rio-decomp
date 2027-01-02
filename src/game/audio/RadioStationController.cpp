@@ -76,7 +76,7 @@ public:
 private:
     enum { TRACK_SONG, TRACK_JINGLE, TRACK_AD };
 
-    static PlayFrequencies s_playFreqs;
+    static const PlayFrequencies s_playFreqs;
 
     int unknown_00;
     Vector<int> m_availableAds;
@@ -206,3 +206,5 @@ const char *RadioStationController::getIconAnimId(int station) const
         return "USER_PLAYLIST";
     return m_stations[station].iconAnim.c_str();
 }
+
+const RadioStationController::PlayFrequencies RadioStationController::s_playFreqs = {3, 1, 1};

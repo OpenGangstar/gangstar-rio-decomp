@@ -482,6 +482,7 @@ public:
     virtual void tagForKill(bool tag, bool moveAway);
     virtual bool applyDamage(int type, int amount, LevelObject *source, int unknown);
     virtual bool onSetLod(unsigned char level);
+    // Stand-ins for callers elsewhere in the retail file: without used ExplosiveCar::_handleDestruction does not match.
     void checkFireSound() __attribute__((used));
     void updateFireSound() __attribute__((used));
     virtual void _handleDestruction(int unknown);

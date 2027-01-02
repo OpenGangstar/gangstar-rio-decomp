@@ -2,6 +2,7 @@
 
 // Partial layouts; member names are inferred.
 #include "LevelObject.h"
+#include "GameObjectType.h"
 
 void operator delete[](void *memory) throw();
 
@@ -179,6 +180,7 @@ private:
     StringVector childNames;
     ChildrenInfo *children;
     int childCount;
+    static GameObjectType::Enum sType;
 };
 
 ParentMarker *ParentMarker::New(bool unknown)
@@ -245,3 +247,5 @@ void ParentMarker::SetPosition(const glitch::core::vector3d<float> &value)
         child->SetPosition(offset + child->GetPosition());
     }
 }
+
+GameObjectType::Enum ParentMarker::sType = GameObjectType::PARENT_MARKER;

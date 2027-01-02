@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=170
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=130
 //
 // Many functions of the original source file use the release function and the destructor of the pointer, so GCC keeps a
 // copy of both: hence the attribute on the first and the explicit instance of the second. Then GCC expands the
@@ -31,6 +31,7 @@ public:
     }
 };
 
+// Stand-in for callers elsewhere in the retail file: without used GetLodSceneNode does not match.
 __attribute__((used)) inline void intrusive_ptr_release(const IReferenceCounted *object) { object->drop(); }
 
 }

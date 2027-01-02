@@ -69,6 +69,7 @@ class basic_string {
         static __SIZE_TYPE__ _S_empty_rep_storage[];
 
         // "used" delays the expansion, so that the cold release of a script name stays a call as in retail.
+        // Stand-in for callers elsewhere in the retail file: without used MiniMap::registerForMapTracking does not match.
         __attribute__((used)) void _M_dispose(const Alloc &)
         {
             if (__builtin_expect(this != reinterpret_cast<_Rep *>(&_S_empty_rep_storage), false)) {

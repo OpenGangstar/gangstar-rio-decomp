@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=812
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=624
 // AnimatorTree::createTree builds the whole tree of animator nodes; GCC expands the constructors of the upper nodes
 // here. The node classes are shared with AnimatorTreeNodeBlenderConstructor.cpp.
 //
-// The two parameters set where GCC stops to expand small functions, which depends on the size of retail's whole file:
+// The fitted parameter sets where GCC stops to expand small functions, which depends on the size of retail's whole file:
 // it expands four of the six setWeight() calls here. All six have the same priority, so the order in which they wait
 // decides, and the call in setBlenderWeight() is needed for retail's order. The split of the constructor of
 // AnimatorTreeNodeBlender into two helpers, whose names are inferred, gives the stack slots of the temporary pointers.
@@ -188,7 +188,7 @@ private:
 class CSceneNodeAnimatorBlenderBase {
 public:
     CSceneNodeAnimatorBlenderBase();
-    __attribute__((used)) void setWeight(int index, float weight)
+    void setWeight(int index, float weight)
     {
         const float previous = weights[index];
         weights[index] = weight;

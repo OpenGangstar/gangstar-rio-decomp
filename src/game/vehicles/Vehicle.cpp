@@ -1864,3 +1864,12 @@ void Vehicle::changeEnvMapTex(bool day)
     glitch::video::CGlobalMaterialParameterManager *const parameters = GetVideoDriver()->getGlobalParameters();
     parameters->setParameter(GetVideoDriver()->getGlobalParameters()->getId("ReflectionSampler"), 0, texture);
 }
+
+GameObjectType::Enum Vehicle::sType = GameObjectType::COUNT;
+
+int Vehicle::accelerometerLeanCenter = 40;
+int Vehicle::m_singleNitroParticlePoolId = -1;
+int Vehicle::m_doubleNitroParticlePoolId = -1;
+int Vehicle::m_heavyHitParticlePoolId = -1;
+bool Vehicle::s_radioOn = true;
+const int Vehicle::FIRST_CAR_STRID = 12330;

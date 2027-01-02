@@ -8,6 +8,7 @@ class ConsumableItem {
 public:
     ConsumableItem(Player *player, int type);
     virtual ~ConsumableItem();
+    virtual bool use() = 0; // name inferred from the consumables that override it
 
     bool addOne();
     bool subOne();

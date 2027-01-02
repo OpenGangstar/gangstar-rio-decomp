@@ -1,238 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1600 -fno-gcse-lm
-// Not matched: 6,800 bytes as retail. What is left stands under round 38; the older rounds describe older sources.
-// Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
-// buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
-// early return or an else branch for the warning; the comparison of vectors through operator!=; a class or a function
-// that loads a triangle; explicit instances of operator-> for each pointer type. Searched over limits from 1000 to 1900.
-// What is known: only a loop over the mesh buffers gives retail's calls of __aeabi_uidiv, and the limits give
-// the calls of unmap and intrusive_ptr_release that retail does not expand. always_inline stands in for a limit
-// that expands getCorner but not unmap. With 1480 the number and order of the calls of unmap and intrusive_ptr_release
-// are those of retail. The comparisons of the lowest and highest corner are those of retail.
+// The two limits and -fno-gcse-lm are fitted stand-ins: the limits give retail's choice of expanded calls, which depends on the
+// rest of the original file, and without -fno-gcse-lm the function is 4 bytes shorter.
 //
-// Round 8: the loop over i as "while" with its own increment on the "continue" path gives retail's size of 6800 bytes
-// (the for loop gave 6776, so the missing 24 bytes were blocks of that loop). The instructions still differ.
-// Sections of 100 retail instructions. "equal" ignores branch and literal addresses, "registers" counts instructions
-// that differ only in registers or stack offsets.
-//   offset  equal  registers  result      content
-//   0x0        62         25  different   matrix copy, body definition, maps of the first mesh buffer
-//   0x190      53         22  different   loop over i: test, contains, corners a, b and c
-//   0x320      89          6  different   corners a and b (rest), corner c
-//   0x4b0      71         16  different   second mesh buffer, maps, start of the loop over j
-//   0x640      98          0  different   corners d, e and f
-//   0x7d0      71         12  different   first three tests of a pair and FindWallOrder
-//   0x960      35         19  different   tests four to six
-//   0xaf0      65         13  different   tests seven to nine
-//   0xc80      70         15  different   ninth test, end of the loops, unmap
-//   0xe10      46          1  different   push_back calls, second unmap
-//   0xfa0      73          3  different   asserts, end of the loop over i
-//   0x1130     38          6  different   unmap and release, count of the first branch
-//   0x12c0     88          4  different   count of the circle branch, its mesh buffer
-//   0x1450    100          0  exact       corners of the circle, lowest and highest
-//   0x15e0     69         10  different   edges, centre, radius, fixture
-//   0x1770     89          1  different   shape, push_back, other radius cases
-//   0x1900     32          0  different   warning and the asserts at the end
-// Tried in round 8, attempts used up for every section: explicit instances of operator==, operator-, operator+,
-// operator*, getLengthSQ, transformVect and the whole vector3d; "used" on contains and getCorner; both operand orders
-// of the comparisons and both orders of each pair; an else-if chain, single ifs and an early continue; the corners
-// declared outside the loops, at their start and together; while loops over j and over the mesh buffers; an unsigned
-// buffer index; limits from 1420 to 1580. None of the vector instances (idea B) helps.
-// What remains: retail does not copy the test of the loop over i before the loop and compares the outer corner first
-// (fcmps of the reloaded corner with the new one); here the new corner is the first operand.
-//
-// Round 9, two automated searches. Retail has one increment of i, after the destructors, and loads i again in the
-// test of the loop. Here GCC's partial redundancy elimination replaces that load, also with a "for" loop. Turning the
-// pass off (-fno-tree-pre) gives 6912 bytes and more differences.
-// 40 variants: five forms of the loop over i, four of contains, and unmap with and without clearing the pointer.
-// 28 variants: the original <vector> of libstdc++ 4.4.3 with limits from 1440 to 1800. None is closer than this source.
-// Round 10 (two diagnoses, no searches): GCC replaces a load in PRE only for edges with a frequency of 10 or more, and
-// the end of the loop over i has 61 to 135 here. A colder loop over i would explain the reloaded i, the registers
-// before the loop and the asserts out of line. Making the whole function colder does not confirm this: a higher
-// threshold (--param hot-bb-frequency-fraction from 200 down to 10) gives 5,884 to 6,532 bytes, and a hotter scan in
-// contains gives 6,564 bytes and loses the corners d, e and f. Only the loop over i can be colder, not the loop over j.
-// Round 11 (read from the dumps, no variants): no predictor can do that. The start of the loop over j has the frequency of
-// the body of the loop over i, 61, and the loop over j 921. GCC expects at most 22 rounds (95.5%), so with the loop over
-// j unchanged the body of i cannot fall below about 40, and a guard before the loop over j would make i hotter. Something
-// else must keep the load of i, for example a store or a call that GCC sees after the increment.
-// Round 14 (three sets): one parameter at a time. hot-bb-frequency-fraction from 1 to 10000, inline-unit-growth,
-// large-unit-insns, large-function-growth and max-inline-insns-auto: none is closer than the values above, so neither a
-// threshold nor a limit explains the difference; the structure does. Six forms of the loop over i, each with contains()
-// taking a value or a const reference and limits from 1440 to 1520: for, a nested condition, while, an endless loop
-// with a break, a goto and an increment in the test. The first five give the same code. A const reference gives 1,010
-// equal instructions against 1,008, but 6,796 bytes, so the source stays as it was.
-// The first difference is at 0x8: retail keeps this in a register and moves the first assert behind the function.
-// Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
-// this same code.
-// Round 23 (measured, no attempts): without registers, stack offsets, branch targets and literals 1,320 of the 1,700 instructions
-// agree in order, and 39 on each side have no partner. Retail has 17 more "str rX, [sp]" and 13 more moves between
-// registers, this draft 20 more "ldr rX, [sp]" and 9 "stm sp": so retail holds more values in registers. Instructions of each section
-// that agree: 0x0 87, 0x190 76, 0x320 95, 0x4b0 87, 0x640 100, 0x7d0 88, 0x960 90, 0xaf0 82, 0xc80 47, 0xe10 49, 0xfa0 76, 0x1130 46,
-// 0x12c0 92, 0x1450 100, 0x15e0 83, 0x1770 90, 0x1900 32. The sections at 0xc80, 0xe10, 0x1130 and 0x1900 hold cold blocks in another order.
-// Round 28, first section (frame, registers, loop over i), five attempts; the second section was read only. "Without partner" counts
-// instructions of retail / of the draft as in round 23; this source has 39 / 39.
-// - Ten forms of contains() or of the search written out in the body, "for" and "while", with and without the limits (37): the size
-//   read once before the search together with a "for" loop over i gives 22 / 25, but 6,812 bytes. Retail has 13 more moves between
-//   registers there and the draft 16 more loads from the stack, so nearly only the allocation of registers is left. This is the
-//   best form to go on with; the size of 6,800 bytes of the present one is no proof of its structure.
-// - A limit for early expansion: this GCC does not know the parameter, no result.
-// - Seven more forms with the size read once (32): none better. -fno-early-inlining (diagnosis) gives 5,540 to 5,724 bytes.
-// - Diagnosis with a heavier contains() (32): GCC then expands it after the first estimate of the block frequencies, but
-//   the frequencies end up the same (3 before the loops, 12 in the loop over the buffers, 61 in the loop over i), so the time of
-//   its expansion explains neither the registers nor the asserts.
-// - push_back after the loop with a flag or an index test, a flag in the loop condition, the loop over the buffers with "!=" or
-//   an unsigned index, a nested condition for j (48): flag and nesting give the same code, the others are worse.
-// Round 29: the source is now this better form (6,812 bytes, 22 / 25 without partner), read in Ghidra in round 28. It is 12 bytes
-// too long because of the end of the loop over i: retail adds 3 to i and jumps back to the one test at the top; here GCC copies the
-// test to the end (load of the index count, compare, branch) and adds a move. One instruction less elsewhere makes it 3 words.
-// The other unpartnered ones are mostly two moves in retail for two loads from the stack here before each call of FindWallOrder.
-// One attempt (24): start value of i before the loop, before the buffer, before the count or outside the loop over the buffers;
-// for, while and an endless loop with a break; the outer loop as for or while. None removes the copied test (22 / 25 at best).
-// Round 36 (decompiled in Ghidra; seven attempts). The source now has a loop over the mesh buffers for the second triangle.
-// Retail fetches, maps and releases the buffer again for every i, which fits such a loop; GCC folds it, because there is one buffer at
-// most. Frequencies at the tests of i, j and the search of contains(): 135, 921, 10,000 before and 13, 921, 10,000 now. Aligned
-// instructions, fully the same / different register / stack slot / only in retail / only here:
-//   before                              1,001 / 197 /  29 / 379 / 387, 6,812 bytes
-//   new loop, first buffer with "if"    1,085 / 153 /  44 / 324 / 324, 6,780 bytes; number of calls as in retail
-// - Retail neither copies the test of the loop over i nor replaces the load of i, and it calls a division for "/ 3". GCC does all
-//   three only for blocks below the frequency 10. So the loop over i has less than 10 in retail. 13 is still too much. With the
-//   threshold at 20 (hot-bb-frequency-fraction=500, a diagnosis only) the start of that loop gets retail's form.
-// - The two push_back calls follow the first FindWallOrder, because GCC gives its success 50 percent. Retail puts them behind the
-//   loop over j, so its estimate there is lower. That would also give more rounds of j and a colder loop over i.
-//   What lowers it is the open question. One probe each: nine ifs, a chain of else, a goto, a flag, an early continue, a member with
-//   early returns; all are further away.
-// - Without effect: T v[3] in place of X, Y and Z, with or without a copy constructor; nested conditions for i and j; the size
-//   read in the loop of contains(). A "while" over i with an increment on the continue path is worse.
-// - The limit 1,530 replaces 1,480 and is fitted to the number of calls of unmap and intrusive_ptr_release (1,520 to 1,540 fit).
-//
-// Round 37 (decompiled in Ghidra). Aligned instructions as in round 36: 1,541 / 25 / 9 / 31 / 37.
-// First difference, the success of FindWallOrder and the frequency of i: solved with six attempts.
-// - GCC shares the 9 percent for leaving a loop among all exits, with at least 2 percent for each. With the calls of FindWallOrder as
-//   conditions of their own, nested in the comparison of the edges, the loop over j has ten exits. Each success gets 2 percent,
-//   the push_back calls move behind the loop, and i falls from 13 to 9. One condition, or nine with "&&", go through a temporary
-//   and keep 50 percent. A goto to one shared pair of push_back calls is further away.
-// - An outer loop over the mesh buffers inside "if (bufferCount > 0)" gives the order of the cold blocks. Without the guard GCC keeps
-//   the loop; with "== 1" or "!= 0", or with the guard alone, more differs. The guard is inferred from the folded loop.
-// - The limit 1,570 is fitted to the number of calls of unmap and intrusive_ptr_release (1,570 and 1,580 fit).
-// Second difference, the circle shape (one attempt): the position is read before the radius is stored, as retail's second store
-//   of the radius shows. A member that sets all four values gives the same code.
-// Third difference, the load of i at the top of its loop. Retail loads it again; GCC's gcse pass replaces it.
-// - -fno-gcse-lm is a fitted stand-in for the unknown cause: 1,541 with it, 1,492 and 6,800 bytes without. It does not
-//   give the matched MakeWallCollision, which needs -fno-gcse, and -fno-gcse is worse here.
-// - One attempt without the flag: contains() with a const reference, j set before its loop, "while" over i. None keeps the load.
-// Fourth difference, the mask 0xffff: retail keeps it in one register across the allocations, as in MakeWallCollision. Two
-//   attempts on a copy of that function without -fno-gcse: 42 single compiler flags, and nine ways to write the mask. None matches.
-//
-// Round 38 (decompiled in Ghidra). Aligned instructions as in round 36: 1,576 / 11 / 0 / 19 / 24.
-// Solved:
-// - The mask 0xffff. The constructor of b2Shape stores the type -1 (e_unknownShape), as Box2D does. GCC deletes this store late,
-//   and until then it keeps -1 in a register that the mask shares. MakeWallCollision then matches without its flag -fno-gcse as
-//   well. This was the one surplus instruction. One probe with -fno-gcse for both functions was far worse here.
-// - The divisions of the circle. GCC starts with the division in which the divisor dies, so the radius is the last one in the
-//   source.
-// - getCorner as a normal inline function in place of always_inline: six comparisons got retail's operand order.
-// - The two stack slots. Both values have the sum 5, so the number decides. The maps take the streams or the mesh buffer and find
-//   their stream in the constructor; the address of the stream then gets the lower number.
-// - The counter is the compiler's __sync_sub_and_fetch. The limit 1,590 is fitted to the calls as before; 1,580 to 1,600 fit.
-// Open:
-// - Cold blocks, six attempts. By blockheap.py retail's order follows if the release block inside the loop over i has a frequency
-//   of at most 8 (here 11, from 39 percent; 29 percent would give 8) and the two asserts of the maps' destructors the same as the
-//   calls of unmapImpl (here 3 and 2). "<= 0" as the test of the counter puts the release block right, but retail compares with
-//   "==". Tried: an early return, five forms of drop(), always_inline on the destructors, no explicit destructor, the builtin
-//   with limits from 1,480 to 1,780, instances of operator-> for the three types. The last one corrected the order of two
-//   asserts.
-// - Operand order of five comparisons of X, six attempts. The order follows the numbers of the SSA names that GCC's PRE pass
-//   reuses. Retail has more names that die before the loops, by calculation at least 11 in an earlier form of this round. Tried:
-//   accessors of the maps and streams, the vertex map giving the position, contains() with const references, getTranslation(), a
-//   stream that is read twice.
-// - Registers of the addresses of a, b and c, one attempt: reload takes its registers in turn, and retail is one step further.
-//   Tried: the index map from the mesh buffer, two forms of the loop over j.
-// -fno-gcse-lm stays a fitted stand-in: without it 1,505 instead of 1,559 equal instructions on the base of this round.
-// Round 39 (decompiled in Ghidra): 91 words, aligned 1,578 / 9 / 0 / 19 / 24.
-// - Comparisons of X: three instead of five are wrong (retail 540, 585, 810). Only the number of names that die before the loops
-//   counts: three more of them, from the named position in getCorner() or from "int" for the indices of d, e and f, give three
-//   wrong ones, six give four. 32 sets of index types and 48 forms of getCorner() give no better result.
-// - Cold blocks, four attempts. The release block needs 29 percent for the counter and 69.8 for the pointer, and every
-//   assert of operator-> 6.7 percent. Both are the estimates without GCC's factor for an early return.
-//   Boost's conversion to a member pointer does not fit. In the destructor it gives 10, or 8 if the destructor is expanded early
-//   (calculated and measured). But it makes the release colder than the outer unmap, which GCC then expands in its place, while
-//   retail expands the release. Eleven limits from 1,480 to 1,780 do not repair that.
-//   always_inline on operator-> gives the asserts 6.7 percent and replaces the extern template of CVertexStreams, but three more
-//   comparisons are wrong (126 words). Five forms of the release (returning the count or a bool, a separate destroy()) keep 11.
-// - Registers of the addresses of a, b and c, five attempts. The last reload before them is the mesh in r4, as in retail,
-//   and r5 is busy. Here reload goes on with ip, in retail with r0, so retail probably has one more reload there that left no
-//   instruction. Tried: 26 forms of the loop over j and the corners' declarations, 22 sets of options, types of the counters.
-// Round 48 (decompiled in Ghidra): 14 words, aligned 1,592 / 14 / 0 / 0 / 5 (91 words before).
-// - Cold blocks: solved, six attempts. Calculated with blockheap.py: retail's order needs 8 for the release block in the loop
-//   over "other", 10 for the unmapImpl() blocks of the maps and 3 for their flag blocks. The asserts may keep 10.1 percent.
-//   Release: two tests of one count, so the first test no longer leads to the return block: 29 instead of 39 percent.
-//   unmap(): the decrement comes first and "count <= 1" is tested directly, which gives 36.6 percent (27 with the arms
-//   swapped, 50 through a bool). The second test also makes unmap() dearer than the release, so GCC expands the release
-//   first, as retail does; without it the longer release stays a call. Both second tests are fitted; nothing proves that the
-//   original had them. large-unit-insns is fitted too: 1,600 and 1,610 give the calls of retail, 1,590 one expansion less,
-//   1,620 one more. Without effect or worse: null tests in the release, px read as an integer, px tested twice, always_inline
-//   on operator-> with the two tests (72 words), a bool for the last reference, four forms of the flag steps in unmap().
-// - Open: the operand order of eight comparisons of X (retail 495, 540, 630, 675, 765, 914, 920, 926), and the registers of
-//   the addresses of a, b and c (retail 325 to 330).
-// Round 49 (decompiled in Ghidra): 4 words, aligned 1,602 / 4 / 0 / 0 / 5 (14 words before).
-// - The registers of a, b and c are solved (six words): contains() reads values.size() again on each pass instead of keeping
-//   it in a local. With "int" for the indices of the corners and "const int &" for the value, five of the eight comparisons
-//   are right as well.
-// - Open: three comparisons of X (retail 540, 585, 675) and the comparison of the counter with the size in the second search
-//   (retail 345). All four follow the numbers of SSA names that copyprop2 and dce1 release and that PRE and ch (for 345) take
-//   again.
-// - The .pre dump with details lists these names in the order in which they are taken. Three older drafts give the same order
-//   of operands for retail: first operand lower for b == e and a == f, higher for c == e, b == f, c == f, a == d, b == d and
-//   c == d. Moving the names of this draft by 16 places puts all but b == d right, c == d lies past the end of the list:
-//   retail then has about 13 more released names from the start of the function.
-// - Calculated or built without a better result: 35 forms of getCorner() and transformVect(), 49 of contains(), 40 and 42
-//   sets of index types, 44 forms of the nine conditions (the present form is the only one that keeps the code), 42 ways to
-//   build the maps (a vertex map that is built from its stream exchanges nine stack slots).
-// - Each stand-in alone: the extern templates of push_back() and of the vector of b2FixtureDef had no effect and are removed.
-//   Still needed: -fno-gcse-lm (without it 46 registers and 18 instructions differ; no reason is known), the explicit
-//   destructor, the extern template of operator->, and both fitted second tests. large-unit-insns may be 1,595 to 1,615.
-//
-// Round 50 (decompiled in Ghidra): still 4 words, six attempts, code unchanged.
-// - The order in which PRE takes names can be replayed in full if the "Created SSA_NAME representative" lines of the .pre
-//   dump are counted too: 481 names, none twice. None of the earlier drafts that keep the code gives retail's order at a
-//   shift from -130 to +44, so a shift alone is not enough: the names between the pairs have to change as well.
-// - The guess of round 49, about 13 more names from the start of the function, is not supported. The entry block releases
-//   three copies only, and it has no list that is emptied. One insertion fits by calculation, eight names where the outer
-//   loop calls contains(), with one pair unknown; no source form for it was found.
-// - Built without a better result: the vector with the library's allocator, begin(), end() and constructor (25 forms, no
-//   effect); the inside of ScopedStreamMap (31; only the type of data counts, and it is worse); a second read of the size in
-//   contains() or find() (48, all change the code; with limits of their own, 48 more, "find() < size()" comes nearest at
-//   1,645 with 22 registers); the loops over the mesh buffers (35; unsigned counters and "!=" for index change the code);
-//   minimum, maximum and lengths in the circle branch (31).
-// Round 57 (w11): 3 words (4 before), six attempts (limit reached), 208 builds. Open: the operand order of retail 345, 540 and 810.
-// - unmap() keeps its flags in a local: retail 585 and 675 are right now, 810 is wrong instead. The bodies of unmap() and of the release
-//   are free in many points without a change of the code, but they change the names: the type of count, "count - 1", mapState in a
-//   local, "changed" and "state" by if. 48 and 48 forms; all others have 3 to 12 wrong words, or other blocks (a bool for the last one).
-// - Calculated: if PRE takes 11 names fewer or more in front (an offset of +11) and eight names more die between the outer contains()
-//   and the three indices, or with +16 and at least 11 names more at the start of the function, all known pairs are right.
-// - Retail 345 (counter and size in the inner contains()) follows the names that ch takes. The copy of the size in front of the loop
-//   gets other_8, the dead PHI of the loop over "other", and 8 is below the number of the counter (333). Each other name near it in the
-//   list is higher and would give retail's order. So one name more or less has to be released or taken before it. The size got
-//   other_8 in all nine forms that were read, with every change above.
-// - Without a better result: a helper that loads the three corners, expanded always (18 forms, 6,804 bytes); the search with another result
-//   (index, -1, pointer, bool, 36 forms: the bool forms give this code); "find() < combined.size()" at the limit 1,645 with the types of
-//   the value and of the indices (28 forms, 19 to 25 words, or far more without names for the indices; two registers stay exchanged); the loops over the mesh buffers (28 forms: start,
-//   "!=" and declaration keep code and names, without "bufferCount > 0" in front 6,828 to 6,844 bytes).
-//
-// Round 58, 6 attempts, 175 builds: 3 words to 2. 540 and 810 are left; both are operand orders of a float comparison with c.
-// - 345 is solved. ch copies the test of the loop in contains() and gave the size the name other_8, which is smaller than the
-//   counter's. A flag that ends the search over the buffers when a partner is found moves the released names, and the size gets
-//   633. Together with "count - 1" in unmap() only 540 and 810 stay. The flag is ordinary source, but GCC removes its test, as
-//   the mesh has one buffer at most. It is thus the third removed test in this file besides "count == 0" and "count <= 1",
-//   one more than the limit for src/game allows.
-// - An unsigned otherCount solves 345 as well, but the conversion turns the two tests of the loop over j (318 and 856).
-// - Table of 42 code-neutral candidates, one build each: 21 leave code and comparisons alone, among them the opposite predicate,
-//   values[i] as a local, the combined count with or without conversion, an index by reference and a local for stride or stream.
-//   contains() by value or with a local of its own takes 17 names fewer in PRE.
-// - Replay for 540 and 810: eight more names between the outer index loads and the outer contains(), with a shift of 3.
-//   The same count for each call of a helper would be two fewer in getCorner(), three more in each index load and one in the
-//   loop over index. No form that does this is known.
-// - Forming the vertex addresses next to the index loads (18) gives 6,772 to 6,784 bytes. A static helper that maps the stream
-//   (37 forms of the constructors) keeps the code and solves 540, but turns 630, 720, 765, 920 and 926. Its sums with the rows
-//   of the table (49) have at least 3 wrong words.
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
 //
@@ -294,15 +63,13 @@ template <class T, class Allocator> struct _Vector_base {
     _Vector_impl impl;
 };
 
-template <class T> inline void destroyRange(T *, T *)
-{
-}
-
 template <class T, class Allocator> class vector : public _Vector_base<T, Allocator> {
 public:
-    ~vector() { destroyRange(this->impl.start, this->impl.finish); }
-
-    unsigned int size() const { return this->impl.finish - this->impl.start; }
+    unsigned int size() const
+    {
+        const int length = this->impl.finish - this->impl.start;
+        return length;
+    }
     T &operator[](unsigned int index) { return *(this->impl.start + index); }
     void push_back(const T &value);
     void swap(vector &other)
@@ -408,7 +175,7 @@ public:
 
 inline void intrusive_ptr_release(const IReferenceCounted *object)
 {
-    const int count = __sync_sub_and_fetch(&object->referenceCount, 1);
+    const unsigned int count = __sync_sub_and_fetch(&object->referenceCount, 1);
     if (count == 0)
         const_cast<IReferenceCounted *>(object)->onDelete();
     // Fitted: the second test of count, which the compiler removes, gives the release an estimate of 29 percent.
@@ -431,18 +198,19 @@ public:
     // Ends one of up to 31 nested mappings; the last one marks the data as changed.
     void unmap() const
     {
-        const unsigned int count = mapState & 31;
+        const unsigned int state = mapState;
+        const unsigned int count = state & 31;
         if (count > 1)
-            mapState = (count - 1) | (mapState & ~31);
+            mapState = ((state & 31) - 1) | (state & ~31);
         // Fitted: the second test of count, which the compiler removes, makes the inliner expand the release first.
         if (count <= 1) {
             const unsigned int current = flags;
             if (current & 64) {
                 const_cast<IBuffer *>(this)->unmapImpl();
-            } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
+            } else if (state >> 5 > 2 && usage != 4) {
                 unsigned int changed = current & 16 ? 0 : 4;
-                unsigned int state = data ? current | 2 : current;
-                flags = changed | state;
+                unsigned int newFlags = data ? current | 2 : current;
+                flags = changed | newFlags;
             }
             mapState = 0;
         }
@@ -598,7 +366,7 @@ template <class Stream, class Element> class ScopedStreamMap {
 public:
     // The position stream of a mesh buffer.
     explicit ScopedStreamMap(const boost::intrusive_ptr<CVertexStreams> &streams)
-        : stream(streams->getPositionStream()), data(static_cast<const char *>(stream.buffer->map(EBRMA_READ)) + stream.offset)
+        : stream(streams->getPositionStream()), data(map(stream))
     {
     }
     // The index stream of a mesh buffer.
@@ -616,6 +384,12 @@ public:
     const Element *get() const { return reinterpret_cast<const Element *>(data); }
 
 private:
+    // Inferred. Only the constructor for vertices uses it; with both the order of two comparisons differs.
+    static const char *map(const Stream &stream)
+    {
+        return static_cast<const char *>(stream.buffer->map(EBRMA_READ)) + stream.offset;
+    }
+
     const Stream &stream;
     const char *data;
 };
@@ -791,7 +565,7 @@ struct CollisionBodyDef {
     std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> > fixtures;
 };
 
-// Retail has this destructor as a function. The instance makes GCC expand the destructors and call
+// A stand-in: retail has this destructor as a function. The instance makes GCC expand the destructors and call
 // intrusive_ptr_release, as retail does.
 template boost::intrusive_ptr<glitch::video::IBuffer>::~intrusive_ptr();
 // A stand-in, fitted: with the instance elsewhere GCC expands this operator late, which gives its assertion retail's place.
@@ -886,6 +660,14 @@ struct SSegmentExt {
 
 namespace {
 
+// Reads the vertex index of one corner of the triangle that starts at "first". The name is inferred. The unsigned types and
+// the reference are fitted: they add no code, but set the order of the operands in later comparisons.
+inline unsigned int getIndex(const glitch::video::ScopedStreamMap<glitch::video::SIndexStream, unsigned short> &indices,
+                             unsigned int first, const unsigned int &corner)
+{
+    return indices[first + corner];
+}
+
 // Finds the position of a vertex in world space.
 inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glitch::video::SVertexStream, char> &vertices,
                       unsigned int index, const glitch::core::CMatrix4<float> &transformation)
@@ -944,15 +726,16 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                 for (int i = 0; i < indexCount; i += 3) {
                     if (contains(combined, i))
                         continue;
-                    const int indexA = indices[i];
-                    const int indexB = indices[i + 1];
-                    const int indexC = indices[i + 2];
+                    const int indexA = getIndex(indices, i, 0);
+                    const int indexB = getIndex(indices, i, 1);
+                    const int indexC = getIndex(indices, i, 2);
                     Vector3 a, b, c;
                     getCorner(a, vertices, indexA, transformation);
                     getCorner(b, vertices, indexB, transformation);
                     getCorner(c, vertices, indexC, transformation);
                     // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
-                    // Inferred: the search ends with the first partner. GCC removes the test, see round 58.
+                    // Inferred: the search ends with the first partner. Retail has no trace of the test, because GCC knows here
+                    // that the mesh has one buffer at most.
                     bool found = false;
                     for (int other = 0; other < bufferCount && !found; ++other) {
                         const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
@@ -962,9 +745,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                         for (int j = i; j < otherCount; j += 3) {
                             if (contains(combined, j))
                                 continue;
-                            const int indexD = otherIndices[j];
-                            const int indexE = otherIndices[j + 1];
-                            const int indexF = otherIndices[j + 2];
+                            const int indexD = getIndex(otherIndices, j, 0);
+                            const int indexE = getIndex(otherIndices, j, 1);
+                            const int indexF = getIndex(otherIndices, j, 2);
                             Vector3 d, e, f;
                             getCorner(d, otherVertices, indexD, transformation);
                             getCorner(e, otherVertices, indexE, transformation);

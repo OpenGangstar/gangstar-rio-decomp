@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted from gangstar-mv-decomp, src/game/vehicles/Car.cpp. Rio adds the
 // smoke node of each wheel, the crushed wheel animations and the tweak values.
+
+#include "../world/GameObjectType.h"
 extern "C" {
 float sinf(float value);
 float cosf(float value);
@@ -771,6 +773,7 @@ private:
     unsigned int unknown_830;
     float unknown_834;
     vox::EmitterHandle failingSound;
+    static GameObjectType::Enum sType;
 };
 
 const Rtti *Car::GetRtti() const
@@ -1114,3 +1117,5 @@ void Car::ResetBodyPosition()
     }
     resetDistance = 1000.0f;
 }
+
+GameObjectType::Enum Car::sType = GameObjectType::CAR;

@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=0
 // The two limits are fitted, a stand-in for the inlining budget of the original file: without them 3 functions do not match.
 #include "GameObject.h"
+#include "GameObjectType.h"
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -164,6 +165,7 @@ private:
     bool volumeChanged;
     bool tuneLocked;
     GameString lockedTune;
+    static GameObjectType::Enum sType;
 };
 
 const glf::Rtti *GhettoBlaster::GetRtti() const
@@ -269,3 +271,5 @@ void GhettoBlaster::unlockTune()
     _cleanupSounds();
     tuneLocked = false;
 }
+
+GameObjectType::Enum GhettoBlaster::sType = GameObjectType::GHETTO_BLASTER;

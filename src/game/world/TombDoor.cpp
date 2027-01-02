@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "GameObject.h"
+#include "GameObjectType.h"
 
 namespace Structs {
 struct TombDoor : GameObject {
@@ -49,6 +50,7 @@ public:
     virtual void Load(const Structs::GameObject &data, glitch::collada::CColladaFactory *factory);
     virtual void OnEvent(GameObject::Event event, void *data);
     virtual void repair(bool force);
+    static GameObjectType::Enum sType;
 };
 
 TombDoor *TombDoor::New(bool unknown)
@@ -116,3 +118,5 @@ void TombDoor::repair(bool force)
 {
     GameObject::repair(force);
 }
+
+GameObjectType::Enum TombDoor::sType = GameObjectType::TOMB_DOOR;

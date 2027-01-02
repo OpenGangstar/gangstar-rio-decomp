@@ -1,12 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing --param inline-unit-growth=0 --param large-unit-insns=1559
+// FLAGS: -O3 -fno-strict-aliasing --param large-unit-insns=1190
 // GPS::_filterPath: simplifies the path that the map shows. It merges points that are close together, removes sharp
 // turns, cuts the path at the points closest to both ends and takes shortcuts where parts of it meet or cross. The
 // vector follows libstdc++ of GCC 4.4.3.
 //
 // What the exact code depends on:
-// - The two parameters are fitted flags, stand-ins for the size of the original file. Retail inlines only some of the
-//   calls, and GCC's growth limit decides which. The tested values from 1535 to 1580 match, 1530 and 1581 do not.
-//   Without either parameter the function has 4,460 bytes.
+// - The parameter is a fitted flag, a stand-in for the size of the original file. Retail inlines only some of the
+//   calls, and GCC's growth limit decides which. 1180 and 1201 match, 1179 and 1202 do not.
+//   Without the parameter the function has 4,460 bytes.
 // - The explicit instances are stand-ins for the rest of the original file. They keep GCC from inlining these members
 //   before the other optimizations.
 // - The empty destructor of the vector is a fitted form. libstdc++ calls std::_Destroy() with the allocator there as

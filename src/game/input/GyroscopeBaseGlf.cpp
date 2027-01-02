@@ -1,7 +1,14 @@
 // FLAGS: -fno-strict-aliasing
 namespace glf { class InputManager; }
 
-class GyroscopeBase {
+class IUpdatable {
+public:
+    virtual ~IUpdatable() {}
+    virtual void update(double time) = 0;
+    virtual bool canUpdate() const;
+};
+
+class GyroscopeBase : public IUpdatable {
 public:
     GyroscopeBase();
     virtual ~GyroscopeBase();

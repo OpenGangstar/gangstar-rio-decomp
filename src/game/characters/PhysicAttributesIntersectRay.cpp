@@ -41,6 +41,7 @@ public:
                                      const vector3df &v1, const vector3df &v2, float *t, vector3df *point);
 };
 
+// Stand-in for callers elsewhere in the retail file: without used PhysicAttributes::IntersectRayTriangle does not match.
 __attribute__((used)) inline vector3df cross(const vector3df &a, const vector3df &b)
 {
     return vector3df(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);

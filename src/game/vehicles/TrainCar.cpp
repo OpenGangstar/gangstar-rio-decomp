@@ -215,3 +215,5 @@ void TrainCar::show()
     if (hasCollision && body && !body->IsActive())
         body->SetActive(true);
 }
+
+GameObjectType::Enum TrainCar::sType = GameObjectType::TRAIN_CAR;

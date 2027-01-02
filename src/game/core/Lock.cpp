@@ -504,6 +504,7 @@ private:
 // Both operators keep an out-of-line copy. That stops the compiler from moving the original body into its last caller,
 // which would change the order of the assertion blocks there.
 namespace boost {
+// Stand-ins for uses elsewhere in the retail file: without them Lock::setTarget and 2 more do not match.
 template glitch::scene::ISceneNode *intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 template glitch::scene::IMesh *intrusive_ptr<glitch::scene::IMesh>::operator->() const;
 }

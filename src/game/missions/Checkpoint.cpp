@@ -186,3 +186,5 @@ void Checkpoint::hide()
     group->removeObject(this);
     GameObjectManager::sGom.Add(this, 1);
 }
+
+GameObjectType::Enum Checkpoint::sType = GameObjectType::CHECKPOINT;

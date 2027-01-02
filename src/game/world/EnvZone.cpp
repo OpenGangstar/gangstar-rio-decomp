@@ -2,6 +2,7 @@
 // Adapted from the Miami Vindication reconstruction of the same class. Partial layouts;
 // members named unknown_ and most other member names are inferred.
 #include "LevelObject.h"
+#include "GameObjectType.h"
 
 extern "C" int memcmp(const void *left, const void *right, size_t count);
 
@@ -262,6 +263,7 @@ private:
     LightZone *lightZone;
     LightZone *alternateLightZone; // Not set by the constructor.
     float unknown_ec;
+    static GameObjectType::Enum sType;
 };
 
 EnvZone *EnvZone::New(bool unknown)
@@ -366,3 +368,5 @@ LightZone *EnvZone::getLightZone(bool primary) const
         return alternateLightZone;
     return lightZone;
 }
+
+GameObjectType::Enum EnvZone::sType = GameObjectType::ENV_ZONE;

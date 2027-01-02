@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "TrainCar.h"
+#include "../world/GameObjectType.h"
 
 namespace Structs {
 struct PassengerCar : TrainCar {
@@ -18,6 +19,7 @@ public:
     void Load(const Structs::PassengerCar &data);
 
     static const glf::Rtti sRtti;
+    static GameObjectType::Enum sType;
 };
 
 const glf::Rtti *PassengerCar::GetRtti() const
@@ -58,3 +60,5 @@ void PassengerCar::init()
 {
     TrainCar::init();
 }
+
+GameObjectType::Enum PassengerCar::sType = GameObjectType::PASSENGER_CAR;

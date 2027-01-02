@@ -20,6 +20,7 @@ static inline vector3df difference(const vector3df a, const vector3df b)
 static inline vector3df copyOf(const vector3df value) { return value; }
 
 // "used" keeps this for the late inliner, as retail's own accessor is inlined only at these two calls.
+// Stand-in for callers elsewhere in the retail file: without used PhysicAttributes::SetHeightAttributes does not match.
 __attribute__((used)) static inline NeighborsFlag *flagsOf(const TriangleUID &triangle)
 {
     return triangle.getFlags();

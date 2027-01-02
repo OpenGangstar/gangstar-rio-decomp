@@ -198,7 +198,6 @@ __attribute__((noinline)) intrusive_ptr<glitch::video::CMaterial>::~intrusive_pt
     if (px)
         intrusive_ptr_release(px);
 }
-template class intrusive_ptr<glitch::video::CMaterial>;
 }
 
 using glitch::core::aabbox3d;

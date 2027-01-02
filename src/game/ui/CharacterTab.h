@@ -1039,7 +1039,8 @@ public:
 class CharacterTab : public glitch::debugger::CTweakable {
 public:
     CharacterTab(Character *character, const char *prefix, const char *suffix);
-    virtual ~CharacterTab();
+    // Defined in the class in retail, where the symbol is weak; CharacterTabDestructor.cpp holds the matching copy.
+    virtual inline ~CharacterTab();
     virtual void onSetValue(const std::string &name);
 
 private:

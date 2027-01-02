@@ -5,7 +5,14 @@ void GlitchFree(void *memory);
 
 namespace boost {
 
-template<class T> class intrusive_ptr;
+// Only for the members of CSceneManager that this file does not use.
+template <class T> class intrusive_ptr {
+public:
+    T *operator->() const;
+
+private:
+    T *px;
+};
 
 }
 
@@ -23,84 +30,32 @@ class IReferenceCounted : public ReferenceCount {
 public:
     IReferenceCounted() {}
     virtual ~IReferenceCounted() {}
+    virtual void onDelete();
 };
 
-namespace video {
-class IVideoDriver;
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
+namespace core {
+template <class T> class vector3d;
 }
 
 namespace io {
-class IFileSystem;
-}
+class IAttributes;
+struct SAttributeReadWriteOptions;
 
-namespace gui {
-class ICursorControl;
-class IGUIEnvironment;
-}
-
-namespace scene {
-
-class IMeshCache;
-
-// Name uncertain; the slot order comes from the retail vtable and thunk offsets.
-class ISceneManagerInterface : public virtual IReferenceCounted {
+class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
-    virtual void unknownFirst();
-    virtual void unknownSecond();
-    virtual ~ISceneManagerInterface() {}
-    virtual void unknownThird();
+    virtual void serializeAttributes(IAttributes *out, SAttributeReadWriteOptions *options) const;
+    virtual void deserializeAttributes(IAttributes *in, SAttributeReadWriteOptions *options);
+    virtual ~IAttributeExchangingObject() {}
 };
-
 }
 
 }
 
-// Retail keeps a non-virtual polymorphic base first; its name is unknown.
-class SceneManagerRoot {
-public:
-    virtual void unknownRoot();
-};
-
-namespace glitch {
-
-namespace scene {
-
-class CSceneManager : public SceneManagerRoot, public virtual ISceneManagerInterface {
-public:
-    virtual ~CSceneManager();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-
-private:
-    unsigned char unknown_04[364];
-};
-
-}
-
-}
+#include "CSceneManager.h"
 
 class CCustomSceneManager : public glitch::scene::CSceneManager {
 public:
@@ -110,6 +65,11 @@ public:
                         const boost::intrusive_ptr<glitch::scene::IMeshCache> &meshCache,
                         const boost::intrusive_ptr<glitch::gui::IGUIEnvironment> &gui);
     virtual ~CCustomSceneManager();
+    virtual void drawAll(const boost::intrusive_ptr<glitch::scene::ISceneNode> &root, bool unknown, bool unknown2);
+    virtual void update(float time, bool force);
+
+private:
+    unsigned char unknown_140[44];
 };
 
 class CLowResCitySceneManager : public CCustomSceneManager {
@@ -140,6 +100,7 @@ private:
         void *limit;
     };
 
+    unsigned char unknown_16c[4];
     NodeList nodes; // name inferred
     float farPlane;
 };

@@ -47,7 +47,7 @@ protected:
 class DefenseConsumable : public ConsumableItem {
 public:
     DefenseConsumable(Player *player);
-    __attribute__((used)) virtual ~DefenseConsumable() {}
+    virtual ~DefenseConsumable() {}
     virtual bool use();
 };
 

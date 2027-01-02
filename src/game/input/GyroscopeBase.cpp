@@ -1,13 +1,20 @@
-class GyroscopeBase {
+class IUpdatable {
+public:
+    virtual ~IUpdatable() {}
+    virtual void update(double elapsed) = 0;
+    virtual bool canUpdate() const;
+};
+
+class GyroscopeBase : public IUpdatable {
 public:
     GyroscopeBase();
     virtual ~GyroscopeBase();
-    virtual void clearAll();
+    void clearAll();
     virtual void update(double elapsed);
-    virtual bool isGyroscopeEnable();
-    virtual bool enableGyro();
-    virtual void disableGyro();
-    virtual void drawGyro();
+    bool isGyroscopeEnable();
+    bool enableGyro();
+    void disableGyro();
+    void drawGyro();
 
 private:
     float unknown_04;

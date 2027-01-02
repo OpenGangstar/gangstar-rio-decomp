@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=1180 -fno-tree-copy-prop -fno-tree-dominator-opts
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining --param large-unit-insns=895 -fno-tree-copy-prop -fno-tree-dominator-opts
 // The names of the sounds of a character.
 //
 // Retail releases 86 of the 94 strings by a call of the shared _M_dispose and has it inline for eight
-// neighbors, +0x134 to +0x150. A nested record of eight strings reproduces that. The unit limit selects
+// neighbors, +0x134 to +0x150. A nested record of eight strings reproduces that. The fitted unit limit selects
 // how many calls GCC expands. Without the two -fno-tree flags seven comparisons with the shared empty
 // string have their operands swapped.
 

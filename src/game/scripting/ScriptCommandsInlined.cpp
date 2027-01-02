@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
+// The inlining limit is fitted and stands for the size of retail's larger source file: without it
+// ScriptCommands::ActorDriveBad::revert() has 476 bytes in place of 400.
 //
 // Script commands in which the retail compiler expanded ScriptManager::getInstance(),
 // which ScriptCommands.cpp calls out of line. The retail build compiled all the

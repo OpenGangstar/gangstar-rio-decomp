@@ -238,6 +238,7 @@ class MenuFlash : public gameswf::RenderFX {
 class MenuHolder {
 public:
     // "used" delays the expansion of find(), which gives the two temporary handles of isCashVisible() their stack slots.
+    // Stand-in for callers elsewhere in the retail file: without used MenuMgr::Update does not match.
     __attribute__((used)) gameswf::CharacterHandle find(const char *name) const { return flash->find(name); }
     bool isCashVisible() const { return flash && find("menu_cash").isVisible(); }
 

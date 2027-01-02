@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=0
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// RandomEncounterManager::findClosestRandomEncounterSpot() has 440 bytes in place of 448.
 // Retail had reached the inlining limit of the source file: the last call of
 // vector::size() is not inlined.
 #include "RandomEncounterManager.h"

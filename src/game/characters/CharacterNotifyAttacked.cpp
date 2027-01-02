@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=0
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// Character::notifyAttacked() has 1432 bytes in place of 1220.
 //
 // Retail calls the destructor of the string here, because the inliner reached its
 // limit in the large Character.cpp. The parameters apply that limit to this small

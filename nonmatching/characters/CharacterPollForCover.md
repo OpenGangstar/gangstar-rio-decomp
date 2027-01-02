@@ -120,3 +120,33 @@ Round 44 (w14), 1 attempt (six diagnoses, no candidate), no gain; the code is un
 - The same local as an array of two points, read through a pointer with a cast: the address comes first, in one step, and the sequence up to
   `drawSegment()` is that of retail apart from the offset. So the order needs a pointer that the tree passes do not fold, and the single step needs
   an object that starts at its own declaration. The member at +52 cannot give the second.
+
+Round 61 (w13), 5 attempts (three diagnoses, one table probe and one search of 14), no gain; the code is unchanged.
+Scratch: `build/workers/w13/r61/`.
+
+- All calls of the `GS3DStuff::draw` functions in retail were compared. No other call has an address in front of a new colour as its
+  first instruction. In the whole file no other `add rN, sp` with a colour behind it feeds an `ldm` of r0 to r3, so retail has no model.
+- 1: the pointer as an `int` that gets 48 and then 4 in statements of its own. The tree passes add the two: 36 words, as before.
+- 2: a small file with an object of 40, 152 or 300 bytes and five offsets. cse1 never joins `&object` and the offset, whatever the numbers are.
+- 3 and 4: the colour from a constant table. This is the first form that puts the address first and keeps the member as it is. GCC
+  expands the element only during expand: a table element as the argument is read from memory inside the call (`ldr`), and a copy of it
+  is set from the constant initializer, which gives `movw`, `movt`. Fourteen forms of the table (local, single, member, nested, by a
+  function, by a reference, assigned) give one of these two or another size. They need an `SColor` without a constructor.
+- The reason for `movw`, `movt`: for an initializer that is static, GCC first sets the register to zero and can then fold the fields.
+  From the rules of expand, not tested: for an initializer that is not static it clobbers the register and stores field by field. That is the
+  clobber which round 42 was looking for. No source form with such an initializer was found.
+- 5: the callback as a member at +4 of a larger local, with the unfolded pointer (three forms, 1,380 bytes). gcse1 then shares the address of the larger object.
+- What would also give retail, not reached: a register with `&callback` that has one setting and one use. The register allocator moves
+  such a setting to its use, where both steps become one. In every form seen the constructor call uses the same register too.
+
+Round 62 (w13), 2 attempts, no gain; the code is unchanged, and the function rests. Scratch: `build/workers/w13/r62/`.
+
+- 1: a copy of the segment, as a by-value parameter of an inline helper and as a named local. Both give the same code: the address first and in one
+  step, as in retail, then a block move (`ldm` and `stm` of four registers), not four single moves. 1,384 bytes, 16 more bytes of stack.
+- With `area` in a block of its own the copy does share its slot and the 16 bytes disappear (1,380 bytes). For this the callback had to be
+  constructed in front of the area, which retail does not do, so it is a diagnosis. The `stm` stays in all four builds.
+- The likely reason, from the rules of the pass and not from a dump: dse1 treats a call that is not constant as a read of all memory, and
+  `drawSegment()` follows directly. Then it does not matter whether the slot is shared or its address escapes.
+- 2: the vectors. The five slots lie exactly 12 bytes apart (188 to 236) up to the end of the frame, so none of them can hold a segment of
+  16 bytes. Three belong to the drawing block (`drawPoint()` and `drawLine()`), two to `GetPosition()`. A helper that builds the segment from
+  two points and returns it by value copies four single floats: 1,412 bytes.

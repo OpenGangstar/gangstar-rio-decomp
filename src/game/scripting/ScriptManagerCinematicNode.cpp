@@ -109,6 +109,7 @@ void vector<T, Allocator>::_M_fill_insert(iterator position, unsigned int count,
 
 }
 
+// Stand-in for uses elsewhere in the retail file: without it ScriptManager::cleanCinematicNode does not match.
 template int __gnu_cxx::operator-(const __gnu_cxx::__normal_iterator<CineMeshMapping *, std::vector<CineMeshMapping, GameAllocator<CineMeshMapping> > > &, const __gnu_cxx::__normal_iterator<CineMeshMapping *, std::vector<CineMeshMapping, GameAllocator<CineMeshMapping> > > &);
 
 // Not emitted: retail's unit has a second caller of DayTime::Get(), so Get() is expanded only after branch

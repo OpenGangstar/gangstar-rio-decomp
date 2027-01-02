@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from tools.elf import ET_REL, SHT_REL, SHT_RELA
+from tools.elf import ET_REL, SHT_REL, SHT_RELA, STT_FUNC, STT_OBJECT, Symbol
 from tools.project import Relocation, assert_relocation_free, digest, relocation_sites, retail_blob
 
 
@@ -25,6 +25,13 @@ class RetailInputTests(unittest.TestCase):
                 self.assertFalse((apk.parent.parent / "outside").exists())
             with self.assertRaisesRegex(ValueError, "retail SHA-256 mismatch"):
                 retail_blob(apk)
+
+
+class SymbolTests(unittest.TestCase):
+    def test_only_functions_at_odd_addresses_are_thumb(self):
+        self.assertTrue(Symbol("code", 0x101, 4, STT_FUNC, 0, 1).is_thumb)
+        self.assertFalse(Symbol("code", 0x100, 4, STT_FUNC, 0, 1).is_thumb)
+        self.assertFalse(Symbol("flag", 0x101, 1, STT_OBJECT, 0, 1).is_thumb)
 
 
 class RelocationTests(unittest.TestCase):

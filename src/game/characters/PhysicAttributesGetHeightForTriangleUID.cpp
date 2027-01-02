@@ -28,6 +28,7 @@ static inline vector3df difference(const vector3df &a, const vector3df &b)
 
 // Makes a triangle the current one of a record. "used" delays the expansion of this function and of isUnused, which
 // decides the order of the temporaries on the stack and the estimate of the first branch.
+// Stand-in for callers elsewhere in the retail file: without used PhysicAttributes::GetHeightForTriangleUID does not match.
 __attribute__((used)) static inline void setTriangle(PhysicInfo &info, const TriangleUID &triangle)
 {
     info.triangle = triangle;
@@ -55,6 +56,7 @@ static inline void loadPositions(PhysicInfo &info)
     info.vertex2 = toPosition(segment.vertices[vertices[2]]);
 }
 
+// Stand-in for callers elsewhere in the retail file: without used PhysicAttributes::GetHeightForTriangleUID does not match.
 __attribute__((used)) static inline bool isUnused(const TriangleUID &triangle, const unsigned short &used)
 {
     if (used == triangle.getFlags()->lastUsed)

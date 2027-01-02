@@ -250,6 +250,7 @@ extern template glitch::scene::ICameraSceneNode *boost::intrusive_ptr<glitch::sc
 
 class MyBillboard : public glitch::scene::CBillboardSceneNode {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used, noinline)) virtual ~MyBillboard() {}
     void setPositionHack();
 

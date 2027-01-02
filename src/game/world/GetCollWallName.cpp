@@ -58,7 +58,6 @@ private:
 };
 
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
-extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 }
 

@@ -68,6 +68,7 @@ private:
     float curY;
     float angleZ;
     float curZ;
+    static const float EPSILON;
 };
 
 class IEvent {
@@ -190,3 +191,5 @@ void AccelerometerBase::OnEvent(const glf::CoreEvent &event)
     else if (event.type == 212)
         moved(event.x, event.y, event.z);
 }
+
+const float AccelerometerBase::EPSILON = 0.001f;

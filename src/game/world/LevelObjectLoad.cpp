@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 182 words of LevelObject::Load() differ.
 // The order of the cold blocks needs -fno-early-inlining: retail seems to have inlined the pointer
 // and singleton functions only in the later inlining pass.
 // Adapted in part from the Miami Vindication reconstruction of the same function. Partial layouts;

@@ -6,6 +6,8 @@
 
 #include <stddef.h>
 
+#include "../world/GameObjectType.h"
+
 void *CustomAlloc(size_t size, const char *file, int line, int category);
 void operator delete(void *memory) throw();
 
@@ -492,6 +494,7 @@ public:
 private:
     glitch::core::vector3d<float> position;
     glitch::core::quaternion rotation;
+    static GameObjectType::Enum sType;
 };
 
 // Meaning inferred from its use at creation time.

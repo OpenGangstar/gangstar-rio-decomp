@@ -1,10 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Functions whose rarely taken blocks retail moved to the end. The hints in the conditions
-// only reproduce that block order.
+// Functions whose rarely taken blocks retail moved to the end. The hint in MoveTo() only reproduces
+// that block order.
 
 #include "PlayerTypes.h"
 
 // The order of the conditions follows gangstar-mv-decomp src/game/characters/Player.cpp.
+// "used" is a stand-in: it keeps GCC from expanding the function before it estimates the branches, and the block of a pressed button
+// then stands at the end, as in retail. The function is inferred; retail has only its code, expanded.
+__attribute__((used)) static inline bool isAttackPressed()
+{
+    if (CHudManager::getInstance()->screen->isAttackPressed)
+        return true;
+    return false;
+}
+
 void Player::updateLockTarget()
 {
     if ((!unknown_9b4
@@ -31,7 +40,7 @@ void Player::updateLockTarget()
     if (unknown_9b4 || unknown_9b3) {
         if (!target || target->isDead()) {
             delockTarget();
-            if (__builtin_expect(CHudManager::getInstance()->screen->isAttackPressed, false))
+            if (isAttackPressed())
                 setAimingTimer();
             else
                 Character::leaveCombat();
@@ -39,7 +48,7 @@ void Player::updateLockTarget()
                    && ((!target->isVisibleOnScreen() && !g_throwGrenadeStarted)
                        || (getWeapon()->isMelee() && !isInMeleeRange(target)))) {
             delockTarget();
-            if (__builtin_expect(CHudManager::getInstance()->screen->isAttackPressed, false))
+            if (isAttackPressed())
                 setAimingTimer();
             else
                 Character::leaveCombat();
@@ -59,13 +68,24 @@ void Player::updateLockTarget()
     }
 }
 
+// Two calls keep the two comparisons apart, as in VehicleUpdate.cpp.
+static inline bool hasType(const Vehicle *vehicle, int type) { return vehicle->metatype == type; }
+
+// Whether the sounds of the surroundings stop in a vehicle. The function and its name are inferred: retail has only its code, expanded.
+static inline bool stopsAmbientSounds(const Vehicle *vehicle)
+{
+    if (vehicle && !vehicle->unknown_0f8[424 - 0xf8])
+        return true;
+    return false;
+}
+
 void Player::finalizeEnterVehicle(bool unknown)
 {
     Character::finalizeEnterVehicle(unknown);
     if (isCurrentPlayer()) {
         Application::s_application->controlManager->enterVehicle(
             this, vehicle, !ScriptManager::getInstance()->isInCinematic(), unknown);
-        if (__builtin_expect(vehicle && !vehicle->unknown_0f8[424 - 0xf8], false))
+        if (stopsAmbientSounds(vehicle))
             EnvZoneMgr::Get()->StopAmbientSounds();
         CHudManager::getInstance()->radio->setOn(Vehicle::s_radioOn);
         CHudManager *const hud = CHudManager::getInstance();
@@ -88,7 +108,7 @@ void Player::finalizeEnterVehicle(bool unknown)
                 playSFX(34);
             else if (GameObjectManager::isAirplane(metatype))
                 playSFX(35);
-            else if (__builtin_expect(vehicle->metatype == 491, false) || vehicle->metatype == 492)
+            else if (hasType(vehicle, 491) || hasType(vehicle, 492))
                 playSFX(36);
             vehicle->driveFlags &= ~0x20000000;
             vehicle->setTargetSpeed(vehicle->getMaxSpeed(), false);

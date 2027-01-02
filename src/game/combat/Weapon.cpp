@@ -5,6 +5,8 @@
 // an accessor are inferred from their use.
 // The scene node interface follows CustomBillboardSceneNode.cpp of this project.
 
+#include "../world/GameObjectType.h"
+
 extern "C" long lrand48();
 extern "C" float sqrtf(float value);
 extern "C" int memcmp(const void* left, const void* right, unsigned int size);
@@ -936,6 +938,7 @@ private:
     SceneNodePointer unknown388;
     bool soundChecked;                  // +392
     int unknown396[5];
+    static GameObjectType::Enum sType;
 };
 
 Weapon::Weapon(bool unknown)
@@ -1630,3 +1633,5 @@ Character* Weapon::getTargetPointedByWeapon(Character* owner)
         return static_cast<Character*>(*fixture->GetBody()->getUserData());
     return 0;
 }
+
+GameObjectType::Enum Weapon::sType = GameObjectType::WEAPON;

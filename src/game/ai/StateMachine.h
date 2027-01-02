@@ -106,6 +106,7 @@ private:
     double timestamp;               // +0x20
     mutable int drawIndex;          // +0x28
     mutable bool drawing;           // +0x2c
+    static bool s_isBeforSplashScreen;
 };
 
 #endif

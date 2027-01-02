@@ -1,5 +1,6 @@
 // FLAGS: -fno-strict-aliasing -fsigned-char
 #include "../missions/Checkpoint.h"
+#include "GameObjectType.h"
 
 class World {
 public:
@@ -62,6 +63,7 @@ private:
     bool isTriggered;
     bool armed;
     Teleport *partner;
+    static GameObjectType::Enum sType;
 };
 
 Teleport *Teleport::New(bool unknown)
@@ -154,3 +156,5 @@ int Teleport::getId()
 {
     return 0;
 }
+
+GameObjectType::Enum Teleport::sType = GameObjectType::TELEPORT;

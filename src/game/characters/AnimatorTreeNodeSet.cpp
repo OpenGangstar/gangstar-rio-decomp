@@ -110,10 +110,11 @@ protected:
 
 class AnimatorTreeNodeSet : public TypedAnimatorTreeNode<CustomSceneNodeAnimatorSet> {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) AnimatorTreeNodeSet(glitch::scene::ISceneNode *node, SceneAnimationSet *set, int)
     {
         animator = set->createSceneNodeAnimatorSet();
         animator->onBind(node);
     }
-    __attribute__((used)) virtual ~AnimatorTreeNodeSet() {}
+    virtual ~AnimatorTreeNodeSet() {}
 };

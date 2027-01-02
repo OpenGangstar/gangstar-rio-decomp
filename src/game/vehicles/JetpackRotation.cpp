@@ -1,4 +1,7 @@
 // FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 34 of the 115 words of Jetpack::calculateRotation() differ.
+
 #include "Jetpack.h"
 
 namespace glitch {

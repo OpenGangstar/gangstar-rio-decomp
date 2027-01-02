@@ -2,6 +2,7 @@
 
 // Partial layouts; member names are inferred.
 #include "../world/LevelObject.h"
+#include "../world/GameObjectType.h"
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -90,6 +91,7 @@ private:
     Vector3 unknown_e8;
     mutable Vector3 nodePosition;
     glitch::scene::ICameraSceneNode *cameraNode;
+    static GameObjectType::Enum sType;
 };
 
 LevelObject *CinematicCamera::New(bool unknown)
@@ -153,3 +155,5 @@ Vector3 CinematicCamera::getLookAt() const
 {
     return cameraNode->getTarget();
 }
+
+GameObjectType::Enum CinematicCamera::sType = GameObjectType::COUNT;

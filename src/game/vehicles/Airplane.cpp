@@ -45,9 +45,9 @@ Airplane *Airplane::NewAndLoad(const Structs::Airplane &data, bool unknown)
 
 void Airplane::WarmUp()
 {
-    object()->LevelObject::WarmUp();
-    if (object()->hasNodePool())
-        SceneNodeManager::getInstance()->manage(object()->getNodePoolID(), object(), 32);
+    LevelObject::WarmUp();
+    if (hasNodePool())
+        SceneNodeManager::getInstance()->manage(getNodePoolID(), this, 32);
 }
 
 void Airplane::init()
@@ -136,7 +136,7 @@ void Airplane::CreateWheels(Box2DUserInfo *)
 
 void Airplane::ResetBodyPosition()
 {
-    if (!object()->isEnabled())
+    if (!isEnabled())
         return;
     vector3df rotation(0.0f, 0.0f, 0.0f);
     GetRotation().toEulerDegree(rotation);
@@ -181,9 +181,9 @@ void Airplane::_applyStopCondition()
 
 void Airplane::Stop()
 {
-    if (!object()->isEnabled())
+    if (!isEnabled())
         return;
-    object()->LevelObject::Stop();
+    LevelObject::Stop();
     linearVelocity = vector3df(0.0f, 0.0f, 0.0f);
     soundFlags &= ~7;
     body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
@@ -204,7 +204,7 @@ void Airplane::playDriveSfx(unsigned int gear)
 
 void Airplane::step()
 {
-    if (!object()->isEnabled())
+    if (!isEnabled())
         return;
     soundFlags &= ~15;
     previousVelocity = linearVelocity;
@@ -389,7 +389,7 @@ const char *Airplane::getImpactSound(float, int material, Vehicle *) const
 
 bool Airplane::isAlive() const
 {
-    return object()->LevelObject::isAlive() && !unknown_791 && !unknown_374 && (!unknown_4f4 || speed > 0.5f);
+    return LevelObject::isAlive() && !unknown_791 && !unknown_374 && (!unknown_4f4 || speed > 0.5f);
 }
 
 bool Airplane::isPointInB2Poly(const b2Vec2 *vertices, int count, const b2Vec2 &point)
@@ -495,3 +495,4 @@ bool Airplane::grabSceneNode(int parameterCount, void ***, bool unknown)
         CreateBody();
     return result;
 }
+

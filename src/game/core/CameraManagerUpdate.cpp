@@ -1,4 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it CameraManager::update() has 4088 bytes in place of 4036.
+
 #include "CameraManager.h"
 
 template <class T>

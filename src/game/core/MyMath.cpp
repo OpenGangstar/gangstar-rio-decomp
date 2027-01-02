@@ -247,3 +247,7 @@ float GetSign(float value)
 }
 
 }
+
+namespace MyMath {
+extern const float DTR = 0.017453292f; // degrees to radians
+}

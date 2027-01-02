@@ -1,6 +1,8 @@
 #ifndef RIO_VEHICLES_HELICOPTER_H
 #define RIO_VEHICLES_HELICOPTER_H
 
+#include "../world/GameObjectType.h"
+
 // The parts of Vehicle that Helicopter uses, after vehicles/Jetpack.h of this project. The offsets and the order
 // of the virtual functions come from the Rio library. Members called unknown_*
 // and virtual functions called unknownSlot* have no name evidence.
@@ -1511,6 +1513,7 @@ private:
     String waterImpactSound;
     float unknown_8c8;
     float unknown_8cc;
+    static GameObjectType::Enum sType;
 };
 
 #endif

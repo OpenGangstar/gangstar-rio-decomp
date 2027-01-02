@@ -8,6 +8,8 @@ inline void *operator new(size_t size, const char *file, int line, int hint)
     return CustomAlloc(size, file, line, hint);
 }
 
+#include "ColladaFactory.h"
+
 namespace glitch {
 
 // The counter is a base class: retail adds its offset to the virtual base offset.
@@ -24,6 +26,16 @@ public:
     virtual ~IReferenceCounted();
 };
 
+namespace collada {
+
+class CRootSceneNode : public virtual IReferenceCounted {
+};
+
+}
+}
+
+namespace boost {
+
 template <class T>
 class intrusive_ptr {
 public:
@@ -38,25 +50,9 @@ private:
     T *m_object;
 };
 
-namespace collada {
-
-class CColladaDatabase;
-
-class SNode;
-
-class ISceneNode : public virtual IReferenceCounted {
-};
-
-class CColladaFactory {
-public:
-    virtual ~CColladaFactory();
-    virtual intrusive_ptr<ISceneNode> createScene(const CColladaDatabase &database);
-};
-
-}
 }
 
-class CustomBillboardSceneNode : public glitch::collada::ISceneNode {
+class CustomBillboardSceneNode : public glitch::collada::CRootSceneNode {
 public:
     CustomBillboardSceneNode(const glitch::collada::CColladaDatabase &database, glitch::collada::SNode *node);
 
@@ -67,11 +63,11 @@ private:
 class CGameBillboardFactory : public glitch::collada::CColladaFactory {
 public:
     virtual ~CGameBillboardFactory() {}
-    virtual glitch::intrusive_ptr<glitch::collada::ISceneNode> createScene(
+    virtual boost::intrusive_ptr<glitch::collada::CRootSceneNode> createScene(
         const glitch::collada::CColladaDatabase &database);
 };
 
-glitch::intrusive_ptr<glitch::collada::ISceneNode> CGameBillboardFactory::createScene(
+boost::intrusive_ptr<glitch::collada::CRootSceneNode> CGameBillboardFactory::createScene(
     const glitch::collada::CColladaDatabase &database)
 {
     return new ("../../sources/Game/GLitchExtensions/CustomBillboardSceneNode.h", 48, 1)

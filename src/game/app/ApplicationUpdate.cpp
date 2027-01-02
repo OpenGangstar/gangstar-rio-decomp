@@ -192,6 +192,7 @@ const char *AndroidGetDeviceModel();
 void PrintMemStats();
 
 // Unnamed in retail and written by another function of the original file.
+// Stand-in for callers elsewhere in the retail file: without used Application::_Update does not match.
 static float s_frameTime __attribute__((used));
 
 class Application : public glf::App {

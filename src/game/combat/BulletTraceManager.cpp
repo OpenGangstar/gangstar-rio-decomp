@@ -432,6 +432,7 @@ class ICameraSceneNode : public ISceneNode {
 inline void intrusive_ptr_release(ISceneNode *node)
 {
     IReferenceCounted *const object = node;
+    // Fitted branch hint: without it BulletTraceManager::onAnimate does not match.
     if (__builtin_expect(!atomicSubtract(reinterpret_cast<int *>(object) + 1, 1), true)) {
         object->onDelete();
         delete object;

@@ -827,3 +827,9 @@ void ScriptManager::updateFading(int elapsed)
 void ScriptManager::printScriptsState(Script::eState, int, bool)
 {
 }
+
+bool ScriptManager::debugOn = true;
+int ScriptManager::s_fadeIntensity = -999;
+int ScriptManager::s_fadeTime = -999;
+int ScriptManager::s_failureScriptID = -1;
+bool ScriptManager::s_useSnipingTransition = true;

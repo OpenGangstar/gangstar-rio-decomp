@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Partial layouts; member names are inferred.
 #include "LevelObject.h"
+#include "GameObjectType.h"
 
 void *operator new[](size_t size, const char *file, int line, int category);
 inline void *operator new[](size_t size, const char *file, int line, int category)
@@ -168,6 +169,8 @@ private:
     glitch::core::vector3d<float> minimum;
     glitch::core::vector3d<float> maximum;
     int unknown_b4;
+    static GameObjectType::Enum sType;
+    static int s_running;
 };
 
 
@@ -232,3 +235,7 @@ void JumpParentMarker::Load(const Structs::JumpParentMarker &data, glitch::colla
 }
 
 bool JumpParentMarker::IsVisible() const { return true; }
+
+GameObjectType::Enum JumpParentMarker::sType = GameObjectType::PARENT_MARKER;
+
+int JumpParentMarker::s_running = -1;

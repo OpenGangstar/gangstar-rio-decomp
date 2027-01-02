@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=3
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// Character::canDetect() has 720 bytes in place of 640.
 //
 // Character functions in which the retail compiler left the intrusive_ptr
 // members out of line, because the retail source file had reached the limit for

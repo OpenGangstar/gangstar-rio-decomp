@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=200
-// The limits stop inlining after the first ~intrusive_ptr, as in retail, where the second loop calls it.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
+// The fitted limit stops inlining after the first ~intrusive_ptr, as in retail, where the second loop calls it.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 // Not named in retail.

@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=3076 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2366
 // The constructor of CustomSkyBoxSceneNode (C1 at 0x470b30 and C2 at 0x46f064), started from the constructor in
 // gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp.
 //
-// The limit large-unit-insns=3076 is fitted and only the matching bytes support it. It gives both constructors the calls that
+// The limit large-unit-insns=2366 is fitted and only the matching bytes support it. It gives both constructors the calls that
 // retail has: C1 expands three calls of vector<unsigned int>::size() and one of _M_insert_(), which C2 calls.
 //
 // What decides the code:

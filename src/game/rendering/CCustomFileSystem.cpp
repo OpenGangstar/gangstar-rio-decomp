@@ -47,6 +47,7 @@ boost::intrusive_ptr<glitch::io::IReadFile> CCustomFileSystem::createAndOpenFile
     if (glf::Stricmp(name, gPackFilenames[0]) != 0) {
         const char *pack = gPackFilenames[0];
         char *found = strstr(path, pack);
+        // Fitted branch hint: without it CCustomFileSystem::createAndOpenFile does not match.
         if (__builtin_expect(found != 0, false))
             strcpy(path, found + strlen(pack) + 1);
     }

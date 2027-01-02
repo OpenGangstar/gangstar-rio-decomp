@@ -1,11 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param inline-unit-growth=0 --param large-unit-insns=1060
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param large-unit-insns=827
 // WorldPart::Remove. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use.
 //
-// The --param options stand for the size of retail's unit. GCC expands small functions in the order of their priority until
+// The --param option stands for the size of retail's unit. GCC expands small functions in the order of their priority until
 // the unit has reached its limit. In retail the last expansion in Remove() is the difference of the iterators in std::find();
 // the calls of _M_set_node() in its three unlikely cases come after it and stay calls. The limit is calculated from
-// -fdump-ipa-inline-details and not recovered: before the instance of pop_back() was added, every value from 1042 to 1076 fitted.
+// -fdump-ipa-inline-details and not recovered: 814 and 841
+// match, 813 and 842 do not.
 // _M_deallocate_node calls __deque_buf_size as the library does; that second caller decides when it is expanded.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;

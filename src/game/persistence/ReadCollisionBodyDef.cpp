@@ -143,6 +143,7 @@ private:
     T *_M_end_of_storage;
 };
 
+// Stand-in for callers elsewhere in the retail file: without used ReadStream& operator>><CollisionBodyDef> does not match.
 template<class T, class Allocator>
 __attribute__((used)) inline unsigned int vector<T, Allocator>::size() const
 {

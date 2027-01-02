@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-ccp
+// -fno-tree-ccp is fitted and stands for something in retail's source that is not known: without it 1 of the 363 words
+// of SceneNodeManager::findOrCreatePool() differs.
 // SceneNodeManager::findOrCreatePool. It is apart from the other functions because retail calls vector<Pool *>::size
 // here instead of inlining it.
 // Without the flag -fno-tree-ccp, GCC exchanges the operands of one comparison in vector::_M_insert_aux.
@@ -11,7 +13,6 @@ template <>
 size_t vector<Pool *, GameAllocator<Pool *> >::size() const;
 }
 
-extern template glitch::io::IFileSystem *boost::intrusive_ptr<glitch::io::IFileSystem>::operator->() const;
 
 extern template void glitch::io::FilePath::_Rep::_M_dispose(
     const glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> &);

@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=445
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=341
 // The constructors of CustomItem, which copy a list with vector::push_back.
 // The library classes keep the layers of the libstdc++ 4.4.3 headers: with shorter ones GCC numbers its temporaries
 // differently and exchanges the operands of the test for free space in C2.
 // The explicit instances are named weak functions of retail. Retail expands std::copy_backward in C1 and calls it in C2,
-// so the budget of its file ran out between the two; the fitted unit limit (438 to 450) stands for that point.
+// so the budget of its file ran out between the two; the fitted unit limit (337 to 346) stands for that point.
 extern "C" void *memmove(void *destination, const void *source, unsigned int size);
 
 void *CustomAlloc(unsigned int size);

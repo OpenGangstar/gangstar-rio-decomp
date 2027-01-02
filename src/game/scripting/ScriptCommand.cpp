@@ -451,6 +451,7 @@ public:
     virtual void readData(IStreamBase *stream) { T::read(stream); }
 };
 
+// Retail has these instances as separate functions.
 #define COMMAND_MEMBERS(Name)                                    \
     template int ScriptCommand<Data::Name>::getType() const;     \
     template void ScriptCommand<Data::Name>::readData(IStreamBase *)
@@ -723,5 +724,6 @@ template class ScriptCommand<Data::ActorDriveWell>;
 template class ScriptCommand<Data::ScriptPlayRandom>;
 template class ScriptCommand<Data::ObjectSpawnFromList>;
 
+// Retail has these instances as separate functions.
 template ScriptCommand<Data::StoryWaitCondition>::ScriptCommand(Script *);
 template ScriptCommand<Data::StoryWaitKilled>::ScriptCommand(Script *);

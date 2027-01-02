@@ -340,6 +340,7 @@ class DerivedVehicle : public Vehicle {
 public:
     DerivedVehicle();
     virtual const Rtti *GetRtti() const;
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~DerivedVehicle();
 };
 

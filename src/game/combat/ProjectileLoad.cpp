@@ -198,6 +198,7 @@ public:
     }
     T* get() const { return px; }
     T& operator*() const { return *px; }
+    // Stand-in for callers elsewhere in the retail file: without used Projectile::Load does not match.
     __attribute__((used)) T* operator->() const
     {
         px != 0 ? (void)0

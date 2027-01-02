@@ -49,7 +49,7 @@ public:
     basic_string(const basic_string &other);
     ~basic_string();
     const T *c_str() const { return text; }
-    __attribute__((always_inline)) unsigned int size() const { return reinterpret_cast<const unsigned int *>(text)[-3]; }
+    unsigned int size() const { return reinterpret_cast<const unsigned int *>(text)[-3]; }
 
 private:
     T *text;
@@ -63,7 +63,7 @@ public:
         if (first)
             Allocator::deallocate(first);
     }
-    __attribute__((always_inline)) unsigned int size() const { return last - first; }
+    unsigned int size() const { return last - first; }
     T &operator[](unsigned int index) { return first[index]; }
     const T &operator[](unsigned int index) const { return first[index]; }
     void push_back(const T &value);

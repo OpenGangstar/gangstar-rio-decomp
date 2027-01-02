@@ -157,6 +157,8 @@ def main():
             seen.add(key)
             extents.append(Extent(name, symbol.st_shndx, address(symbol), symbol.st_size, address(named)))
         if not extents:
+            # A source that only defines data gets its objects from add_data().
+            units[unit_name(source)] = {"source": relative, "flags": source_flags(source), "symbols": {}}
             continue
         compiled = checked_elf(BUILD / "integrate" / f"{unit_name(source)}.o", ET_REL)
         try:
@@ -173,6 +175,7 @@ def main():
             unit["locals"] = used
         units[unit_name(source)] = unit
     add_data(units, retail)
+    units = {name: unit for name, unit in units.items() if unit["symbols"]}
     probes = {name: spec for name, spec in config["units"].items() if spec["source"].startswith("tests/")}
     for name, error in link_check(units, retail).items():
         problems.append(f"{units[name]['source']}: {len(units[name]['symbols'])} symbols fail the link check: {error}")

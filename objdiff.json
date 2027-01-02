@@ -559,6 +559,11 @@
       "base_path": "build/android-arm/resolved/app-UseVoxProfiler.o"
     },
     {
+      "name": "audio-AdpcmDecoder",
+      "target_path": "build/android-arm/target/audio-AdpcmDecoder.o",
+      "base_path": "build/android-arm/resolved/audio-AdpcmDecoder.o"
+    },
+    {
       "name": "audio-AdpcmState",
       "target_path": "build/android-arm/target/audio-AdpcmState.o",
       "base_path": "build/android-arm/resolved/audio-AdpcmState.o"
@@ -1102,6 +1107,11 @@
       "name": "characters-CharacterStrings",
       "target_path": "build/android-arm/target/characters-CharacterStrings.o",
       "base_path": "build/android-arm/resolved/characters-CharacterStrings.o"
+    },
+    {
+      "name": "characters-CharacterType",
+      "target_path": "build/android-arm/target/characters-CharacterType.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterType.o"
     },
     {
       "name": "characters-CharacterUpdate",
@@ -4164,6 +4174,11 @@
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffInteractions.o"
     },
     {
+      "name": "rendering-GS3DStuffLightMap",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffLightMap.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffLightMap.o"
+    },
+    {
       "name": "rendering-GS3DStuffLoad",
       "target_path": "build/android-arm/target/rendering-GS3DStuffLoad.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffLoad.o"
@@ -6199,6 +6214,16 @@
       "base_path": "build/android-arm/resolved/vehicles-AirplaneTransparency.o"
     },
     {
+      "name": "vehicles-AirplaneType",
+      "target_path": "build/android-arm/target/vehicles-AirplaneType.o",
+      "base_path": "build/android-arm/resolved/vehicles-AirplaneType.o"
+    },
+    {
+      "name": "vehicles-AirplaneUpdatePhysic",
+      "target_path": "build/android-arm/target/vehicles-AirplaneUpdatePhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-AirplaneUpdatePhysic.o"
+    },
+    {
       "name": "vehicles-Boat",
       "target_path": "build/android-arm/target/vehicles-Boat.o",
       "base_path": "build/android-arm/resolved/vehicles-Boat.o"
@@ -6437,6 +6462,11 @@
       "name": "vehicles-JetpackStepPhysic",
       "target_path": "build/android-arm/target/vehicles-JetpackStepPhysic.o",
       "base_path": "build/android-arm/resolved/vehicles-JetpackStepPhysic.o"
+    },
+    {
+      "name": "vehicles-JetpackType",
+      "target_path": "build/android-arm/target/vehicles-JetpackType.o",
+      "base_path": "build/android-arm/resolved/vehicles-JetpackType.o"
     },
     {
       "name": "vehicles-JetpackUpdate",
@@ -7704,6 +7734,11 @@
       "base_path": "build/android-arm/resolved/world-SpawnPointSpawn.o"
     },
     {
+      "name": "world-SpawnPointType",
+      "target_path": "build/android-arm/target/world-SpawnPointType.o",
+      "base_path": "build/android-arm/resolved/world-SpawnPointType.o"
+    },
+    {
       "name": "world-SpawnZone",
       "target_path": "build/android-arm/target/world-SpawnZone.o",
       "base_path": "build/android-arm/resolved/world-SpawnZone.o"
@@ -7767,6 +7802,11 @@
       "name": "world-SSegmentExt",
       "target_path": "build/android-arm/target/world-SSegmentExt.o",
       "base_path": "build/android-arm/resolved/world-SSegmentExt.o"
+    },
+    {
+      "name": "world-SSegmentExtCreateWallCollisionsList",
+      "target_path": "build/android-arm/target/world-SSegmentExtCreateWallCollisionsList.o",
+      "base_path": "build/android-arm/resolved/world-SSegmentExtCreateWallCollisionsList.o"
     },
     {
       "name": "world-SSegmentExtMakeWallCollision",
@@ -7897,6 +7937,11 @@
       "name": "world-WorldTweakSwitchSelector",
       "target_path": "build/android-arm/target/world-WorldTweakSwitchSelector.o",
       "base_path": "build/android-arm/resolved/world-WorldTweakSwitchSelector.o"
+    },
+    {
+      "name": "world-WorldUpdateStreaming",
+      "target_path": "build/android-arm/target/world-WorldUpdateStreaming.o",
+      "base_path": "build/android-arm/resolved/world-WorldUpdateStreaming.o"
     }
   ]
 }

@@ -1,12 +1,18 @@
 // FLAGS: -fno-strict-aliasing
 namespace glf { class InputManager; }
 
-class AccelerometerBase {
+class IUpdatable {
+public:
+    virtual ~IUpdatable() {}
+    virtual void update(double elapsed) = 0;
+    virtual bool canUpdate() const;
+};
+
+class AccelerometerBase : public IUpdatable {
 public:
     AccelerometerBase();
     virtual ~AccelerometerBase();
     virtual void update(double time);
-    virtual bool canUpdate() const;
     virtual void moved(float x, float y, float z);
 
 private:

@@ -6,13 +6,20 @@ public:
     float m_accelerationBonus; // name inferred from the setter below
 };
 
-class DrivingSkill {
+// The retail class also holds the level and the parameters, which stand in the skill here.
+class Skill {
 public:
-    void ApplySkillParameters();
+    virtual void ApplySkillParameters();
+    virtual void SpecificPostUpgrade();
+    virtual void SpecificPostDowngrade();
+};
+
+class DrivingSkill : public Skill {
+public:
+    virtual void ApplySkillParameters();
     void SetAccelerationBonus(int level, int percentPerLevel);
 
 private:
-    int unknown_00;
     int m_level;       // name inferred
     int *m_parameters; // name inferred
 };

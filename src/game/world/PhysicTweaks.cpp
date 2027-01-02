@@ -256,7 +256,7 @@ class PhysicTweaks : public glitch::debugger::CTweakable {
 public:
     static PhysicTweaks *Create(glitch::IDevice *device);
     PhysicTweaks(glitch::IDevice *device);
-    __attribute__((used)) virtual ~PhysicTweaks() {}
+    virtual ~PhysicTweaks() {}
     virtual void onSetValue(const std::string &name);
 };
 

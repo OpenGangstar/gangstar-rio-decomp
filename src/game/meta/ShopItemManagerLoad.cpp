@@ -153,6 +153,7 @@ class CarRentalItem : public ShopItem {
 public:
     CarRentalItem(Structs::ShopItem *data, int index);
     // Marked used so that GCC inlines it late, which decides the order of two temporaries in Load.
+    // Stand-in for callers elsewhere in the retail file: without used ShopItemManager::Load does not match.
     __attribute__((used)) CarRentalItem(const CarRentalItem &other) : ShopItem(other), m_category(other.m_category) {}
     virtual bool isBought(Player *player) const;
 

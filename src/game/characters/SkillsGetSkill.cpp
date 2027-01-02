@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=540
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=431
 // Skills::GetSkill, apart from Skills.cpp: retail reached GCC's inlining limit in this function, so the search
-// expands basic_string::_Rep::_M_clone in three of its four comparisons and calls it in the fourth. The limits
-// in FLAGS repeat that. Partial layouts; the member names without a retail accessor are inferred from their use.
+// expands basic_string::_Rep::_M_clone in three of its four comparisons and calls it in the fourth. The fitted
+// limit in FLAGS repeats that. Partial layouts; the member names without a retail accessor are inferred from their use.
 #include <stddef.h>
 
 extern "C" {
@@ -135,6 +135,7 @@ public:
     }
 
 private:
+    // Stand-in for callers elsewhere in the retail file: without used Skills::GetSkill does not match.
     static void _M_copy(T *destination, const T *source, size_t count) __attribute__((used));
     _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
 

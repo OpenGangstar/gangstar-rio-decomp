@@ -45,10 +45,17 @@ public:
 }
 }
 
+// Only for the return type of getTouchIDList(); TouchScreenBaseList.cpp defines both.
+template <typename T> class GameAllocator;
+namespace std {
+template <typename T, typename Allocator> class list;
+}
+
 class IUpdatable {
 public:
     virtual ~IUpdatable() {}
     virtual void update(double elapsed) = 0;
+    virtual bool canUpdate() const;
 };
 
 // Collects the touches of the screen, and of the touch pads of the Xperia Play.
@@ -60,7 +67,6 @@ public:
     TouchScreenBase();
     virtual ~TouchScreenBase();
     virtual void update(double time);
-    virtual bool canUpdate() const;
     virtual float getLeftBound() const = 0;
     virtual float getRightBound() const = 0;
     virtual float getTopBound() const = 0;
@@ -78,6 +84,7 @@ public:
     virtual int getNumPoints(long id) const;
     virtual glf::Point<short> getTouchDisplacement(long id) const;
     virtual int getSwipeDirection(long id) const;
+    virtual std::list<long, GameAllocator<long> > getTouchIDList() const;
 
     void clear();
     void clearTouchPoint(long id);
@@ -117,6 +124,7 @@ private:
     double currentTime;
     bool enabled;
     int slotCount;
+    static const double CLEAN_UP_DELAY;
 };
 
 extern bool XPERIAisSTU;

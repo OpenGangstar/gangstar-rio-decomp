@@ -19,7 +19,15 @@ public:
     void setBonusMeleeDamage(float bonus, WeaponInfos& infos);
 };
 
-class StrengthSkill {
+// The retail class also holds the level and the parameters, which stand in the skill here.
+class Skill {
+public:
+    virtual void ApplySkillParameters();
+    virtual void SpecificPostUpgrade();
+    virtual void SpecificPostDowngrade();
+};
+
+class StrengthSkill : public Skill {
 public:
     virtual void ApplySkillParameters();
     void SetBonusMeleeDamage(int level, int percentPerLevel);

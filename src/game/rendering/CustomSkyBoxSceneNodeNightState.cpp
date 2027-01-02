@@ -10,7 +10,6 @@ template <> intrusive_ptr<glitch::video::CVertexStreams>::~intrusive_ptr();
 }
 
 extern template boost::intrusive_ptr<const glitch::video::CVertexStreams>::~intrusive_ptr();
-extern template glitch::scene::IMesh *boost::intrusive_ptr<glitch::scene::IMesh>::operator->() const;
 extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
 extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 extern template glitch::video::IBuffer *boost::intrusive_ptr<glitch::video::IBuffer>::operator->() const;

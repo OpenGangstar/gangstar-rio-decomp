@@ -60,9 +60,9 @@ Jetpack *Jetpack::NewAndLoad(const Structs::Jetpack &data, bool unknown)
 
 void Jetpack::WarmUp()
 {
-    object()->LevelObject::WarmUp();
-    if (object()->hasNodePool())
-        SceneNodeManager::getInstance()->manage(object()->getNodePoolID(), object(), 27);
+    LevelObject::WarmUp();
+    if (hasNodePool())
+        SceneNodeManager::getInstance()->manage(getNodePoolID(), this, 27);
 }
 
 bool Jetpack::setupSceneNode(int pool, glitch::scene::ISceneNode *node, int index, void **parts)
@@ -320,9 +320,9 @@ void Jetpack::_applyStopCondition()
 
 void Jetpack::Stop()
 {
-    if (!object()->isEnabled())
+    if (!isEnabled())
         return;
-    object()->LevelObject::Stop();
+    LevelObject::Stop();
     linearVelocity = vector3df(0.0f, 0.0f, 0.0f);
     soundFlags &= ~7;
     body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
@@ -372,7 +372,7 @@ const char *Jetpack::getImpactSound(float impactSpeed, int material, Vehicle *) 
 
 bool Jetpack::isAlive() const
 {
-    return object()->LevelObject::isAlive() && !unknown_791 && !unknown_374 && !unknown_4f4;
+    return LevelObject::isAlive() && !unknown_791 && !unknown_374 && !unknown_4f4;
 }
 
 void Jetpack::explode(bool first, bool second)
@@ -477,3 +477,4 @@ void Jetpack::init()
     for (std::vector<float>::iterator it = volumes.begin(); it != volumes.end(); ++it)
         *it = 1.0f;
 }
+

@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1300 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=997
 // JumpParentMarker::setupChildren, apart from JumpParentMarker.cpp because it needs the editing members of
 // the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
-// inferred. The two inlining limits stand for the size of the original source file.
+// inferred. The inlining limit is fitted and stands for the size of the original source file.
 //
 // The cold blocks stand in the order of retail because of the copy constructor of the quaternion: it copies the four parts in a
 // loop, which GCC unrolls after it has estimated the block frequencies. char_traits::length() is marked "used" so that GCC

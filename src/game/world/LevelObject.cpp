@@ -4,7 +4,7 @@
 #include "LevelObject.h"
 
 template <typename Char, typename Traits, typename Alloc>
-__attribute__((always_inline)) inline void std::basic_string<Char, Traits, Alloc>::_Rep::_M_dispose(const Alloc &)
+inline void std::basic_string<Char, Traits, Alloc>::_Rep::_M_dispose(const Alloc &)
 {
     if (__builtin_expect(this != &empty(), false))
         if (__gnu_cxx::__exchange_and_add(&references, -1) <= 0)
@@ -193,7 +193,7 @@ class CRootSceneNode : public scene::ISceneNode {
 namespace boost {
 // Retail calls this destructor where it is used once.
 template <>
-__attribute__((noinline)) intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr()
+intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr()
 {
     if (px)
         intrusive_ptr_release(px);

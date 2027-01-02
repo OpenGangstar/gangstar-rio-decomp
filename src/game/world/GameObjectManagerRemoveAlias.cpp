@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char --param large-function-insns=100
+// --param large-function-insns=100 is fitted and stands for something in retail's source that is not known: without it
+// GameObjectManager::RemoveAlias() has 524 bytes in place of 488.
 // Removal of the alias names of a game object.
 // The limit on the size of the function keeps one release of a string a call, as in retail.
 

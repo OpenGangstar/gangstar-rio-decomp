@@ -1,6 +1,19 @@
 # Character::canSeeTarget, open
 
-The draft is in `Character.cpp`: 1,688 of 1,664 bytes. Round 25 (w16), one attempt with 20 variants:
+The draft is in `CharacterCanSeeTarget.cpp`: 1,664 of 1,664 bytes, 19 words differ. An older draft (1,688 bytes) stood in `Character.cpp` until
+round 62 of w13, when it was removed from there.
+
+Rounds 11 to 15, on that older draft (what is still of use):
+
+- The nested tests in front of `getInstance()` and the predicates that are expanded late because of "used" (it stands for callers elsewhere in the
+  retail file) put the blocks of the vehicle tests behind the function, as in retail. They replace `-fno-early-inlining`.
+- Retail really tests the vehicle state twice for the distance.
+- GCC keeps a late `getInstance()` as a call only where it runs less than once in ten calls. In the older draft it was about 0.18.
+- With `getInstance()` marked as used and the rest of the function nested in `if (object)`, the first `getInstance()` is a call and the second is
+  expanded, as in retail. Vehicle tests that run less than once in ten calls then stay calls too, which retail does not have.
+- The names of the helpers are inferred.
+
+Round 25 (w16), on the older draft, one attempt with 20 variants:
 
 - Retail calls the first `FactionsManager::getInstance()`. The draft expands it, which costs about 12 instructions. The draft is only
   6 instructions too long, so about 6 others are missing elsewhere.
@@ -413,3 +426,94 @@ Attempts:
 6. The body of the sum and the difference. See above. The operators of `RETAIL_VECTOR_OPERATORS` give 1,696 bytes.
 
 The scripts are in `build/workers/w03/r50/`; `a6_vp_ao1.cpp` has retail's compare, `a1_n_has.cpp` has retail's slots.
+
+### Round 51 of w03: new draft, 19 words
+
+Six attempts (18, 13, 8, 14, 7 and 9 builds), and about ten diagnostic builds with parameters or dumps.
+
+Solved: the compare of the distance (2 words). PRE had three released names too many in front of the one the range needs. Each sum or difference that starts
+with the default constructor releases three names, one for each zero that is removed. If the constructor computes X and clears only Y and Z, each
+of the three vectors releases one name fewer, and the components are still computed in retail's order. That body is fitted. It needs the local `person` and
+`isPassenger()` with its whole condition in one `if`. `isRiding()` has no user in the draft any more.
+
+The slots (15 words), still open. Every constant and address of the loop, in retail and here:
+
+| Value | Retail | Here |
+| --- | --- | --- |
+| Mask 2 of isHuman() | register pair, set in front of the loop | same |
+| Offset of `s_factionsManager` | register, set in front of the loop | same |
+| Address of the file name, both halves | one slot, set in front of the loop | same |
+| Addresses of the two positions | two slots, set in front of the loop | same |
+| Line 54 and the value 1 | built at the use | same |
+| Offset 2232 of the state flags | built at both tests | same |
+| Mask 256 | built at both tests, after the flags are stored | same |
+| 1,000,000, 2,000,000 and 4,000,000 | loaded at the use | same |
+| Offsets of the other members | folded into the load | same |
+
+So no constant of retail's loop is missing or treated differently here, and the three guesses of the brief are not confirmed by the list.
+
+- Correction of round 50: the offset 2232 is not the additional value. With the file name in a static array (attempt 5, 1,656 bytes) exactly that offset
+  is moved out of the loop, and the flags do get their slots last. But there are two slots, the flags are in r2, and the address is `[r3, r4]`. Retail has
+  one slot, r0 and `[r4, r3]`.
+- Retail has one slot for both loads. In the forms where reload took the register away, the two loads got a slot each, so retail's two loads are probably
+  one pseudo register with two definitions. Its cost would then be twice that of each mask, and IRA would spill the masks. This is a
+  calculation, not proved.
+- One way to such a register was examined: PRE can join both loads in a PHI. It finds them equal, but does not insert the second load. With
+  `--param hot-bb-frequency-fraction=1200` or more it does, so it seems to need an edge with a frequency above the limit. The edge from the first test
+  has 8, and the limit is 10. The code with the parameter has 1,708 bytes, two slots and r2, so it does not confirm this way.
+
+The flag at +0xb6f (3 words), by calculation only. Expand places blocks by the order of the tree's blocks and by the edges into the join. A statement behind the join
+changes neither, and the drawing tests `visible` only after the test of +0x734. So neither another place for the assignment behind the test nor a
+helper for the drawing should move the block. The tree needs another block between the test of +0xb6e and the store. No source for it is known.
+
+Attempts:
+
+1. Sum and difference with X, or X and Y, in the constructor. 19 words with X alone in all three vectors.
+2. A local declared in front of the loop and used behind it. 19 words or worse.
+3. `object`, `seen` or `character` assigned inside the loop or declared in front of it. 19 words or worse.
+4. The type and the constants of `getViewRange()`. 19 or 21 words, 1,680 bytes with double.
+5. The body of `getInstance()`. 19 or 21 words, 1,656 bytes with the static array.
+6. The nesting of the tests in front of the range. 19 words or worse. In the two forms that were inspected the estimate of the range's blocks stays the same.
+
+The scripts are in `build/workers/w03/r51/`.
+
+### Round 52 of w03: 19 words, only the unused isRiding() removed
+
+Six attempts (4, 8, 4, 6, 10 and 12 builds), and 7 builds only for a diagnosis.
+
+The slots (15 words):
+
+- A local for the flags that is assigned twice does not give one register. Without a PHI between them, the two values become two registers, even with
+  `-fno-tree-ter`. The code is then that of the draft (19 words), or 1,592 to 1,616 bytes if the mask is compared in another way.
+- One register comes only from a union, which is no SSA name. GCC then removes the second load (1,600 bytes). So one register with two definitions
+  is not confirmed, and it is not needed either: the next point gives one slot with two registers.
+- Two registers do share a slot if reload takes their hard registers away in the same pass. The form `p4_sc.cpp` (the flags copied as a structure,
+  1,668 bytes) shows this in the dump of IRA, for the results of the two `and`: "Spilled regs 210 213", "213 slot 5 of 210". This corrects round 51.
+- Calculated from that: in the region of the loop, retail's IRA gives each of the flags r0 and the result r2, and spills both masks. Reload then needs r0 and r1
+  for the mask, and the flags lose r0 in both tests in one pass. That gives retail's instructions and one slot below the other four.
+- The costs in the draft: flags 40 and mask 40, each with the frequency 4, so the lower allocno number decides, and that is the mask's. Retail
+  needs the flags in front. That takes a higher frequency of the flags (the load in a block that runs more often than the `and`), a mask that
+  is moved out of the loop, or one more register that lives across the tests. No natural source is known.
+- The moved mask could not be tested in the right surroundings. It comes after the offset 2232 in the order of loop2_invariant. In the one form where it was moved
+  (`p5_both.cpp`, 1,624 bytes), the mask 2 had been removed, and nothing was spilled at the tests.
+- A mask in a union, inside or in front of the loop, is replaced by its number before expand. Helpers and classes for the test, expanded early or late, give
+  19 words, 1,600 or 1,680 bytes.
+
+The flag at +0xb6f (3 words):
+
+- A setter that is expanded late leaves no block. The last tree dump (final_cleanup) is the same as the draft's here: the test, the store with `visible = 1`, then the
+  other `visible = 1`.
+- A setter that holds the test and the store stays a call (1,616 bytes), so that form was not seen expanded.
+- An empty constructor that is expanded late leaves a label, but at the head of the block of the store, not in a block of its own. The code does not change.
+- An empty destructor leaves nothing in the dump. A constructor that stores the flag leaves nothing either.
+
+Attempts:
+
+1. The setter for the store, the setter for the test and the store, a local object with an empty destructor (built again, because its first name was that of a game class).
+2. One local for the flags, assigned twice, in the function or in one helper for both tests.
+3. The same with a union or a structure for the flags.
+4. The mask as a union, in front of the loop, in it, or in a helper.
+5. An object with a written constructor or destructor at the store, expanded early and late.
+6. Helpers and a class for the test of the flags, expanded early and late.
+
+The scripts are in `build/workers/w03/r52/`.

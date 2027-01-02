@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it SpawnZone::Remove() has 404 bytes in place of 396.
 // Retail inlined the search without the early inlining pass, so this function
 // has its own file. The containers repeat the libstdc++ structure, including
 // the separate search function for random access iterators.

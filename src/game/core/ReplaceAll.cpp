@@ -43,6 +43,7 @@ class basic_string {
         static size_t _S_empty_rep_storage[];
         static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
         bool _M_is_shared() const { return _M_refcount > 0; }
+        // Stand-in for callers elsewhere in the retail file: without used ReplaceAll does not match.
         __attribute__((used)) void _M_dispose(const Alloc &)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
@@ -102,6 +103,7 @@ private:
         return inside ? offset : size() - position;
     }
     bool _M_disjunct(const Char *text) const { return less<const Char *>()(text, _M_data()) || less<const Char *>()(_M_data() + size(), text); }
+    // Stand-in for callers elsewhere in the retail file: without used ReplaceAll does not match.
     __attribute__((used)) static void _M_copy(Char *destination, const Char *source, size_type length)
     {
         if (length == 1)
@@ -123,6 +125,7 @@ private:
     _Alloc_hider _M_dataplus;
 };
 
+// Stand-in for callers elsewhere in the retail file: without used ReplaceAll does not match.
 template <typename Char, typename Traits, typename Alloc>
 __attribute__((used)) inline size_t basic_string<Char, Traits, Alloc>::find(const Char *text, size_t position, size_t length) const
 {

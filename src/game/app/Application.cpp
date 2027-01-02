@@ -182,6 +182,9 @@ public:
     bool TryLock();
 };
 
+struct CreationSettings;
+struct PlatformInfo;
+
 struct AppSettings {
     int unknown_00[3];
     float m_scale;
@@ -190,12 +193,24 @@ struct AppSettings {
 class App {
 public:
     virtual ~App();
+    virtual bool OnEvent(const CoreEvent &event);
+    virtual void SetCreationSettings(CreationSettings &settings);
+    virtual void SetPlatformInfos(PlatformInfo &info);
+    virtual void Init(CreationSettings &settings);
+    virtual void Deinit();
+    virtual void Run();
+    virtual void Destroy();
+    virtual void Update();
+    virtual bool QueryInfo(const char *name, char *value, unsigned int &size); // return type inferred
+    virtual void BeginProfilerEvent(const char *name);
+    virtual void EndProfilerEvent();
+    virtual Point<short> ConvertPosDeviceToScreen(const Point<float> &position) const;
+    virtual bool HandleEvent(CoreEvent event, void *sender);
 
     static App *GetInstance();
     bool IsOrientationSupported(Orientation orientation) const;
     void SetOrientation(Orientation orientation);
     Orientation GetOrientation() const;
-    Point<short> ConvertPosDeviceToScreen(const Point<float> &position) const;
     const AppSettings &GetAppSettings() const;
     void GetWindowSize(int &width, int &height, int window) const;
 };
@@ -641,14 +656,16 @@ public:
     int getPowerAConnected();
     void setGangster4ButtonEnabled(int enabled);
     bool getGangster4ButtonEnabled();
-    void Destroy();
+    virtual bool OnEvent(const glf::CoreEvent &event);
+    virtual void Init(glf::CreationSettings &settings);
+    virtual void Destroy();
     void Quit();
     void PostInit();
     void PostInit2();
     int IGPGLLIVELanguageSwitch(int unused, bool allowExtended);
-    void BeginProfilerEvent(const char *name);
-    void EndProfilerEvent();
-    void Update();
+    virtual void BeginProfilerEvent(const char *name);
+    virtual void EndProfilerEvent();
+    virtual void Update();
     void UpdateAfterMovie();
     void RegisterForUpdate(IUpdatable *updatable);
     void UnRegisterForUpdate(IUpdatable *updatable);
@@ -664,7 +681,7 @@ public:
     void startSoundThread();
     void stopSoundThread();
     void SetDrawAll(bool drawAll);
-    bool HandleEvent(glf::CoreEvent event, void *sender);
+    virtual bool HandleEvent(glf::CoreEvent event, void *sender);
     void onAppEnteredBackground();
     void SetGameOrientation(int orientation);
     bool IsResolutionSupported(const glf::Point<unsigned short> &resolution);
@@ -677,7 +694,7 @@ public:
     static bool RunningOnIPad();
     void SetOrientationSetting(OrientationSetting setting);
     OrientationSetting GetOrientationSetting() const;
-    glf::Point<short> ConvertPosDeviceToScreen(const glf::Point<float> &position) const;
+    virtual glf::Point<short> ConvertPosDeviceToScreen(const glf::Point<float> &position) const;
     glf::Point<short> GS3ConvertPosDeviceToScreen(const glf::Point<float> &position,
                                                  OrientationSetting setting) const;
     bool isLandscapeReversed() const;
@@ -721,6 +738,9 @@ private:
     int m_powerAConnected;
     bool m_pressedButtons[BUTTON_COUNT];
     bool m_releasedButtons[BUTTON_COUNT];
+    static bool s_isInLoadingAll;
+    static bool s_isIGPFinishedRelease;
+    static int s_sensor_mode;
 };
 
 bool Application::isGameLoaded()
@@ -1235,3 +1255,8 @@ char *Application::loadXML(const char *filename, int &size)
     text[size] = 0;
     return text;
 }
+
+Application::OrientationSetting Application::m_orientationSetting = ORIENTATION_SETTING_AUTO;
+bool Application::s_isInLoadingAll = true;
+bool Application::s_isIGPFinishedRelease = true;
+int Application::s_sensor_mode = 1;

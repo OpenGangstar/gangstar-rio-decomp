@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=710
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0
 //
 // World::Load() alone, because it needs the complete layout of WorldPart and the library's deque.
-// The limit in the flags stands for the size of the original file: retail calls operator- of the deque iterator once
+// The limit in the flags is fitted and stands for the size of the original file: retail calls operator- of the deque iterator once
 // and expands it once, which is where the inliner reached its limit. The explicit instantiations stand for the other
 // users of the iterator in that file.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.

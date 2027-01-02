@@ -28,6 +28,7 @@ template <> inline unsigned short swapBytes(unsigned short value)
 }
 
 // The separate copies of this and of readValue make GCC inline them late, which gives the block order of retail.
+// Stand-in for callers elsewhere in the retail file: without used ReadStream& operator>><b2FixtureDef> does not match.
 template <> __attribute__((used)) inline unsigned int swapBytes(unsigned int value)
 {
     return (value >> 24) | (value << 24) | ((value & 0x00ff0000) >> 8) | ((value & 0x0000ff00) << 8);
@@ -48,6 +49,7 @@ class ReadStream {
 public:
     virtual int read(void *data, unsigned int size) = 0;
 
+    // Stand-in for callers elsewhere in the retail file: without used ReadStream& operator>><b2FixtureDef> does not match.
     template <class T> __attribute__((used)) void readValue(T &value)
     {
         read(&value, sizeof(T));

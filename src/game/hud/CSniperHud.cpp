@@ -63,6 +63,10 @@ class IHud {
 public:
     virtual void show() = 0;
     virtual void hide() = 0;
+    virtual bool isVisible() const;
+    virtual bool isWalkingHud() const;
+    virtual bool isDrivingHud() const;
+    virtual bool isFlyingHud() const;
 
 protected:
     explicit IHud(CHudManager *hudManager) : visible(false), manager(hudManager) {}

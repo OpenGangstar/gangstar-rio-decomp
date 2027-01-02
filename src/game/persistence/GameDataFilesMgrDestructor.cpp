@@ -113,7 +113,6 @@ private:
     Char *data;
 };
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
-extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class Iterator, class Allocator> inline void _Destroy(Iterator first, Iterator last, Allocator &allocator)
 {

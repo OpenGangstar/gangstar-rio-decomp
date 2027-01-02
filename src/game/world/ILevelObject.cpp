@@ -59,4 +59,5 @@ bool ILevelObject::is()
     return false;
 }
 
+// Retail has this instance as a separate function.
 template bool ILevelObject::is<Player>();

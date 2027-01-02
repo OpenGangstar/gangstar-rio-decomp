@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // Reused from gangstar-mv-decomp (src/game/meta/Item.cpp) and adapted to Rio.
+
+#include "../world/GameObjectType.h"
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 extern "C" {
@@ -1044,6 +1046,7 @@ private:
     bool collected;             // +0x9c
     GameString pickup_sound;    // +0xa0
     int id;                     // +0xa4
+    static GameObjectType::Enum sType;
 };
 
 #define GAME_OBJECT_MANAGER_FILE "../../sources/Game/World/GameObjectManager.h"
@@ -1571,3 +1574,5 @@ void Item::removeGlow()
         }
     }
 }
+
+GameObjectType::Enum Item::sType = GameObjectType::ITEM;

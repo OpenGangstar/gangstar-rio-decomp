@@ -186,7 +186,9 @@ public:
     virtual void show() = 0;
     virtual void hide() = 0;
     virtual bool isVisible() const { return visible; }
-    virtual bool isDrivingHud() const = 0;
+    virtual bool isWalkingHud() const { return false; }
+    virtual bool isDrivingHud() const { return false; }
+    virtual bool isFlyingHud() const { return false; }
 
 protected:
 

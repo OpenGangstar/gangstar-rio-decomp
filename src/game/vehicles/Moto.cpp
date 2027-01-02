@@ -493,3 +493,5 @@ void Moto::step()
         collisionMesh.transform(bodyNode->getRelativeTransformation());
     accelerationAmount = 0.0f;
 }
+
+GameObjectType::Enum Moto::sType = GameObjectType::MOTO;

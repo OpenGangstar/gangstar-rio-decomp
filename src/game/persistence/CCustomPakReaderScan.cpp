@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=560
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // CCustomPakReader::scanLocalHeader, apart from CCustomPakReader.cpp because it needs a whole vector type.
 // The parameter is fitted. It moves the limit below which GCC takes a block for cold, so that the calls of size() stay
 // calls and the path that clamps the length counts as cold. With the original library headers the code is also exact only

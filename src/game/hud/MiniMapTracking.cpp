@@ -209,6 +209,7 @@ struct HudTouchRegion {
 
 class IUpdatable {
 public:
+    virtual ~IUpdatable() {}
     virtual void update(double elapsed) = 0;
     virtual bool canUpdate() const = 0;
 };
@@ -228,11 +229,15 @@ private:
 class ITouchable { // The name is inferred.
 public:
     virtual void processTouch(long touch) = 0;
+    virtual void processTouchRelease() = 0;
+    virtual bool isUsed() const = 0;
 };
 
 class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
     virtual ~HudElement();
+    virtual void update(double elapsed);
+    virtual bool canUpdate() const;
     virtual void hide();
     virtual void show();
     virtual bool isVisible() const;
@@ -263,6 +268,11 @@ protected:
 
 class VirtualButton : public HudElement {
 public:
+    virtual ~VirtualButton() {}
+    virtual void update(double elapsed);
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
+    virtual void draw2d() const;
 
 private:
     int unknown_68[5];
@@ -284,6 +294,8 @@ struct TrackedObject {
 class MiniMap : public VirtualButton {
 public:
     virtual ~MiniMap();
+    virtual void update(double elapsed);
+    virtual void draw2d() const;
     void registerForMapTracking(glitch::core::vector3d<float> position, int icon, bool animated);
     void deregisterAllForMapTracking();
 

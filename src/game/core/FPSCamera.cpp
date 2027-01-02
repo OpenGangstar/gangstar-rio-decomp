@@ -441,23 +441,23 @@ public:
     struct LookAt;
 
     Camera(LookAt *lookAt);
-    ~Camera();
-
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
+    virtual ~Camera();
+    virtual CameraVector getPosition() const;
     virtual CameraVector getLookAt() const;
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
+    virtual bool isOnWater() const;
+    virtual void init(LevelObject *object, int unknown) = 0;
+    virtual void update(float elapsed) = 0;
+    virtual void enter();
+    virtual void exit();
+    virtual CameraVector getFacing() const;
+    virtual void updateAngles(int x, int y);
+    virtual void debug(glitch::video::IVideoDriver *driver) = 0;
     virtual void zoom(float fov);
+    virtual void resetZoom();
+    virtual void goToSide(bool side);
+    virtual void lookAt(LevelObject *object);
+    virtual void onShoot();
 
-    void init(LevelObject *object, int unknown);
     void setPosition(const CameraVector &position);
     void setLookAt(const CameraVector &lookAt);
 
@@ -473,20 +473,20 @@ public:
     FPSCamera();
     virtual ~FPSCamera();
 
-    void init(LevelObject *object, int unknown);
-    void enter();
-    void exit();
+    virtual void init(LevelObject *object, int unknown);
+    virtual void enter();
+    virtual void exit();
     void incVerticalAngle(float delta);
     virtual void zoom(float fov);
-    void update(float elapsed);
-    void debug(glitch::video::IVideoDriver *driver);
+    virtual void update(float elapsed);
+    virtual void debug(glitch::video::IVideoDriver *driver);
     void updateTouchInputs();
     void updateScroll();
     void scroll(float x, float y);
     void scroll(const PointList &points);
     void zoom(const PointList &points);
     CameraVector wobble() const;
-    void onShoot();
+    virtual void onShoot();
 
 private:
     float verticalAngle;

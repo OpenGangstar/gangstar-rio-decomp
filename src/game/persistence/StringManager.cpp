@@ -98,7 +98,7 @@ public:
 
     // Retail calls this function where the game compares directly and has the same
     // steps inline in operator==.
-    int compare(const C *text) const __attribute__((noinline));
+    int compare(const C *text) const ;
 
     bool equals(const C *text) const
     {

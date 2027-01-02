@@ -85,7 +85,6 @@ template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNo
 template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
 
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
-template glitch::core::vector3d<float> &glitch::core::vector3d<float>::normalize();
 
 static float s_frontRearRatioTimer;
 static float s_driftFinishedTimer;

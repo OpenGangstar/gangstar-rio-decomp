@@ -218,21 +218,31 @@ typedef std::vector<boost::intrusive_ptr<ISceneNode>, core::SAllocator<boost::in
 
 class ICuller : public IReferenceCounted {
 public:
-    virtual void start(CSceneManager *manager, const NodeList &roots) = 0;
+    virtual void update(CSceneManager *manager, bool unknown) = 0;
     virtual void start(CSceneManager *manager, const boost::intrusive_ptr<ISceneNode> &root) = 0;
-    virtual void unknown_14() = 0;
+    virtual void start(CSceneManager *manager, const NodeList &roots) = 0;
     virtual void notifyHierarchyChanged(ISceneNode *node, ISceneNode *parent) = 0;
-    virtual void unknown_1c() = 0;
+    virtual void notifyVisibilityChanged(ISceneNode *node) = 0;
     virtual void notifyCameraChanged(CSceneManager *manager) = 0;
-    virtual void unknown_24() = 0;
-    virtual int unknown_28() const = 0; // Three counters of the nodes that were handled.
-    virtual int unknown_2c() const = 0;
-    virtual int unknown_30() const = 0;
+    virtual void notifySceneManagerChanged(CSceneManager *manager, ISceneNode *node) = 0;
+    virtual int getTraversedNodeCount() const = 0;
+    virtual int getCullTestCount() const = 0;
+    virtual int getCulledCount() const = 0;
+    virtual int getUpdatedNodeCount() const = 0;
 };
 
 class ICullerBase : public ICuller {
 public:
     ICullerBase();
+    virtual void update(CSceneManager *manager, bool unknown);
+    virtual void notifyHierarchyChanged(ISceneNode *node, ISceneNode *parent);
+    virtual void notifyVisibilityChanged(ISceneNode *node);
+    virtual void notifyCameraChanged(CSceneManager *manager);
+    virtual void notifySceneManagerChanged(CSceneManager *manager, ISceneNode *node);
+    virtual int getTraversedNodeCount() const;
+    virtual int getCullTestCount() const;
+    virtual int getCulledCount() const;
+    virtual int getUpdatedNodeCount() const;
 
 protected:
     int unknown_08; // Sums of the counters of the culler.
@@ -249,14 +259,8 @@ public:
     virtual ~CCustomCuller();
     virtual void start(glitch::scene::CSceneManager *manager, const glitch::scene::NodeList &roots);
     virtual void start(glitch::scene::CSceneManager *manager, const boost::intrusive_ptr<glitch::scene::ISceneNode> &root);
-    virtual void unknown_14();
     virtual void notifyHierarchyChanged(glitch::scene::ISceneNode *node, glitch::scene::ISceneNode *parent);
-    virtual void unknown_1c();
     virtual void notifyCameraChanged(glitch::scene::CSceneManager *manager);
-    virtual void unknown_24();
-    virtual int unknown_28() const;
-    virtual int unknown_2c() const;
-    virtual int unknown_30() const;
     void cullStart(glitch::scene::CSceneManager *manager);
 
 private:

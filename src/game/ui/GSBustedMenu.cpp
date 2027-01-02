@@ -347,13 +347,18 @@ public:
 
 class StateBase {
 public:
-    virtual const Rtti *GetRtti() const = 0;
     virtual ~StateBase() {}
-    virtual void ctor(const StateMachine *machine) = 0;
-    virtual void dtor(const StateMachine *machine) = 0;
-    virtual void update(StateMachine *machine) = 0;
-    virtual void draw(const StateMachine *machine) = 0;
-    virtual void draw2d(const StateMachine *machine) = 0;
+    virtual const Rtti *GetRtti() const;
+    virtual void ctor(const StateMachine *machine);
+    virtual void dtor(const StateMachine *machine);
+    virtual void pause(const StateMachine *machine);
+    virtual void resume(const StateMachine *machine);
+    virtual void update(StateMachine *machine);
+    virtual void draw(const StateMachine *machine);
+    virtual void draw2d(const StateMachine *machine);
+    virtual void sleep(const StateMachine *machine);
+    virtual void wakeup(const StateMachine *machine);
+    virtual bool isDrawable();
 };
 
 class StateMachine {

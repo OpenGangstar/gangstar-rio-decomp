@@ -1,11 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1833
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1335
 //
 // LightZoneInfo::operator=, a memberwise copy that the compiler writes itself. Retail generates it in a file with more functions.
 //
 // What the exact code depends on:
 // - GCC expands the calls of the whole file in the order of their cost until the file reaches its limit. The limit has to fall
 //   between the assignment of the name and the loop that assigns the names when the vector grows within its capacity: that
-//   loop keeps the calls of _M_grab() and _M_dispose(). The two limits are fitted and stand in for the size of retail's file.
+//   loop keeps the calls of _M_grab() and _M_dispose(). The limit is fitted and stands in for the size of retail's file.
 // - The types of the members of TimedValues count. Their assignments are calls or not, and GCC weighs them in the same order.
 #define TIMED_VALUES_COPY
 #include "TimedValues.h"

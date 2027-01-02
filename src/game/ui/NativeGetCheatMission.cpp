@@ -148,7 +148,7 @@ template <class T> class weak_ptr {
 public:
     T *get() const
     {
-        if (object && __builtin_expect(!proxy->isAlive, true)) {
+        if (object && !proxy->isAlive) {
             proxy->release();
             proxy = 0;
             object = 0;

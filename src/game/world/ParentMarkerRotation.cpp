@@ -105,6 +105,7 @@ class quaternion {
 public:
     quaternion() : X(0), Y(0), Z(0), W(1) {}
     quaternion(const CMatrix4<float> &matrix) { *this = matrix; }
+    // Stand-in for callers elsewhere in the retail file: without used ParentMarker::SetRotation does not match.
     __attribute__((used)) quaternion &operator=(const CMatrix4<float> &m)
     {
         const float trace = m[0] + m[5] + m[10];
@@ -156,6 +157,7 @@ public:
     }
     // The separate copy in the library.
     void getMatrix(CMatrix4<float> &matrix) const;
+    // Stand-in for callers elsewhere in the retail file: without used ParentMarker::SetRotation does not match.
     __attribute__((used)) void getMatrix(CMatrix4<float> &matrix, const vector3d<float> &translation) const
     {
         const float x2 = X + X;

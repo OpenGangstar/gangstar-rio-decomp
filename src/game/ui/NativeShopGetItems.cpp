@@ -12,6 +12,7 @@ template <class Char, class Traits, class Allocator> class basic_string {
 public:
     // "used" delays the expansion until after branch prediction, which keeps the clearing of a null text out of the
     // test.
+    // Stand-in for callers elsewhere in the retail file: without used NativeShopGetItems does not match.
     __attribute__((used)) basic_string(const Char *text, const Allocator &allocator = Allocator())
         : data(_S_construct(text, text ? text + strlen(text) : text - 1, allocator))
     {

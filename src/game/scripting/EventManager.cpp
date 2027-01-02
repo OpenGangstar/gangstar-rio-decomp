@@ -524,6 +524,7 @@ public:
     virtual ~EventManager();
     virtual void update(double dt);
 
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) static EventManager* getInstance()
     {
         static EventManager s_eventManager;

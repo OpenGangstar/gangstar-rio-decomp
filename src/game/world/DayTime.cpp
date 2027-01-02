@@ -220,6 +220,18 @@ private:
     glitch::scene::CLightSceneNode **cine_lights_begin; // +0x194, a vector
     glitch::scene::CLightSceneNode **cine_lights_end;
     glitch::scene::CLightSceneNode **cine_lights_capacity;
+    static const int OneMs;
+    static const int OneSec;
+    static const int OneMin;
+    static const int OneHour;
+    static const int OneDay;
+    static const int SecondsPerDay;
+    static const int Noon;
+    static const int Midnight;
+    static int DawnDuration;
+    static int DuskDuration;
+    static int DayDuration;
+    static int NightDuration;
 };
 
 template <typename T>
@@ -358,3 +370,19 @@ void DayTime::UpdateLightZone()
 {
     light_zone = EnvZoneMgr::Get()->getCurrentZone()->getLightZone(gPhonePerf->unknown_10d);
 }
+
+float DayTime::StartTime = 3.0f;
+int DayTime::DawnDuration = 1;
+int DayTime::DuskDuration = 1;
+int DayTime::DayDuration = 1;
+int DayTime::NightDuration = 1;
+
+// Times in milliseconds.
+const int DayTime::OneMs = 1;
+const int DayTime::OneSec = 1000;
+const int DayTime::OneMin = 60000;
+const int DayTime::OneHour = 3600000;
+const int DayTime::OneDay = 86400000;
+const int DayTime::SecondsPerDay = 4320000; // retail's value, although a day has 86,400 seconds
+const int DayTime::Noon = 43200000;
+const int DayTime::Midnight = 0;

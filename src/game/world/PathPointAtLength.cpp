@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 23 of the 83 words of Path::getPointAtLength() differ.
 // The block order of getPointAtLength needs -fno-early-inlining: retail seems to have inlined the
 // larger library functions of its headers only in the later inlining pass.
 // Adapted from the Miami Vindication reconstruction of the same class. Partial layouts;

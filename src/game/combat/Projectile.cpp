@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Rockets and grenades. The interfaces repeat those of Weapon.cpp. Members named unknown have no known meaning; the
 // names of the other members are inferred from their use.
+
+#include "../world/GameObjectType.h"
 void* CustomAlloc(unsigned int size, const char* file, int line, int pool);
 void CustomFree(void* memory, int pool);
 void operator delete(void* memory);
@@ -740,6 +742,7 @@ private:
     Vector3 unknown216;
     float unknown228;
     int unknown232;
+    static GameObjectType::Enum sType;
 };
 
 Projectile::Projectile(bool unknown)
@@ -843,3 +846,5 @@ void Projectile::updateMissileRotation()
     ISceneNode* const node = sceneNode.get();
     node->setRotation(node->getRotation() * rotation);
 }
+
+GameObjectType::Enum Projectile::sType = GameObjectType::PROJECTILE;

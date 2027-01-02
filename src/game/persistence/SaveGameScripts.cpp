@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=5
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// SaveGame::SampleAndSaveScripts() has 1404 bytes in place of 956.
 // The script part of SaveGame, apart from SaveGame.cpp because it needs the inline
 // ScriptManager::getInstance and other views of the classes. The views are partial. Retail
 // reached GCC's unit growth limit here: getInstance is in line only in the last loop.

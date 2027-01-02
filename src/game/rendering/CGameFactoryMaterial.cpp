@@ -65,6 +65,7 @@ public:
     basic_string &operator=(const basic_string &other) { return assign(other); }
     basic_string &operator=(const Char *text) { return assign(text, __builtin_strlen(text)); }
     // `used` delays the expansion, which gives retail's order of the stack temporaries.
+    // Stand-in for callers elsewhere in the retail file: without used CGameFactory::createMaterial does not match.
     __attribute__((used)) basic_string &assign(const basic_string &other)
     {
         if (rep() != other.rep()) {
