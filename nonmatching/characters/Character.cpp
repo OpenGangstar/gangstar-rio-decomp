@@ -110,6 +110,11 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 // Round 23, three attempts (148 forms), no gain that is kept: isCop() and this helper mixed at the four calls, with begin or end read
 // first, and 50 combinations of other spellings. Reading end first at the second call gives 185 equal instructions, but
 // then begin is loaded before end, which retail does not do.
+// Round 24, three attempts (144 forms), no gain in words; the function rests. With begin and end as a std::vector<int> the code is
+// one instruction short. The compare at the merge is solved: if PRE finds enough released names, they come in falling order and
+// end gets the smaller one. That needs inline functions for the group, for the test of an object, for the tagged vehicle,
+// for the player's driver and for the metatype (versions 136 and 71 instead of 137 and 153; build/workers/w01/r24/c3_30.cpp).
+// The registers r1 and r2 of doorCount and begin stay exchanged in all forms.
 // Name inferred.
 static LevelObject *getLastVehicle(const Character *character)
 {

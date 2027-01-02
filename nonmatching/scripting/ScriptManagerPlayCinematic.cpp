@@ -34,6 +34,20 @@
 // Round 17, three attempts: an allocator with constructors or a destructor of its own, which _M_dispose() receives as in the
 // library, moves the release of the sound name behind the two others (4132 bytes); retail has it before them. This with
 // 10 forms of the error path and 10 sets of explicit instances with three limits does not give retail's order.
+// Round 26 (w13), five attempts for the search (29, 37, 31, 27 and 22 forms) and one for the cold blocks (24 forms), none
+// adopted. Same code: the text held as void *, the order of the locals, continue, a while loop, and the length read through
+// the header. A late length() and a late compare() together with && in find() give retail's register for the text (r8),
+// but 4,144 bytes, because player then takes fp, which retail gives to a value of the light loop. What matters there is the
+// branch for an empty searched text. If that form reads Player::s_player again for hideLevelObjectForCinematic() or for
+// the flags, and DayTime::Get() is not late, it has 4,128 bytes, the player on the stack and the release of a string last
+// as in retail, but 259 words differ: retail does not read the player again, and the light loop needs the late Get().
+// Open: what makes player weigh less than that value of the light loop.
+// Round 27 (w13), three attempts (34, 41 and 40 forms), none adopted, all on the form with the late length() and compare().
+// In its dump of the allocator, player has the priority 392. A local for player per block: 4,128 bytes and 227 words at best,
+// with a block of its own for hideLevelObjectForCinematic() and the flags, but this reads Player::s_player a second time,
+// which retail does not. Same code: copies of the local, the uses of player in helpers, late or not, and eight forms of the
+// test of player->vehicle. Keeping the end of the lights in a local moves player to the stack, but retail reads the end
+// again in every pass (4,148 bytes). Null tests in front of AddCineLight() and helpers for the light loop leave player in fp.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #define SCRIPT_MANAGER_LATE_HELPERS
 #include "../../src/game/scripting/ScriptManager.h"

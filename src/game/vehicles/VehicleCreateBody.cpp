@@ -1,31 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet, but the size and all instructions agree. Only the order of the cold blocks differs: retail puts
-// the second Box2DUserInfo and the last assertion behind the first three assertions, this version before them.
-// The order follows the block frequencies: 77 for the first three assertions here, 135 for the second Box2DUserInfo
-// and 91 for the last assertion. In retail the code after the first `if` must therefore run at a lower frequency.
-//
-// Retail takes the cold blocks in the order third, first, second assertion of the first `if`, second Box2DUserInfo, last
-// assertion. The first three stand in that order here too, so only the estimate of the two others is too high: it has
-// to be below 77, which means at most 513 instead of 900 for the code that holds them. Two attempts in round 11, loops
-// that fill the heights of the second and of both shapes (GCC unrolls them), leave the estimates as they are and
-// exchange more words (51 and 57 instead of 47).
-// Round 12, dumps only: nothing in retail leaves the function between the first `if` and the rest, so the other reading is
-// more likely: the three assertions of the first `if` have more than 135, that is over 17 percent of its 770 instead of 10.
-// A branch without the pointer estimate (29 percent) or with an early return in a late helper (39 percent) would do.
-// Round 13, two attempts. Every call through operator-> (GCC removes the first assertion, 64 instead of 77): still 47 words.
-// The first `if` as a function with an early return that is expanded late: 82, the order stays and 65 words differ.
-// A replay of the heap of bb-reorder for these five cold blocks shows that the three assertions cannot have equal frequencies
-// in retail: the order third, first, second, second Box2DUserInfo, last assertion never appears then. With 135 and 91 for the
-// last two it appears for example with 150, 135, 460 or 200, 150, 222 (first, second, third), so the third must be the
-// most frequent. In both forms above the three are equal, and all four come from the same operator->. Open: what makes
-// the third differ.
-//
-// Round 15, one attempt (ten forms), none adopted. Late helpers for a part of the first `if` or for all of it: 47 to 65 words. A
-// branch hint on skinMesh moves the second Box2DUserInfo behind the three assertions, but the last assertion stays in front and
-// s16 and s18 are exchanged (40 words). A hint on the first `if` puts the last assertion in its place (44 words). Neither
-// hint changes the order of the three assertions among themselves.
-//
 // Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
 // is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.
 // Adapted from the Miami Vindication reconstruction; Rio uses Box2D 2.1 with heights added by the game.
@@ -33,16 +7,11 @@
 // Box2D 2.1: b2BodyDef, b2Shape, b2PolygonShape, b2CircleShape and b2FixtureDef are altered partial
 // declarations. Copyright (c) 2006-2009 Erin Catto http://www.gphysics.com
 //
-// Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
-// has the same 47 words. The calls that are expanded agree with retail, so the neighbours are not the cause.
-//
-// Round 19, three attempts (105 variants), none adopted. The estimates are 77 for each of the first three assertions, 135 for the second
-// Box2DUserInfo and 91 for the last assertion. A second copy of operator-> for the last assertion, with an explicit instance
-// of the first, lowers the last one to 60 and puts it at the end as in retail (44 words). The second Box2DUserInfo
-// stays at 135 in every form of its test, in helpers with an early return as well; a branch hint there lowers it too far.
-// Open: a form that gives it between 60 and 77.
+// The two null tests on "attributes" are fitted. The pointer has been read through before, so they never fire and GCC
+// removes them, but only after it has estimated the branches. They make the code behind them rarer, which decides the
+// order of the cold blocks at the end and two registers. Their form and their places in the original are not known.
 
-#include "../../src/game/vehicles/Vehicle.h"
+#include "Vehicle.h"
 
 extern "C" double asin(double);
 
@@ -205,7 +174,8 @@ void Vehicle::CreateBody()
     hull.restitution = 0.0f;
     hull.filter.categoryBits = 8;
     hull.filter.maskBits = 0xffff;
-    hull.filter.groupIndex = physics->identifier + 1;
+    const PhysicAttributes *const attributes = physics;
+    hull.filter.groupIndex = attributes->identifier + 1;
     hull.shape = &hullShape;
     const float span = rear - front;
     capAngle = asin(clamp(halfWidth / span * 0.5f, -1.0f, 1.0f));
@@ -262,9 +232,13 @@ void Vehicle::CreateBody()
     body->CreateFixture(&frontCap);
     body->CreateFixture(&sensor);
 
+    if (!attributes)  // fitted, see above
+        return;
     body->SetTransformZ(GetPosition().Z / 100.0f, &sceneNode->getAbsoluteTransformation().getRow(2).X);
     body->SetTransform(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f), rotationZ * 0.0174532924f);
     body->CreateFixture(&hull);
+    if (!attributes)  // fitted, see above
+        return;
     body->ResetMassData();
 
     const float diameter = 2.0f * halfWidth;

@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 15,892 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
+// NONMATCHING: GS3DStuff::draw, 15,840 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
 // calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
@@ -8,7 +8,8 @@
 // - A neighbor of the current triangle is drawn in two branches with three lines each, one for the neighbors in the
 //   triangle and one for the further neighbors. The arrows of the crossing edge are 60 units above the ground.
 // - The middle of a wrong way edge is computed before the center. The compiler hoists at most nine constants out of a
-//   loop, the first occurrence first, and only this order hoists the factor of the division by three.
+//   loop, the first occurrence first, and only this order hoists the factor of the division by three. (Round 21: this
+//   holds for the red edge, which comes first. In the marked and the blue edge the center comes first.)
 // - The color is a union of four bit fields and one word, filled in the body of the constructor.
 // - GCC scales the block frequencies to the hottest loop, here the corners of the heightmap. That makes the entry of
 //   the function about 1, and rounding decides the order of the sections. Retail runs the path loop warm and the loop
@@ -83,44 +84,69 @@
 // uses, so its slot stands behind "driver". The layer of the heightmap comes from gPhysicMgr too, which keeps sp+44.
 // A function for the last test gives the order of the edges as well, but with material 5 behind material 4. The player's
 // axes now have retail's code. Heightmap registers and the waypoints of the path are further away than before.
+// Round 21 (11 runs, about 305 forms: constructor of TriangleUID 1, heightmap 4, wrong way edges 6) gave the two front
+// sections retail's shape, so several notes above are out of date. The draft has 3,906 instructions, 41 fewer than retail.
+// (1) Heightmap: the two tests of the material are nested, and the layer comes from the segment reference. With that the
+// loop over the layers is retail's except for registers and the order of a few instructions. (2) Wrong way: the size of
+// the layers is read through the segment reference too. Then GCC loads the segments again at the end of each edge, as in
+// retail, and not once at the head of the loop. These loads were the missing group of the crossing edge. (3) The branch
+// hint on hasIntersections is not needed any more; the plain test gives the block order and the better registers.
+// (4) In all three edges the sum for the middle starts with the corner "n % 3". In the marked and the blue edge the
+// center is calculated before the middle; in the red edge that lowers the frame to 1,468 bytes.
+// Still open in front: the address of the global offset table is at sp+48 (retail sp+44). "if (!a && !b) continue" for the
+// flags of the heightmap puts it at sp+44 and gives 15,992 bytes and 3,935 instructions, but about 220 fewer equal
+// words, most of them in the paths. That form is the next one to look at together with the paths.
+// Missing instructions by section, counted between two equal calls (positive: missing here; the offsets are retail's):
+//   +0x118 heightmap +2                       +0x61c loops, crossing edge and its arrows +2
+//   +0xbac blue edge -3                       +0xe4c marked edge -1
+//   +0x10e4 red edge +2                       +0x160c ends of the arrow loops, queue -2
+//   +0x1a74 contacts 0                        +0x1be8 end of the contacts, player axes, start of the paths +22
+//   +0x1ea4 path, lines between nodes +4      +0x2460 path, remaining lines +5
+//   +0x38cc bounding boxes -2                 other sections stand in another order, so their calls cannot be paired
+// Checked: a helper that GCC copies and expands late (see round 18) is not what the heightmap or the waypoints lack. Both
+// make retail's calls, and no call is missing there. The waypoints have the earlier shape again (107 of 112 words).
+// No effect: the triangle set before the segment in the constructor of TriangleUID, "unsigned short" parameters there, a
+// member function for hasMaterial, named corners, 1.0f / 3. Worse: "unsigned int" parameters there, size_t counters,
+// the layer or the triangle of an edge fetched in another way, "marked" or "blue" read late, interpolated() for a middle,
+// another order of the three corners of a center. The table had 3276 words of the same shape and 2095 equal ones before.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
-//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 82 same shape, 59 equal)
+//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 68 equal)
 //   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 42 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 123 same shape, 45 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 158 same shape, 105 equal)
-//   3ade94-3ae070 wrong way, loops and flags: different (119 words, 102 same shape, 41 equal)
-//   3ae070-3ae238 wrong way, crossing edge: different (114 words, 111 same shape, 77 equal)
-//   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 63 equal)
-//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 135 same shape, 68 equal)
-//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 105 same shape, 39 equal)
-//   3ae890-3aeb3c wrong way, red edge: different (171 words, 99 same shape, 47 equal)
-//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 175 same shape, 100 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 136 same shape, 92 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 145 equal)
+//   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 89 equal)
+//   3ae070-3ae238 wrong way, crossing edge: different (114 words, 111 same shape, 84 equal)
+//   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 68 equal)
+//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 131 same shape, 73 equal)
+//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 128 same shape, 82 equal)
+//   3ae890-3aeb3c wrong way, red edge: different (171 words, 118 same shape, 77 equal)
+//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 176 same shape, 131 equal)
 //   3aee30-3aef20 intersection queue: different (60 words, 53 same shape, 50 equal)
-//   3aef20-3af000 bodies: different (41 words, 39 same shape, 30 equal)
-//   3af000-3af1c0 contacts, points of the first body: different (112 words, 110 same shape, 86 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 58 equal)
-//   3af394-3af44c end and flag tests: different (46 words, 30 same shape, 24 equal)
-//   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
-//   3af5fc-3af7c0 path, node list: different (113 words, 84 same shape, 57 equal)
-//   3af7c0-3af980 path, lines between nodes: different (112 words, 100 same shape, 63 equal)
-//   3af980-3afb20 path, destination: different (104 words, 98 same shape, 69 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 73 same shape, 53 equal)
+//   3aef20-3af000 bodies: different (41 words, 37 same shape, 29 equal)
+//   3af000-3af1c0 contacts, points of the first body: different (112 words, 110 same shape, 87 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 57 equal)
+//   3af394-3af44c end and flag tests: different (46 words, 23 same shape, 14 equal)
+//   3af44c-3af5fc player axes: different (101 words, 98 same shape, 98 equal)
+//   3af5fc-3af7c0 path, node list: different (113 words, 84 same shape, 59 equal)
+//   3af7c0-3af980 path, lines between nodes: different (112 words, 100 same shape, 61 equal)
+//   3af980-3afb20 path, destination: different (104 words, 97 same shape, 74 equal)
+//   3afb20-3afce0 path, waypoints: different (112 words, 107 same shape, 78 equal)
 //   3afce0-3afeb0 path, drive destination: different (116 words, 112 same shape, 109 equal)
-//   3afeb0-3b0080 path, remaining lines: different (116 words, 112 same shape, 84 equal)
-//   3b0080-3b0244 camera target: different (113 words, 108 same shape, 71 equal)
-//   3b0244-3b0344 police cars, flag tests: different (64 words, 53 same shape, 50 equal)
-//   3b0344-3b0430 jump markers: different (50 words, 44 same shape, 22 equal)
-//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 68 same shape, 23 equal)
-//   3b0620-3b0810 current triangle, further corners: different (124 words, 84 same shape, 32 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 55 same shape, 19 equal)
-//   3b0a00-3b0c00 current triangle, positions: different (128 words, 114 same shape, 83 equal)
-//   3b0c00-3b0efc current triangle, lines: different (185 words, 157 same shape, 75 equal)
-//   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 93 same shape, 61 equal)
-//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 90 same shape, 53 equal)
-//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 95 same shape, 56 equal)
-//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 96 same shape, 80 equal)
-// 35 sections, 1 exact, 2 same shape; 3947 words, 3276 same shape, 2095 equal
+//   3afeb0-3b0080 path, remaining lines: different (116 words, 112 same shape, 88 equal)
+//   3b0080-3b0244 camera target: same shape, other registers (113 words, 113 same shape, 109 equal)
+//   3b0244-3b0344 police cars, flag tests: different (64 words, 54 same shape, 50 equal)
+//   3b0344-3b0430 jump markers: same shape, other registers (50 words, 50 same shape, 47 equal)
+//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 61 same shape, 16 equal)
+//   3b0620-3b0810 current triangle, further corners: different (124 words, 84 same shape, 8 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 62 same shape, 16 equal)
+//   3b0a00-3b0c00 current triangle, positions: different (128 words, 112 same shape, 68 equal)
+//   3b0c00-3b0efc current triangle, lines: different (185 words, 153 same shape, 61 equal)
+//   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 92 same shape, 37 equal)
+//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 83 same shape, 41 equal)
+//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 84 same shape, 27 equal)
+//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 85 same shape, 71 equal)
+// 35 sections, 0 exact, 5 same shape; 3947 words, 3352 same shape, 2306 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -1042,10 +1068,12 @@ void GS3DStuff::draw()
             const HeightmapSegment &segment = gPhysicMgr.segments[i];
             for (int j = 0; j < segment.layers.size(); ++j) {
                 // The last color shows the segments without any material.
-                if ((material != 8 || hasMaterial) && gPhysicMgr.segments[i].materials[material] != j)
-                    continue;
+                if (material != 8 || hasMaterial) {
+                    if (gPhysicMgr.segments[i].materials[material] != j)
+                        continue;
+                }
                 {
-                    const HeightmapLayer &layer = gPhysicMgr.segments[i].layers[j];
+                    const HeightmapLayer &layer = segment.layers[j];
                     for (int k = 0; k < layer.triangles.size(); ++k) {
                         const TriangleUID uid(i, j, k);
                         Vector3 a;
@@ -1067,10 +1095,9 @@ void GS3DStuff::draw()
     if (gDebugWrongWay) {
         for (size_t i = 0; i < gPhysicMgr.segments.size(); ++i) {
             const HeightmapSegment &segment = gPhysicMgr.segments[i];
-            for (int j = 0; j < gPhysicMgr.segments[i].layers.size(); ++j) {
+            for (int j = 0; j < segment.layers.size(); ++j) {
                 const HeightmapLayer &layer = segment.layers[j];
-                // The only branch hint: it moves the rare exit out of the loop, as in retail. No plain form was found.
-                if (__builtin_expect(!layer.hasIntersections, 0))
+                if (!layer.hasIntersections)
                     continue;
                 for (int k = 0; k < layer.triangles.size(); ++k) {
                     const TriangleUID uid(i, j, k);
@@ -1080,7 +1107,7 @@ void GS3DStuff::draw()
                     const int blue = wrongWay.blue;
                     const int arrows = wrongWay.arrows;
                     if (red) {
-                        const Vector3 middle = scaled(translated(uid.getPosition(red - 1), uid.getPosition(red % 3)), 0.5f);
+                        const Vector3 middle = scaled(translated(uid.getPosition(red % 3), uid.getPosition(red - 1)), 0.5f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
                         draw3DLineBuffered(
@@ -1088,9 +1115,9 @@ void GS3DStuff::draw()
                             SColor(255, 0, 0, 255));
                     }
                     if (marked) {
-                        const Vector3 middle = scaled(translated(uid.getPosition(marked - 1), uid.getPosition(marked % 3)), 0.5f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
+                        const Vector3 middle = scaled(translated(uid.getPosition(marked % 3), uid.getPosition(marked - 1)), 0.5f);
                         draw3DLineBuffered(
                             translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
                             SColor(255, 0, 0, 255));
@@ -1106,10 +1133,10 @@ void GS3DStuff::draw()
                         }
                     }
                     if (blue) {
-                        const Vector3 middle = scaled(translated(translated(uid.getPosition(blue - 1), Vector3(0.0f, 0.0f, 5.0f)),
-                                                                 translated(uid.getPosition(blue % 3), Vector3(0.0f, 0.0f, 5.0f))), 0.5f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
+                        const Vector3 middle = scaled(translated(translated(uid.getPosition(blue % 3), Vector3(0.0f, 0.0f, 5.0f)),
+                                                                 translated(uid.getPosition(blue - 1), Vector3(0.0f, 0.0f, 5.0f))), 0.5f);
                         draw3DLineBuffered(
                             translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
                             SColor(0, 0, 255, 255));

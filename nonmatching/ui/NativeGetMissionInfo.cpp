@@ -61,6 +61,14 @@
 // branch give result 572 and retail's slots for both, but the guard's address falls to 957 and exchanges its slot with strings (128 words).
 // 5: eight forms of the test of the mission. "mission && spot->script" gives result 572 and the guard 1013, but GCC keeps the second
 // test (3,160 bytes). 6: nine forms with the mission found in the condition. What is missing is a test that GCC drops later.
+// Round 25, 6 attempts, 66 builds, still the same six words, but the condition of round 24 is wider: it is enough that missions is above
+// result (600), and missions can move alone. It is 574 here: 89 and the block that asks for the mission, which has 485 of the
+// loop's 910. Retail needs more than 511 there, and missions must still be spilled. 1: a second test of a spot that GCC drops gives
+// result 572 and the guard 1013, but missions then gets a register (3,148 bytes). 2: a test of info before the push changes nothing. 3: a function
+// for the three icons gives missions 476 or 353, one for the mission's test changes nothing or is worse. 4: 14 forms of a function for icons
+// and script: 353, 476, 545 or 574. 5: a function that returns the script or the mission, or null: all frequencies change (3,160 or 3,180 bytes).
+// 6: hasIcon() expanded in other ways. With "if (icon == wanted) return true; return false;" each comparison has 50% instead of 28%; for
+// one, two or three of them missions rises too far and gets a register (3,148 bytes). The value lies between 600 and about 660.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

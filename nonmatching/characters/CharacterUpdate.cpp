@@ -11,7 +11,6 @@
 //   +0xfec..+0x1080 states                         exact
 //   +0x1080..+0x116c turning, states               same code, two blocks in another place
 //   +0x116c..+0x11c0 states                        exact
-// The call at +0x1f4 takes glitch::core::aabbox3d<float> in retail; Character.h declares BoundingBox.
 //
 // Round 16:
 // - The animation conditions have to go through an inline function (isMainAnimationEnded, isSubAnimationEnded).
@@ -25,6 +24,20 @@
 //   comparisons are merged (4488 bytes), so the condition is written as !(height >= 200). 5 attempts: the forms of
 //   the two branches, functions with written-out results, a second test behind the first, and a search of 42 variants.
 #include "../../src/game/characters/CharacterInternal.h"
+
+namespace glitch {
+namespace core {
+template <typename T>
+class aabbox3d {
+public:
+    aabbox3d(const BoundingBox &box) : MinEdge(box.min), MaxEdge(box.max) {} // Converts the box type of Character.h.
+    aabbox3d(const aabbox3d &other) : MinEdge(other.MinEdge), MaxEdge(other.MaxEdge) {}
+
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
+}
+}
 
 extern bool gEnableAi;
 

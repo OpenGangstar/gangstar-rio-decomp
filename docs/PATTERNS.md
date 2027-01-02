@@ -1672,3 +1672,47 @@ right form for a class with misplaced blocks, but it does not replace the other 
   exact for one file but not for every file, so it cannot replay a whole unit of retail.
 - switchContext: a constant loop that copies the four parts of the rotation leaves no loop in the code, but without it the address of
   the context's node gets another register.
+
+### InGameAppStore::Update (w16, round 21, still open)
+
+- GCC removes a second test of the switch value inside its own case only after it has estimated the frequencies. The test leaves no
+  code but lowers the weight of that case (1,111 to 542, or to 152 around a body with calls).
+- If-conversion skips a block when another block lies between it and its join (w15, _processAccel, still open).
+
+### PhysicAttributes drafts (w10, round 20, all still open)
+
+- A condition with `||` over inlined accessors is estimated at 50 percent, whatever its parts are.
+- A `used` accessor at the start of a block lowers that block to 29 percent.
+- `(&v.X)[1]` written directly keeps an address of its own; through an inline helper it folds to `v.Y`.
+
+### The native UI drafts (w11, round 25, all still open) and Vehicle::CreateBody (w13, round 26, still open)
+
+- The register allocator's preference for a hard register through a copy rounds to zero at a low block frequency.
+- `if (a == b) return true; return false;` gives an estimate of 50 percent; `a == b ? true : false` stays at 28.
+- An early return on a pointer that is known to be valid folds away after the estimates, but lowers everything behind it. This is for
+  diagnosis only, unless the test is one that source has as a matter of course.
+
+### GS3DStuff::draw (w06, round 21, still open)
+
+- If retail loads a pointer again at the end of each branch of a loop, read the loop's size through the local reference.
+
+### PhysicMgr::load2 (w01, round 24, still open)
+
+- Filling the room of a vector by index, in place of a moving pointer, keeps GCC from sinking the step into the end of the loop. This
+  corrected the registers of a whole loop.
+- The partial redundancy elimination takes new versions in falling order while released names last. So two or more released names can
+  exchange the operands of a comparison.
+
+### GPS::_createGeometry (w08, round 24, still open)
+
+- The set and the order of explicit instances decide which call stays and which SSA names the values get. Unused declarations do not.
+- Cold blocks with equal frequencies come out of GCC's heap in an order that depends on the number of nodes in it. A group in the right
+  order but rotated points to a few blocks more or less elsewhere, not to the group itself.
+
+### WorldPart::updateBillboards and UpdateStreaming (w09, round 27, both still open)
+
+- GCC does not expand a call with a frequency below 0.1 if the unit grows by it. Inside a second `used` helper the same call is
+  frequent enough.
+- For the copy that GCC makes of a late helper (GS3DStuff::checkForDespawn), a global object passed by reference counts as the
+  constant argument.
+- An iterator object in place of a plain pointer can reverse which of two values is spilled.

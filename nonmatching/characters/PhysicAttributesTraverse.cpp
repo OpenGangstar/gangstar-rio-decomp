@@ -46,6 +46,13 @@ static inline bool isBetween(float distance, float from, float to)
 // instructions but 1,124 bytes, because the end of the loop is copied again; as a helper with returns it gives 1,112
 // bytes and 39. -fno-tree-vrp gives 1,132 or more. The place and type of `previous`, a setter for the use counter and a
 // pointer to the corners have no effect; an item read without getItem() is worse.
+// Round 20, four attempts (48 forms each), nothing better in size and order together. A switch helper for the test of
+// the use counter removes the extra copy of the count; with an early `continue` after an inverted distance test 32
+// instructions differ, but the end of the loop is copied again (1,120 bytes), since the block that restores the use
+// counter is estimated at 183 and the limit is 180. The accessor of the flags expanded late ("used") in front of the
+// use counter lowers that to 106 and gives 1,112 bytes and 36 instructions; then the two recursive calls behind the
+// loop change places. Nested tests in place of the || give 1,116 bytes and 38. No form puts `previous` into r6.
+// Restoring the use counter in two places gives 1,136 bytes or more.
 // Finds the nearest triangle that the current ray meets between the two distances.
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {

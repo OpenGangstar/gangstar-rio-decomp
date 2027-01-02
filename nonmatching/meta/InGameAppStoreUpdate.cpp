@@ -68,6 +68,15 @@
 // needs a lower weight for STATE_REFRESHING, at least that of STATE_NONE; 152 for both and for STATE_READY would do. The
 // tests around the three bodies give 6,436 bytes and another order, because they change other blocks as well. Tests
 // of the state in front of the switch either stay in the code or change nothing.
+// Round 22, six attempts. STATE_NONE sets refreshRequested before the state, which leaves 35 different words. In the replay no weight of
+// STATE_REFRESHING alone gives retail's order: STATE_NONE must be lower as well and not above it, for example 1,110 for both
+// with 542 for STATE_READY, or 733, 542 and 311. Forms of a repeated test give 152, 311 or 542; a helper with written-out
+// results, an abort() or __builtin_expect() leaves 1,111. A weight of 152 for STATE_REFRESHING also splits the stores of
+// STATE_INITIALIZED and moves the part of the date test (6,436 bytes), in all forms of these two cases that were tried.
+// The form of the date test decides the order without any change of the weights. With the whole test in a function that is called,
+// the order is that of retail (5/6, 4, 0, 1, 2, -1, 3), but the call is wrong. Expanded late, a helper with a bool gives
+// 5/6, 4, -1, 0, 1, 2, 3 (6,424 bytes), one with "return true" 5/6, -1, 0, 1, 2, 4, 3 (6,428 bytes, 79 words), one with a plain
+// expression the order of this draft. Not tried: only the part behind "||" or the two assignments in such a helper.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -1093,8 +1102,8 @@ void InGameAppStore::Update(int elapsed)
         break;
     case STATE_NONE:
         if (store->Reset()) {
-            state = STATE_IDLE;
             refreshRequested = true;
+            state = STATE_IDLE;
         }
         break;
     }

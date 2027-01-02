@@ -94,6 +94,12 @@ static inline const vector3df &getCorner(const PhysicInfo &info, vector3df Physi
 // inline helper changes nothing, the count of the loop through a helper gives 12 words, -fno-tree-vrp 11. Ten matching
 // files of this class in front of the function change nothing either, so the turn of the reload registers does not
 // depend on the functions compiled before.
+// Round 20, four attempts (40, 48, 48 and 30 forms), none better. The block that loads the segments for an invalid
+// triangle stands directly in front of the setup and takes lr and ip, so the setup starts at r0; retail's last reload
+// in front of it must be one of r0 to r8. With the search of the corners inside the test for a blocked triangle and the
+// entry of the triangle behind it, the setup has retail's registers and the frame its size (1,396 bytes, 157 words);
+// then the end of the function is copied behind the entry of the triangle, where retail branches back, because that
+// block is estimated too often. -fno-unit-at-a-time and the order of the TriangleUID constructor have no effect.
 // Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
 // triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,

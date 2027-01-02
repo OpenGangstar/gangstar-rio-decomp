@@ -372,6 +372,9 @@ enum E_MEMORY_HINT {
 namespace core {
 template <typename T, memory::E_MEMORY_HINT Hint>
 class SAllocator;
+
+template <typename T>
+class aabbox3d;
 }
 
 namespace scene {
@@ -1091,7 +1094,7 @@ public:
     int ComputeShortestPath(int unknown1, int unknown2, const Vector3 *start, LevelObject *object, TriangleUID *startTriangle,
         const Vector3 *end, LevelObject *target, TriangleUID *endTriangle, bool unknown3, bool unknown4, int unknown5);
     float GetHeight(const Vector3 &position, float height, int unknown, float unknown2);
-    void Update(int elapsed, BoundingBox box);
+    void Update(int elapsed, glitch::core::aabbox3d<float> box);
     Vector3 GetPathPos(int index, Vector3 position, bool unknown);
     bool UpdateCurrentLane();
 

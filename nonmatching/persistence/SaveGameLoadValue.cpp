@@ -41,6 +41,11 @@
 //   Wanted order of the start blocks, in the numbers of the bbro dump of this file: 12 (body of -2) in front of 29 (body of
 //   PNID), and 84 (tests of PSKI) in front of 65, all others as they are. A replay of the heap does not reach it with up to four
 //   changed frequencies, nor with two insertions moved, added or left out. So the graph of blocks differs somewhere.
+// Round 20, two attempts (11 and 16 forms) and one replay, no gain. One common factor on all frequencies, from 0.02 to 4, leaves
+//   at least the same 7 wrong pairs, so a hidden loop that only scales the function is not the cause. Loops that GCC unrolls
+//   completely in LVL, CASH, EndTag and default, and memcpy for the key, give the same code; in the main loop or for the key
+//   they change the size or the registers. The loop test in a helper ("return a || b") gives 2,080 to 2,096 bytes, the test
+//   of DFV in such a helper the same code.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

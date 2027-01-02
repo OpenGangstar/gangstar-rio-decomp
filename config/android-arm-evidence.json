@@ -30377,6 +30377,14 @@
         "sha256": "657037a78f10036feb6e5d93eee4252cfd7e77324eda1fa64975a9723761f316"
       }
     },
+    "rendering-SunOcclusionVolumeLinearPoint": {
+      "_ZNK18SunOcclusionVolume14GetLinearPointERKN6glitch4core8vector3dIfEEib": {
+        "origin": "game",
+        "section": ".text",
+        "size": 792,
+        "sha256": "7a9cc4862422572e6a8a59597ec9a4a241e01d42af1c903f975a75d339a4f51d"
+      }
+    },
     "rendering-SunOcclusionVolumePointPosition": {
       "_ZNK18SunOcclusionVolume16GetPointPositionEiii": {
         "origin": "game",
@@ -55233,6 +55241,14 @@
         "sha256": "7e7391c422bd3e1b386cfd2beed3d63519800f461d556c7672d4f65c4d10204e"
       }
     },
+    "vehicles-VehicleCreateBody": {
+      "_ZN7Vehicle10CreateBodyEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2312,
+        "sha256": "bbea3d596d78d6aeddf7a50b72234794ace2bd68918dab171a5b91c9e7cf3ea8"
+      }
+    },
     "vehicles-VehicleCrush": {
       "_ZN7Vehicle5crushEPS_": {
         "origin": "game",
@@ -59262,6 +59278,12 @@
       }
     },
     "world-PhysicInfo": {
+      "_ZN10PhysicInfo17FindHeightWithCarEP9Character": {
+        "origin": "game",
+        "section": ".text",
+        "size": 276,
+        "sha256": "7cb8ce999f429b6ad4a2cd02fa6761ba401781637ce4dc6fa2e20d2edba8d3c6"
+      },
       "_ZN10PhysicInfo19IsCurrentMaterialIDEi": {
         "origin": "game",
         "section": ".text",
@@ -131969,6 +131991,17 @@
         "plt": "0x371380"
       }
     },
+    "rendering-SunOcclusionVolumeLinearPoint": {
+      "_ZNK18SunOcclusionVolume8GetPointEiiii": {
+        "kind": "function",
+        "address": "0x513b6c"
+      },
+      "gFastSunOcclusion": {
+        "kind": "object",
+        "address": "0x102e15c",
+        "got": "0xe87aa0"
+      }
+    },
     "rendering-SunOcclusionVolumePointPosition": {
       "_ZN6glitch4core8vector3dIfEdVEf": {
         "kind": "function",
@@ -174352,6 +174385,108 @@
         "got": "0xe882d4"
       }
     },
+    "vehicles-VehicleCreateBody": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd55250",
+        "size": 71,
+        "sha256": "b45a3356b1e9bfc0b00a2bcf979a7da7689c6272d092a8f0fbb1d544c096af34"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd55cd8",
+        "size": 84,
+        "sha256": "f598a60aa7ef2a9ced265a7bfb03ec0031d158cc6c4cde442706e067bcc16465"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_ZN14b2PolygonShape3SetEPK6b2Vec2iPKf": {
+        "kind": "function",
+        "address": "0x9683e0"
+      },
+      "_ZN16PhysicAttributes13SetIsOnGroundEib": {
+        "kind": "function",
+        "address": "0x3e10b8"
+      },
+      "_ZN16PhysicAttributes7s_worldE": {
+        "kind": "object",
+        "address": "0xe9def0",
+        "got": "0xe86dd8"
+      },
+      "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
+        "kind": "function",
+        "address": "0x3d6b44"
+      },
+      "_ZN6b2Body11SetMassDataEPK10b2MassData": {
+        "kind": "function",
+        "address": "0x969d48"
+      },
+      "_ZN6b2Body12SetTransformERK6b2Vec2f": {
+        "kind": "function",
+        "address": "0x96a060"
+      },
+      "_ZN6b2Body13CreateFixtureEPK12b2FixtureDef": {
+        "kind": "function",
+        "address": "0x9698e4"
+      },
+      "_ZN6b2Body13ResetMassDataEv": {
+        "kind": "function",
+        "address": "0x969b48"
+      },
+      "_ZN6b2Body13SetTransformZEfPKf": {
+        "kind": "function",
+        "address": "0x969ee8"
+      },
+      "_ZN6glitch5scene10ISceneNode22updateAbsolutePositionEb": {
+        "kind": "function",
+        "address": "0x698d00"
+      },
+      "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
+        "kind": "function",
+        "address": "0x96bcfc"
+      },
+      "_ZTV12b2FixtureDef": {
+        "kind": "object",
+        "address": "0xe3c5e0",
+        "got": "0xe87b4c"
+      },
+      "_ZTV13b2CircleShape": {
+        "kind": "object",
+        "address": "0xe79de8",
+        "got": "0xe85cf8"
+      },
+      "_ZTV14b2PolygonShape": {
+        "kind": "object",
+        "address": "0xe79e10",
+        "got": "0xe86cd4"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "asin": {
+        "kind": "import",
+        "plt": "0x370be8"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      }
+    },
     "vehicles-VehicleCrush": {
       ".LC0": {
         "kind": "local",
@@ -185306,10 +185441,18 @@
         "kind": "function",
         "address": "0x3cfbc8"
       },
+      "_ZN16PhysicAttributes12getCarHeightERKN6glitch4core8vector3dIfEEfP7Vehiclef": {
+        "kind": "function",
+        "address": "0x3e10e8"
+      },
       "_ZN16PhysicAttributes7s_worldE": {
         "kind": "object",
         "address": "0xe9def0",
         "got": "0xe86dd8"
+      },
+      "_ZNK13CollisionMesh7getAABBEv": {
+        "kind": "function",
+        "address": "0x3e4704"
       },
       "gPhysicMgr": {
         "kind": "object",

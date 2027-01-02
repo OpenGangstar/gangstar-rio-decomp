@@ -1609,7 +1609,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3cfbc4	4	arm	7	887	world		game	matched	src/game/world/PhysicInfo.cpp
 0x3cfbc8	208	arm	7	36272	world		game	matched	src/game/world/PhysicInfo.cpp
 0x3cfc98	76	arm	7	19933	world		game	matched	src/game/world/PhysicInfo.cpp
-0x3cfce4	276	arm	7	28426	world		game	pending	
+0x3cfce4	276	arm	7	28426	world		game	matched	src/game/world/PhysicInfo.cpp
 0x3cfdf8	392	arm	7	31343	world		game	matched	src/game/world/DestructibleInfo.cpp
 0x3cff80	392	arm	7	2067	world		game	matched	src/game/world/DestructibleInfo.cpp
 0x3d0108	216	arm	7	18474	world		game	matched	src/game/world/DestructibleInfo.cpp
@@ -6274,7 +6274,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x51336c	32	arm	7	1213	rendering		game	matched	src/game/rendering/SunOcclusionVolume.cpp
 0x51338c	1156	arm	7	5769	rendering		game	matched	src/game/rendering/SunOcclusionVolume.cpp
 0x513810	68	arm	7	16944	rendering		game	matched	src/game/rendering/SunOcclusionVolume.cpp
-0x513854	792	arm	7	24854	rendering		game	pending	
+0x513854	792	arm	7	24854	rendering		game	matched	src/game/rendering/SunOcclusionVolumeLinearPoint.cpp
 0x513b6c	124	arm	7	29497	rendering		game	matched	src/game/rendering/SunOcclusionVolume.cpp
 0x513be8	164	arm	7	33216	rendering		game	matched	src/game/rendering/SunOcclusionVolumePointPosition.cpp
 0x513c8c	84	arm	7	9310	libraries	glitch	glitch	excluded	
@@ -11172,7 +11172,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x61ee38	392	arm	7	13795	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61efc0	268	arm	7	24463	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61f0cc	68	arm	7	33886	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x61f110	2312	arm	7	12149	vehicles		game	pending	
+0x61f110	2312	arm	7	12149	vehicles		game	matched	src/game/vehicles/VehicleCreateBody.cpp
 0x61fa18	348	arm	7	19886	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61fb74	124	arm	7	24188	vehicles		game	matched	src/game/vehicles/VehicleSeatAccessible.cpp
 0x61fbf0	92	arm	7	5401	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

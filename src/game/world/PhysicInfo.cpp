@@ -30,8 +30,11 @@ template <class T> class aabbox3d {
 public:
     bool overlapsXY(const aabbox3d &other) const
     {
-        return MinEdge.X <= other.MaxEdge.X && MaxEdge.X >= other.MinEdge.X
-            && MinEdge.Y <= other.MaxEdge.Y && MaxEdge.Y >= other.MinEdge.Y;
+        bool overlaps = false;
+        if (MinEdge.X <= other.MaxEdge.X && MaxEdge.X >= other.MinEdge.X
+            && MinEdge.Y <= other.MaxEdge.Y && MaxEdge.Y >= other.MinEdge.Y)
+            overlaps = true;
+        return overlaps;
     }
 
     vector3d<T> MinEdge;
@@ -39,6 +42,10 @@ public:
 };
 }
 }
+
+// With a shared copy GCC expands this test late and resolves its bool by jump threading. That moves blocks, so that
+// the last branch of FindHeightWithCar() probably stays a real one until the final pass. Retail's order needs this.
+extern template bool glitch::core::aabbox3d<float>::overlapsXY(const aabbox3d &) const;
 
 typedef glitch::core::vector3d<float> vector3df;
 
@@ -234,4 +241,25 @@ bool PhysicInfo::IsCurrentMaterialID(int index)
     if (triangle.value == 0xffffffff)
         return false;
     return triangle.material == gPhysicMgr.surfaces[triangle.surface].materials[index];
+}
+
+// Raises lowSentinel to the roof of the car that the character stands on, or
+// forgets the car when there is no height for the position.
+void PhysicInfo::FindHeightWithCar(Character *character)
+{
+    Box2DUserInfo *info = character->getBody()->userData;
+    character->carUnderneath->getBody();
+    const glitch::core::aabbox3d<float> box = *info->object->getBoundingBox();
+    glitch::core::aabbox3d<float> car;
+    car = character->carUnderneath->collisionMesh.getAABB();
+    if (box.overlapsXY(car)) {
+        float height = PhysicAttributes::getCarHeight(character->GetPosition(), box.MaxEdge.Z,
+                                                      character->carUnderneath, car.MinEdge.Z);
+        if (height == -999999.0f) {
+            character->isOnCar = false;
+            character->carUnderneath = 0;
+        } else {
+            lowSentinel = height;
+        }
+    }
 }

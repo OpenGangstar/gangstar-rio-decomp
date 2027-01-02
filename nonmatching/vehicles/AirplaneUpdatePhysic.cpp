@@ -1,18 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,472 bytes as in retail, with the same 2,052 instructions and the same literals; only the order of blocks and
-// some registers and operand orders differ (243 lines after alignment). No instruction was ever missing: the four bytes
-// that the earlier draft lacked were padding in the literal pools at 0x1760, 0x1dcc and 0x20fc, which follows from the
-// order of the blocks. State by section:
-// - 0x0000-0x05ff exact (wheel offsets, driver test, side forces, drift, attitude, speed ratio).
-// - 0x0600-0x0bbb same shape, other registers: s19 and s20 are exchanged (drag.y and the water height), and
-//   the operands of fmacs at 0x9a8 (push) and of fmuls at 0xad0 (steering angle) are in the other order.
-// - 0x0bbc-0x0c60 same shape: s14 and s15 are exchanged between the two limits of the wheel speed.
-// - 0x0c61-0x167f exact, apart from jumps into the sections below.
-// - 0x1680-0x2117 the same blocks in another order. Retail begins with the blocks that stand here at 0x18d8, 0x1974 and
-//   0x1988, then follow those of 0x1680-0x18b4. All have the estimated frequency 225 where the entry has 900, so the order
-//   among equals decides, and that depends on how many blocks wait in GCC's heap. Retail's wall (0x1c98) now has the
-//   right form, with the second product at 0x2024. The drift test at 0x1c28 stands too far back (0x1fc4): it has 79 here
-//   and needs 113 to 131.
+// NONMATCHING: 8,472 bytes as in retail, with the same 2,052 instructions and the same literals (76 lines differ after
+// alignment, 243 before round 17). What is left:
+// - one block out of order: retail's 0x19d0 stands at 0x1a14 here, and the jumps and literal offsets follow from that.
+// - the operands of fmacs at 0x9a8 and 0x9ac (push), of fmuls at 0xad0 (steering angle) and of the compares at 0xfec and 0x140c.
+//   With a clamp() that takes its values by copy and getDriver() declared in Airplane itself, only 0xad0 remains. Both
+//   are changes of the shared header Airplane.h and were only tried in a copy.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -54,6 +46,16 @@
 // - hasDriver() in the test of the side forces, with the drift test in one condition, gives retail's order from 0x1680 to
 //   0x1c5c apart from the block of 0x14cc, which moves behind 0x194c (8,468 bytes, 224 lines). So the estimates around
 //   this test decide the order among equals. Not tried: other forms of the side forces that keep 0x14cc in its place.
+// Round 17, twelve attempts (the limit: six for the order, six for the registers), each a search of 36 to 48 forms:
+// - order: 16 forms of the test before the side forces; accessors in Airplane; helpers with early returns; SetAwake() with
+//   its real body; forms of the first driver test; copies of the accessors kept with an attribute. None completed it.
+// - registers: zeros assigned in a chain and explicit instances (no change); forms of the speed limits; a helper for the
+//   limits that takes its values by copy (corrects s14 and s15 in 0x0bbc-0x0c60); the scaling of the drag moved behind the
+//   block of its products (corrects s19 and s20, and nearly the whole order from 0x1680); then the side forces and the
+//   steering angle again on top of these.
+// - side forces: the block of isCurrentPlayer() needs the frequency 629 to 656, that is 900 with two pointer tests of 85 %.
+//   The second test of the pointer below is fitted to give that; it leaves no instruction, and retail's real form of it is
+//   unknown. getDriver() && !(getDriver() && getDriver()->isCurrentPlayer()) gives the same code.
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
@@ -124,6 +126,8 @@ template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator*(
 
 // The name is inferred. See the comment at the top.
 static inline int getType(const Airplane *airplane) { return airplane->vehicleType; }
+// Takes its values by copy, as the clamp in Boat.cpp does; the name is inferred.
+static inline float limitSpeed(float value, float low, float high) { return value > high ? high : (value < low ? low : value); }
 
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
@@ -171,7 +175,7 @@ void Airplane::UpdatePhysic(float elapsed)
     const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
-    if (getDriver() && !getDriver()->isCurrentPlayer()) {
+    if (getDriver() && drivers[0] && !getDriver()->isCurrentPlayer()) { // fitted second test, see above
         frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 1.5f * mass * 0.15f;
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     } else {
@@ -179,36 +183,34 @@ void Airplane::UpdatePhysic(float elapsed)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     }
 
-    if (getDriver()) {
-        if (!isAirborne()) {
-            if (getDriver()->isCurrentPlayer()) {
-                // The airplane drifts when the side force of the rear axle exceeds the threshold.
-                const float weight = mass;
-                const float rearGrip = driftRearGrip;
-                const float threshold = skidThreshold;
-                const float inverse = 1000.0f / weight;
-                const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
-                const float measure = inverse * energy;
-                if (driftAmount > 0.0f) {
-                    driftAmount += elapsed;
-                    if (driftAmount > 1.0f)
-                        driftAmount = 1.0f;
-                    const float friction = weight * 0.3f / 1000.0f;
-                    frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
-                    const float rearFriction = rearGrip * friction;
-                    rearImpulse *= 1.0f - driftAmount + rearFriction * driftAmount;
-                    const float stopLimit = threshold * 15000.0f;
-                    if (measure < stopLimit) {
-                        driftAmount = 0.0f;
-                        if (getDriver() == Player::s_player)
-                            Player::s_player->driftFinished();
-                    }
-                } else {
-                    const float skidLimit = threshold * 20000.0f;
-                    const float slideLimit = threshold * 5000.0f;
-                    if (measure > skidLimit || (measure > slideLimit && (soundFlags & 2)))
-                        driftAmount = soundFlags & 2 ? 1.0f : 0.5f;
+    if (getDriver() && !isAirborne()) {
+        if (getDriver()->isCurrentPlayer()) {
+            // The airplane drifts when the side force of the rear axle exceeds the threshold.
+            const float weight = mass;
+            const float rearGrip = driftRearGrip;
+            const float threshold = skidThreshold;
+            const float inverse = 1000.0f / weight;
+            const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
+            const float measure = inverse * energy;
+            if (driftAmount > 0.0f) {
+                driftAmount += elapsed;
+                if (driftAmount > 1.0f)
+                    driftAmount = 1.0f;
+                const float friction = weight * 0.3f / 1000.0f;
+                frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+                const float rearFriction = rearGrip * friction;
+                rearImpulse *= 1.0f - driftAmount + rearFriction * driftAmount;
+                const float stopLimit = threshold * 15000.0f;
+                if (measure < stopLimit) {
+                    driftAmount = 0.0f;
+                    if (getDriver() == Player::s_player)
+                        Player::s_player->driftFinished();
                 }
+            } else {
+                const float skidLimit = threshold * 20000.0f;
+                const float slideLimit = threshold * 5000.0f;
+                if (measure > skidLimit || (measure > slideLimit && (soundFlags & 2)))
+                    driftAmount = soundFlags & 2 ? 1.0f : 0.5f;
             }
         }
     }
@@ -238,12 +240,12 @@ void Airplane::UpdatePhysic(float elapsed)
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
-        const float length = drag.Length();
-        if (length != 0.0f) {
-            drag *= dragFactor / length;
-            if (!isAirborne())
-                drag *= 2.0f;
-        }
+    }
+    const float length = drag.Length();
+    if (length != 0.0f) {
+        drag *= dragFactor / length;
+        if (!isAirborne())
+            drag *= 2.0f;
     }
 
     const vector3df position = GetPosition();
@@ -430,7 +432,7 @@ void Airplane::UpdatePhysic(float elapsed)
         cap = glitch::core::clamp(cap, 0.0f, 1.0f);
         const float slowest = g_planeMaxNegZVelocity * cap * KMH * 100.0f;
         const float fastest = pitchRatio * g_planeMaxPosZVelocity * KMH * 100.0f;
-        wheels[i].speed = glitch::core::clamp(acceleration + wheels[i].speed + lift, slowest, fastest);
+        wheels[i].speed = limitSpeed(acceleration + wheels[i].speed + lift, slowest, fastest);
     }
     if ((wheels[0].unknown_24.Y < 0.0f && wheels[3].unknown_24.Y < 0.0f && wheels[1].unknown_24.Y > 0.0f && wheels[2].unknown_24.Y > 0.0f)
         || (wheels[1].unknown_24.Y < 0.0f && wheels[2].unknown_24.Y < 0.0f && wheels[0].unknown_24.Y > 0.0f && wheels[3].unknown_24.Y > 0.0f)) {

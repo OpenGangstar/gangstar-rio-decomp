@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=551
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=600
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
-// NONMATCHING: 1604 bytes, retail has 1636; 116 instructions have no partner, 98 without
-// register numbers. All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
+// NONMATCHING: 1616 bytes, retail has 1636; 85 instructions have no partner, 65 without
+// register numbers (116 / 98 before round 27). All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
 // pop() early; both copies of the node insertion are then expanded where retail has them.
 // Differences left:
 // - Retail keeps the two copies of the node insertion apart, with the flag for the side in fp. Here the flag is on the
@@ -70,6 +70,20 @@
 //   5. 24 builds with a static function and 8 higher limits. 6. 48 builds with the distance test in a function that returns
 //      false first. Neither gives retail's branch.
 // Wanted: a form of these tests that is a call at the time of the estimates and costs no more than the call.
+// Round 27, seven searches (214 builds, one search over the limit of six). The distance test now has retail's branch and no call.
+//   1. settingsChanged() marked as used, with six forms of the tests in front: its call has a frequency of 0.096, and GCC
+//      expands nothing below 0.1 that makes the unit grow. That is why it stayed a call in round 26.
+//   2. The distance test and the settings in one helper, without a constant argument: a call, or the other branch.
+//   3. The flag gReprocess passed by reference, which is the same constant in every call. At a lower limit for rare calls
+//      (--param hot-bb-frequency-fraction=2000, diagnosis only) the copy is expanded, and 64 / 24 is left.
+//   4. Six forms of needsRestart() that is expanded early: the call in it stays at 0.096, or 0.116 with the wrong branch.
+//   5. Diagnosis: a test in front of the second isLoaded() that disappears gives the distance test 0.434 in place of 0.334, and
+//      retail's branch without any helper. But then the calls of operator->() are not expanded as in retail.
+//   6. needsRestart() marked as used, with gReprocess by reference: expanded late everywhere, but with the old branch.
+//   7. Both helpers marked as used: inside needsRestart() the call of settingsChanged() is frequent enough, and the restart
+//      gets 71%. Kept, with the limit 600. New difference: radiusSafe has r9 and the head of the set
+//      a stack slot (retail the other way round), and one assertion block moves back.
+// Left: the two copies of the node insertion, whose ends GCC still joins; no build of round 27 was spent on them alone.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -598,9 +612,18 @@ private:
         return segment;
     }
     // Inferred: the three comparisons as a function of their own fit the registers better.
-    bool settingsChanged(float radiusAdd, float radiusSafe, float distance) const
+    // Fitted, as for needsRestart(): "used" keeps a copy, so GCC estimates the branches while this is still a call.
+    __attribute__((used)) bool settingsChanged(float radiusAdd, float radiusSafe, float distance) const
     {
-        return streamedRadiusAdd != radiusAdd || streamedRadiusSafe != radiusSafe || streamedDistance != distance;
+        return streamedRadiusAdd != radiusAdd || streamedRadiusSafe != radiusSafe || streamedDistance != distance || unknown_138;
+    }
+    // Inferred. "used" is a stand-in for other callers in the original unit. The flag comes by reference because GCC makes a copy of
+    // a function for an argument that is constant, and expands that copy late.
+    __attribute__((used)) bool needsRestart(float radiusAdd, float radiusSafe, float distance, const bool &reprocess) const
+    {
+        if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength() >= gMinDistanceToRestartStreaming)
+            return true;
+        return settingsChanged(radiusAdd, radiusSafe, distance) || reprocess;
     }
     float distanceToStreamed(const vector3df &position) const
     {
@@ -679,7 +702,7 @@ void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radi
         return;
 
     lastPosition = position;
-    if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength() >= gMinDistanceToRestartStreaming || settingsChanged(radiusAdd, radiusSafe, distance) || unknown_138 || gReprocess) {
+    if (needsRestart(radiusAdd, radiusSafe, distance, gReprocess)) {
         grid->setRadiusAdd(radiusAdd);
         grid->setRadiusSafe(radiusSafe);
         grid->setPos(position);

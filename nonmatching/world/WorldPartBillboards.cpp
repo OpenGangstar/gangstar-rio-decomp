@@ -3,8 +3,8 @@
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// NONMATCHING: 2720 bytes, retail has 2712. 102 instructions of both sides have no partner, 16 without register numbers
-// (110 before round 26).
+// NONMATCHING: 2712 bytes, as in retail. 94 instructions of both sides have no partner, 12 without register numbers
+// (102 before round 27, 110 before round 26).
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
 // numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
 //   +0x0000 tests at the start                     same 100%, shape 100%
@@ -23,7 +23,8 @@
 //   +0x099c unlikely blocks                        same 100%, shape 100%
 // Differences left:
 // - GCC loads the constant -12 before the loop over the corners, retail inside it. Other registers follow from that.
-// - Loop over the ranges of changeVertices(): GCC copies the range pointer (mov r9, r5) and orders two loads otherwise.
+// - Loop over the ranges of changeVertices(): GCC orders two loads and two stores of the job otherwise. (The copy of the range
+//   pointer, mov r9, r5, is gone since round 27.)
 // - Registers of the floating-point values, and the order of the unlikely blocks.
 // The notes up to round 13 describe older texts.
 // What helped in this version: the switch over the type of the normals, a normal stored as one vector, safeAcos() in
@@ -89,6 +90,16 @@
 //      size in two steps, a reference to the lock. Only the null test changes the code (one instruction more).
 //   4. 40 constant loops inside the loops (test only). Ten and more passes per range correct the two loads at +0x700 (96 / 10).
 //   5. 40 forms of the address and the size in the loop over the corners: the same code, or 104 / 20.
+// Round 27, six attempts (154 builds). The text now has retail's 648 instructions, each as often as in retail; what is left
+// is the place of -12, two loads and two stores of the job, and registers.
+//   1. 16 forms of a lock object around jobs.push_back(): the same code, or 2740 bytes with a null test.
+//   2. 13 ways to read the range. With an iterator object for the ranges of a job GCC spills the range pointer and keeps the
+//      address of the lock in r9, as retail does. Kept. A range that is declared behind the buffer has the same number
+//      of instructions, but more differ (106 / 20).
+//   3. The iterator in the loop over the corners too (265 / 123 and more), or declared later in changeVertices() (98 / 16).
+//   4. 32 ways to fill the job (constructors, an initialiser list, all orders of the members): 94 / 12 or a little worse.
+//   5. 48 forms of the declarations in front of the corners (order, type of stride, size and start of a range): no change.
+//   6. 36 forms of the store into corners[], of the count and of the visitor: -12 stays in front of the loop.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -548,15 +559,26 @@ struct BillboardWriter {
     vector3df normal;
 };
 
+// Steps through the ranges of a segment. The name is inferred; with a plain pointer GCC spills the address of the lock instead.
+struct VertexRangeIterator {
+    explicit VertexRangeIterator(const glitch::scene::SVertexRange *range) : range(range) {}
+    bool valid() const { return range != 0; }
+    void operator++() { range = range->next; }
+    const glitch::scene::SVertexRange &operator*() const { return *range; }
+    const glitch::scene::SVertexRange *operator->() const { return range; }
+
+    const glitch::scene::SVertexRange *range;
+};
+
 template <class Visitor> static inline void changeVertices(SegmentBatchMesh *mesh, unsigned int id, Visitor visitor)
 {
     const SegmentBatchMesh::SegmentData *segment = mesh->getSegment(id);
     if (!segment)
         return;
     const int stride = mesh->getBatch(segment->batch)->getVertexStride();
-    const glitch::scene::SVertexRange *range = segment->ranges;
+    VertexRangeIterator range(segment->ranges);
     boost::intrusive_ptr<glitch::video::IBuffer> buffer(mesh->vertexBuffer);
-    for (; range; range = range->next) {
+    for (; range.valid(); ++range) {
         const int offset = range->before + range->offset;
         unsigned int size = range->size - range->skipped();
         char *vertex = buffer->data + offset;

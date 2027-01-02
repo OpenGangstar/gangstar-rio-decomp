@@ -19,6 +19,15 @@
 // The helpers leave the assertion first. -fno-tree-vrp corrects the register of the released memory. With limit, last
 // and first stored in this order the size is right, but then first is stored before the other two, and retail computes
 // the new last in a register of its own.
+// Round 21, six attempts (about 110 forms), 1,340 bytes. 1, 2: the released memory keeps its register when the destroy loop
+// compares pointers of another type, because vrp2 then does not replace first by last. Adopted below; the type is fitted.
+// 3, 6: as a diagnosis, a loop that GCC unrolls completely inside "while (size < 16)" (from two rounds on) lowers all estimates,
+// and the new limit and last then get r1 and r2 as in retail, without the combined store. So retail's estimate of reserve() is
+// lower than 182 of 10,000, against 204 here; 75 is low enough. Then only the three stores stand in another order (first
+// before the sum for last) and the assertion of setData is still first. Not adopted, as no natural loop was found.
+// 4: the length check of the library's reserve(), and reserve() expanded late: the assertion of setData moves from the first to the
+// fourth place. 5: lock objects for the two mutexes: other rotations of the seven assertions, which all have the same estimate.
+// A common factor on all frequencies does not change the order of the assertions in a replay of the heap.
 // CStreamTexture::getTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
@@ -168,7 +177,8 @@ private:
     }
     static void destroy(T *from, T *to)
     {
-        for (; from != to; ++from)
+        // Fitted: see round 21 above.
+        for (; reinterpret_cast<char *>(from) != reinterpret_cast<char *>(to); ++from)
             from->~T();
     }
 

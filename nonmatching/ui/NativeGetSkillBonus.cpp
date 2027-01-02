@@ -73,6 +73,18 @@
 // factor corrects three more lines. 2: 16 forms of the arguments, the index and the result: the values at the start and the members of
 // "call" do not change. 3: a diagnosis in scratch copies: a function with up to 19 spilled values in front of this one changes nothing.
 // Open: the temporaries at the start have r0 and r1 where retail has r1 and r2, and the new string and the empty one exchange r8 and sl.
+// Round 25, 6 attempts, 76 builds and 10 for a diagnosis: still 63 words, but most of them have one cause each.
+// The start and all temporaries: retail never uses r0 as a reload register, because the index of the first argument is in r0 and a
+// register from r1 to r3 is free when the stack guard is read. Here the index is in r3. Its preference for r0 comes through a copy
+// whose weight is the entry's frequency; the product is rounded down to zero below 1,280 of 10,000, and the entry has 1,258. In a copy
+// with the body of "if (skill)" in a late expanded function the entry has 1,443 and the index is in r0 as in retail, but the four
+// destructors are then expanded too (1,472 bytes). So the test of skill has less than about 88% in retail, where pointer test and
+// early return give 89.9%; without the early return it would be 85%.
+// r8 and sl: the new string's record (35,330) goes before its text (32,690). Retail needs the opposite order, so the
+// blocks that create the record should be rarer, by an estimate at about 4,800 or less where they have 5,547.
+// 1: eight forms of the text pointer and of _S_construct. 2: seven of the default case and the test of skill. 3: ten of the
+// same test, of a function for the body and of the string's helpers, two of them with six limits. 4: the constructors of the vector.
+// 5: six other functions for parts of the body. 6: the allocator's constructors and operator==, and limits for the late function.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>

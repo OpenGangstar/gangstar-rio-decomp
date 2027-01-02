@@ -72,6 +72,10 @@
 // second arm 3, and a repeated test of the free space around the growth gives it 1, but the arm stays in line. The two arms
 // share the weight evenly in all these forms; retail's second arm probably has at most a third of it. Helpers for the free space,
 // for the clamp and for the length test change nothing.
+// Weights that retail needs, by the replay: the loop over the paths has 1,122, the growth 11 and the entry 62. The second arm of the clamp
+// must have at most a third of the weight of the edge around it (here both have 6), so the first arm needs about two
+// thirds of the growth. The block that throws the logic error needs at most the 75 of the block that creates the SoundManager
+// (here 168). Worth a try: a test that is expanded late from a function with a bool, as in src/game/world/PhysicInfo.cpp.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

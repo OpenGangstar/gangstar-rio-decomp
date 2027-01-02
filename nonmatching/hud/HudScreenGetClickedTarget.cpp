@@ -3,10 +3,17 @@
 // Open:
 //   - s12 and s13 are exchanged in the segment test (length of the X axis and lower limit), and twice the difference
 //     "maximum - start" or "minimum - start" uses the register of "start" instead of the one of the edge.
-//   - The Z component of "upper * padding" has its operands in the other order (one product, two copies). The name with
-//     the lower SSA number goes first. Here the padding is the PHI padding_1, the lowest number that exists, so it always
-//     goes first. In retail the padding must have another name: lower than those of upper.X and upper.Y, higher than
-//     that of upper.Z. Next to try: the doubled padding as a second variable or from an inline function.
+// Round 20, six attempts (26 words became 24):
+//   - Solved: the order of the operands in "padding * Z". One vector serves for both offsets from the centre, and the
+//     padding comes from an inline function (by value). Either change alone is not enough. The padded box is declared
+//     in front of the centre and assigned later; that gives the comparison of the last copy loop.
+//   - An explicit instance of line3d<float>::getVector() puts s12 and s13 right, but exchanges s10 and s11 (Y axis) and
+//     turns the comparison of the last copy loop: 33 words. This is the next place to work on.
+//   - No effect: the padding as a second variable, assigned later, or doubled through a reference; the order of the
+//     declarations; minimum, maximum and centre assigned later; the limits of the segment in the caller or in an
+//     overload with two references; 11 other forms of the axis length and of the direction.
+//   - Larger: the length computed in both branches (+12 bytes) or written out in each division (+52), the direction
+//     taken before the test (+100) or as an argument (+116), "last" tested before "first" (-28).
 // Round 19, section a (vector growth), two attempts, solved:
 //   - The declared specialisation of BoxList::size() was wrong. Retail only calls its shared copy because GCC does not
 //     expand it there; with the ordinary member the copy loops of both growths continue as in retail (+16 bytes).
@@ -323,6 +330,9 @@ extern bool gDebugScreenTargeting;
 extern BoxList boxes;
 extern BoxList tboxes;
 
+// Characters get twice the padding when the player has the first flag.
+inline float paddingFor(float padding, bool doubled) { return doubled ? padding * 2.0f : padding; }
+
 // Returns the first object whose enlarged bounding box the ray meets and that the player can see.
 // The box grows with the distance.
 LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool charactersOnly) const
@@ -348,19 +358,17 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
             box = mesh->getTransformedBoundingBox();
         else
             box = object->getBoundingBox();
-        float padding = glitch::core::clamp(object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f, 1.0f, 300.0f);
-        if (object->type->category == ObjectType::CATEGORY_CHARACTER && (Player::s_player->characterFlags & 1))
-            padding *= 2.0f;
+        const float padding = paddingFor(glitch::core::clamp(object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f, 1.0f, 300.0f), object->type->category == ObjectType::CATEGORY_CHARACTER && (Player::s_player->characterFlags & 1));
         if (gDebugScreenTargeting)
             boxes.push_back(box);
-        vector3df lower;
-        vector3df upper;
+        vector3df offset;
+        Box padded;
         const vector3df center = box.getCenter();
-        lower = box.MinEdge - center;
-        const vector3df minimum = box.MinEdge + lower.normalize() * padding;
-        upper = box.MaxEdge - center;
-        const vector3df maximum = upper.normalize() * padding + box.MaxEdge;
-        const Box padded(minimum, maximum);
+        offset = box.MinEdge - center;
+        const vector3df minimum = box.MinEdge + offset.normalize() * padding;
+        offset = box.MaxEdge - center;
+        const vector3df maximum = offset.normalize() * padding + box.MaxEdge;
+        padded = Box(minimum, maximum);
         if (gDebugScreenTargeting)
             tboxes.push_back(padded);
         if (!padded.intersectsWithSegment(ray))

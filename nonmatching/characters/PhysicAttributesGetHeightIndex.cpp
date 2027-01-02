@@ -48,6 +48,12 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
 // area (4686) falls through into the test of u > 1, because 2343 is above the limit of 2000 (1,396 bytes, 101 words).
 // Without effect: groups of the six tests in helpers, one result variable for the edges, one file with
 // GetTriangleFromPos that shares the helper.
+// Round 20, six attempts (40, 42, 48, 48, 48 and 48 forms), none better. X and Y of vertex 0 copied in front of the
+// weights, v and w assigned inside the condition and the message test as a named flag with an early return give all
+// instructions in retail's order, and `index` in sl, with the weights expanded late; but `this` and `crossing` are then
+// exchanged and the operands of some products are swapped (1,396 bytes, 25 words). There the estimates are 5217 for the
+// area, 1513 for u > 1 and 48 for the last block. Worse: the edge stages left through a loop, as nested conditions or
+// through helpers, a late helper for u > 1, the vertices by value.
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

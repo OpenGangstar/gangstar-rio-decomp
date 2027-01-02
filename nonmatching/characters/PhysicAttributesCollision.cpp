@@ -21,6 +21,12 @@
 // Round 19, no search: retail has 745 instructions, this has 728. By kind the 17 missing ones are 5 add, 5 mov, 4 str,
 // 2 fcpys and 1 ldmib, which fits addresses that are formed and stored twice. -fno-tree-vrp gives 2,848 bytes; -fno-
 // unit-at-a-time changes nothing.
+// Round 20, five attempts (48 forms each), none better in size and order together. In retail it is the Y of a corner
+// whose address is formed again, next to the address shared by X and Z: as an add in another block (+0x7c0, +0x9fc), as
+// a copy that nothing uses in the same block (+0x510, +0x5b0), and as a stored address that is not read (+0x4fc). Y
+// read through the address of X gives such second addresses, but from the start of the array and not from retail's base
+// (2,932 to 3,056 bytes). Without effect: copies by member through a helper, the corner of the ratio by value, 28 of 48
+// compiler flags; the other flags are worse. The source of the second address is not found.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.

@@ -84,6 +84,11 @@
 // that round to 0 or 1: at least 8 pairs of blocks stay in the wrong order. 1: the number in ASValue copied as two
 // words, in four forms with six unit limits: 98 registers or more differ instead of 74. 2: an empty loop at four places with five
 // limits (diagnosis in scratch copies only): 155 or more, because the loop also counts for the inliner and other calls are expanded.
+// Round 25, 4 attempts, 50 builds: still 93 words. 1: the text kept as a pointer to void gives 7,904 bytes and 1,155 words. 2: the same
+// with limits from 2300 to 2400, all worse; a function that returns the text changes nothing. 3: nine forms of the search for the line
+// break and three of them with six limits. 4: ten forms of the test that skips an item. None changes the cold blocks without changing
+// the code before them. The replay of the block layout had counted blocks without a place as correct. Asked again, 18 pairs are in the
+// wrong order; the best set of three changed estimates (the exit 0 for 1, one block 183 for 294 and one 87 for 58) leaves 5.
 #include <stddef.h>
 
 extern "C" {

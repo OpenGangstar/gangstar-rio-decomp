@@ -39613,6 +39613,29 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch2io9IReadFileEEptEvE19__PRETTY_FUNCTION__": "0xd44adc"
       }
     },
+    "rendering-SunOcclusionVolumeLinearPoint": {
+      "source": "src/game/rendering/SunOcclusionVolumeLinearPoint.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZNK18SunOcclusionVolume14GetLinearPointERKN6glitch4core8vector3dIfEEib": {
+          "address": "0x513854",
+          "kind": "code"
+        }
+      }
+    },
     "rendering-SunOcclusionVolumePointPosition": {
       "source": "src/game/rendering/SunOcclusionVolumePointPosition.cpp",
       "flags": [
@@ -65723,6 +65746,35 @@
         }
       }
     },
+    "vehicles-VehicleCreateBody": {
+      "source": "src/game/vehicles/VehicleCreateBody.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle10CreateBodyEv": {
+          "address": "0x61f110",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd55250",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd55cd8"
+      }
+    },
     "vehicles-VehicleCrush": {
       "source": "src/game/vehicles/VehicleCrush.cpp",
       "flags": [
@@ -72139,6 +72191,10 @@
         "-fsigned-char"
       ],
       "symbols": {
+        "_ZN10PhysicInfo17FindHeightWithCarEP9Character": {
+          "address": "0x3cfce4",
+          "kind": "code"
+        },
         "_ZN10PhysicInfo19IsCurrentMaterialIDEi": {
           "address": "0x3cfc98",
           "kind": "code"

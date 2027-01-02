@@ -4269,6 +4269,11 @@
       "base_path": "build/android-arm/resolved/rendering-SunOcclusionVolume.o"
     },
     {
+      "name": "rendering-SunOcclusionVolumeLinearPoint",
+      "target_path": "build/android-arm/target/rendering-SunOcclusionVolumeLinearPoint.o",
+      "base_path": "build/android-arm/resolved/rendering-SunOcclusionVolumeLinearPoint.o"
+    },
+    {
       "name": "rendering-SunOcclusionVolumePointPosition",
       "target_path": "build/android-arm/target/rendering-SunOcclusionVolumePointPosition.o",
       "base_path": "build/android-arm/resolved/rendering-SunOcclusionVolumePointPosition.o"
@@ -6287,6 +6292,11 @@
       "name": "vehicles-VehicleConstructor",
       "target_path": "build/android-arm/target/vehicles-VehicleConstructor.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleConstructor.o"
+    },
+    {
+      "name": "vehicles-VehicleCreateBody",
+      "target_path": "build/android-arm/target/vehicles-VehicleCreateBody.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleCreateBody.o"
     },
     {
       "name": "vehicles-VehicleCrush",
