@@ -1,22 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// ComputeShortestPath is exact here (7000 bytes, no word differs), but only because RunAStar stands in the same file, and
-// RunAStar does not match yet (see PhysicAttributesRunAStar.cpp, which holds its best form). Both can move to src/game
-// together as soon as RunAStar matches. 32 attempts in all.
-// Why RunAStar has to be in the file: it uses TriangleUID::operator==() three times. GCC expands a small inline function
-// early only if the whole file does not grow by that. With ComputeShortestPath as the only user it does so at once; with
-// RunAStar the operator is still a call when the block frequencies are estimated, and is expanded later. The
-// call gives the edge from the ignoreLanes test to the reset of the path a frequency of 181 instead of 127, and GCC
-// continues a trace from 180. So the block of the given start triangle stands where retail has it.
-// The limits of the corner test are passed by reference, which puts two floats of both corner loops into retail's registers.
-// What decided the rest: the list has the layers of the original library (base class, allocator, comparison through
-// base()); the height test is written out in both corner loops; insert() at begin() instead of push_back(); the lists
-// are declared before the positions and triangles; the path is stored in the branch for success and the warning
-// stands in the else branch.
-// Without effect in a file of its own: the comparison in a helper (static, marked as used, defined behind its user) and
-// -fno-early-inlining. No other function of this class uses the operator.
+// RunAStar and ComputeShortestPath belong in one file. Both compare triangles, so TriangleUID::operator==() is still a
+// call when GCC estimates the block frequencies. In a file with only one of them it is expanded earlier, and blocks and
+// registers differ.
 #define PHYSIC_LIBRARY_LIST
 #define PHYSIC_VECTOR_OPERATORS_CALLED
-#include "../../src/game/characters/PhysicAttributes.h"
+#include "PhysicAttributes.h"
 
 extern "C" float fabsf(float value);
 
@@ -134,19 +122,52 @@ static inline void nextSearch()
         s_currentUsed = 0;
 }
 
-// Finds a way from the start to the goal and stores its triangles. When the goal is away from the roads, a search back
-// from the goal finds the nearest road first.
+// One of the triangles that touch the given one only at a corner.
+static inline const TriangleUID &getCorner(const TriangleUID &triangle, int index)
+{
+    const HeightmapTriangle &data = triangle.getTriangle();
+    const TriangleUID *const corners =
+        data.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[data.firstCornerNeighbor] : 0;
+    return corners[index];
+}
+
+// The form was chosen for its branch probability and is not proven: with the results written out GCC takes both as
+// equally likely at the caller, while it expects a plain comparison to fail.
+static inline bool isInLayer(const TriangleUID &triangle, int material)
+{
+    if (triangle.getLayerIndex() != triangle.getSegment().materials[material])
+        return false;
+    return true;
+}
+
+// Chosen for its branch probability as well, and not proven: the written out results make both cases equally likely.
+static inline bool usesLanes(int mode)
+{
+    if (mode == 1)
+        return true;
+    return false;
+}
+
+// The meaning of PhysicAttributes::unknown_85 is open. While it is set, the lane rules count only with ignoreLanes.
+// That the mode is tested here again, after usesLanes(), was chosen for the branch probabilities and is not proven. GCC
+// removes the second test, but the block behind it gets the frequency that it has in retail.
+static inline bool checksLanes(int mode, bool unknown_85, bool ignoreLanes)
+{
+    return mode == 1 && (!unknown_85 || ignoreLanes);
+}
+
 // Searches the cheapest way over the triangles of the height map. Returns the last closed node on success.
 AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarList &closed, TriangleUID &,
                                                        TriangleUID &goal, vector3df target, int mode,
                                                        bool ignoreLanes, bool leaveRoad, int maximum)
 {
     std::_List_iterator<AStarNode> lowest;
-    int costs = mode;
-    if (unknown_85)
-        costs += (!ignoreLanes) * 2;
-    bool found = false;
     AStarList::reverse_iterator result = closed.rend();
+    int costs = 0;
+    if (unknown_85)
+        costs = (!ignoreLanes) * 2;
+    costs += mode;
+    bool found = false;
     int iterations = 0;
     while (open.size() > 0) {
         ++iterations;
@@ -161,12 +182,14 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
                 found = true;
             else if (!unknown_85 && current.pathCost > 3000.0f && current.depth > 50) {
                 const TriangleUID &last = closed.back().triangle;
-                if (!last.isValid() || !last.getLayer().hasIntersections
-                    || last.getLayerIndex() == last.getSegment().materials[0])
+                if (!last.isValid() || !last.getLayer().hasIntersections || isInLayer(last, 0))
                     found = true;
             }
-        } else if (current.triangle == goal || s_nodeCost[mode][FindMaterialID(current.triangle)] != 500.0f) {
-            found = true;
+        } else {
+            if (current.triangle == goal)
+                found = true;
+            else if (s_nodeCost[mode][FindMaterialID(current.triangle)] != 500.0f)
+                found = true;
         }
         if (found) {
             result = closed.rbegin();
@@ -179,12 +202,10 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
             if (i < 3) {
                 next = current.triangle.getTriangle().neighbors[i];
             } else {
-                const HeightmapTriangle &triangle = current.triangle.getTriangle();
-                const TriangleUID *const corners =
-                    triangle.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[triangle.firstCornerNeighbor] : 0;
-                next = corners[(unsigned int)i - 3];
-                if (next.isUnknown_00() && next.getLayerIndex() != next.getSegment().materials[6])
-                    continue;
+                next = getCorner(current.triangle, i - 3);
+                if (next.isUnknown_00())
+                    if (!isInLayer(next, 6))
+                        continue;
             }
             if (!next.isValid())
                 continue;
@@ -198,23 +219,18 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
             const unsigned char material = FindMaterialID(next);
             int cost = (int)s_nodeCost[costs][material];
             int turns = 0;
-            if (mode == 1) {
-                bool checksLanes = ignoreLanes;
-                if (!unknown_85)
-                    checksLanes = true;
-                if (checksLanes) {
-                    if (i < 3) {
-                        if (current.triangle.getLayer().hasIntersections) {
-                            if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
+            if (usesLanes(mode)) {
+                if (checksLanes(mode, unknown_85, ignoreLanes)) {
+                    if (i < 3 && current.triangle.getLayer().hasIntersections) {
+                        if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
+                            continue;
+                        if (!current.triangle.isIntersection())
+                            if (current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
                                 continue;
-                            if (!current.triangle.isIntersection()
-                                && current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
-                                continue;
-                            if (next.isIntersection() && !ignoreLanes) {
-                                turns = current.turns + 1;
-                                if (turns > 5)
-                                    cost = 1000;
-                            }
+                        if (next.isIntersection() && !ignoreLanes) {
+                            turns = current.turns + 1;
+                            if (turns > 5)
+                                cost = 1000;
                         }
                     }
                 }
@@ -259,6 +275,9 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
         return result;
     return closed.rend();
 }
+
+// Finds a way from the start to the goal and stores its triangles. When the goal is away from the roads, a search back
+// from the goal finds the nearest road first.
 bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *start, LevelObject *startObject,
                                            TriangleUID *startTriangle, const vector3df *goal,
                                            LevelObject *goalObject, TriangleUID *goalTriangle, bool,

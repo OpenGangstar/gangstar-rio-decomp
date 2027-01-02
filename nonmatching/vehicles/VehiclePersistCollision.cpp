@@ -21,23 +21,39 @@
 //
 // Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
 // has the same 740 bytes. The calls that are expanded agree with retail, so the neighbours are not the cause.
+//
+// Round 20, four attempts (40 to 48 variants each). The form below has retail's size, 760 bytes, and keeps the test: a helper,
+// used for this vehicle and for the other one, enters a vehicle as crusher or crushed and tells in each branch whether
+// both are known. It must be expanded late (attribute used); expanded early it gives 756 bytes and another order of blocks. What
+// is left: for a vehicle of neither kind GCC threads the two tests here, where retail computes one value (cmp, cmpne, moveq,
+// movne) that joins the two other values, and two stack slots are exchanged. With (crushed != 0) & (crusher != 0) in the last
+// line the value is computed, but at -O3 the constant 0 from the older notes replaces it (744 bytes). The same form at -O2 has
+// 760 bytes and every block of retail, with crusher and crushed in r4 and r5 exchanged; no order of declarations, parameters or
+// operands corrects that. -O2 is a diagnosis only, because many matching functions of this class break with it.
 
 #include "../../src/game/vehicles/Vehicle.h"
+
+// Enters a vehicle as the one that crushes or the one that is crushed, and tells whether both are known.
+__attribute__((used)) static inline bool addVehicle(Vehicle *vehicle, Vehicle *&crusher, Vehicle *&crushed)
+{
+    if (vehicle->unknown_368) {
+        crusher = vehicle;
+        return crushed != 0;
+    }
+    if (vehicle->unknown_369) {
+        crushed = vehicle;
+        return crusher != 0;
+    }
+    return crushed && crusher;
+}
 
 void Vehicle::persistCollision(int flags, Vehicle *other)
 {
     Vehicle *crusher = 0;
     Vehicle *crushed = 0;
-    if (unknown_368)
-        crusher = this;
-    else if (unknown_369)
-        crushed = this;
+    addVehicle(this, crusher, crushed);
     if (other) {
-        if (other->unknown_368)
-            crusher = other;
-        else if (other->unknown_369)
-            crushed = other;
-        if (crushed && crusher && crushed->unknown_369) {
+        if (addVehicle(other, crusher, crushed) && crushed->unknown_369) {
             const vector3df position = crushed->GetPosition();
             const b2Vec2 point(position.X / 100.0f, position.Y / 100.0f);
             bool touching = false;

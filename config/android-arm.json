@@ -10782,6 +10782,52 @@
         }
       }
     },
+    "characters-PhysicAttributesShortestPath": {
+      "source": "src/game/characters/PhysicAttributesShortestPath.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes19ComputeShortestPathEiiPKN6glitch4core8vector3dIfEEP11LevelObjectP11TriangleUIDS5_S7_S9_bbi": {
+          "address": "0x3dca10",
+          "kind": "code"
+        },
+        "_ZN16PhysicAttributes8RunAStarERSt4listI9AStarNode13GameAllocatorIS1_EES5_R11TriangleUIDS7_N6glitch4core8vector3dIfEEibbi": {
+          "address": "0x3dbfbc",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2dcb8",
+        ".LC1": "0xd2dcd8",
+        ".LC10": "0xd2dec0",
+        ".LC11": "0xd2df18",
+        ".LC2": "0xd2dcfc",
+        ".LC3": "0xd2dd34",
+        ".LC4": "0xd2dd68",
+        ".LC5": "0xd2dd8c",
+        ".LC6": "0xd2ddcc",
+        ".LC7": "0xd2de08",
+        ".LC8": "0xd2de58",
+        ".LC9": "0xd2de84",
+        "_Z11clearColorsN6glitch5video6SColorE": "0x41b690",
+        "_Z12clearIndexesRSt6vectorIt13GameAllocatorItEEt": "0x41b6b4",
+        "_Z14clearPositionsRSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EERKS3_": "0x41b664",
+        "_ZNSt15_List_node_base4hookEPS_": "0xc3b420",
+        "_ZNSt15_List_node_base6unhookEv": "0xc3b438"
+      }
+    },
     "characters-Player": {
       "source": "src/game/characters/Player.cpp",
       "flags": [
@@ -67710,6 +67756,53 @@
         ".LC8": "0xd52aa4",
         ".LC9": "0xd52ab4",
         "__dso_handle": "0xe8a024"
+      }
+    },
+    "world-DayTimeUpdateInfo": {
+      "source": "src/game/world/DayTimeUpdateInfo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7DayTime10UpdateInfoEv": {
+          "address": "0x5d3a20",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC10": "0xd52318",
+        ".LC11": "0xd52328",
+        ".LC12": "0xd529dc",
+        ".LC2": "0xd52974",
+        ".LC3": "0xd52994",
+        ".LC4": "0xd52988",
+        ".LC5": "0xd529a0",
+        ".LC6": "0xd529ac",
+        ".LC7": "0xd529c0",
+        ".LC8": "0xd2ca14",
+        ".LC9": "0xd529d0",
+        ".rodata._ZZNK5boost13intrusive_ptrI11MyBillboardEptEvE19__PRETTY_FUNCTION__": "0xd52544",
+        ".rodata._ZZNK5boost13intrusive_ptrI21CustomSkyBoxSceneNodeEptEvE19__PRETTY_FUNCTION__": "0xd52498",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd52444",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene15CLightSceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd524e8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": "0xd5258c",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video6CLightEEptEvE19__PRETTY_FUNCTION__": "0xd523f4",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd525e8",
+        "__sync_add_and_fetch_4": "0x386c40",
+        "__sync_sub_and_fetch_4": "0x386c78"
       }
     },
     "world-DayTimeUpdateSkyEntity": {

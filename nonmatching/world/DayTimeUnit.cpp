@@ -5,7 +5,9 @@
 //   ~DayTime (both copies), 6 words each: the order of the failed checks. Retail inlines ~intrusive_ptr<CLightSceneNode>
 //     early and ~intrusive_ptr<CustomSkyBoxSceneNode> late, which needs more callers of the second. The separate file
 //     src/game/world/DayTimeDestructor.cpp gets that from an explicit instance.
-//   UpdateInfo, 59 words: three operand orders of two dot products, one register, and the order of the failed checks.
+//   UpdateInfo, 7 words: operand orders in the products of vectors. It matches in src/game/world/DayTimeUpdateInfo.cpp. With
+//     that file's vector3d (empty default constructor, no assignment operator) 2 words are left here, but UpdateSkyEntity
+//     then loses its match.
 //   RegisterLights: 1,812 bytes here with LibraryContainers.h. With the library's own vector it has the retail size and
 //     differs in the 4 words of DayTimeRegisterLights.cpp, the signed "<" of the loop over cine_lights.
 // The unknown parts of local objects are arrays of int: -fstack-protector guards a function with a local char array,
@@ -207,6 +209,13 @@ public:
         X *= length;
         Y *= length;
         Z *= length;
+        return *this;
+    }
+    vector3d &inlineNormalize()
+    {
+        const T length = getLengthSQ();
+        if (length != 0)
+            return *this *= T(1) / sqrtf(length);
         return *this;
     }
     void copyTo(T *values) const
@@ -2187,7 +2196,7 @@ void DayTime::UpdateInfo()
             glitch::video::SColor diffuse;
             glitch::video::SColor specular;
             glitch::video::SColor character;
-            vector3df position;
+            vector3df position(0, 0, 0);
             zone->getLightValues(state == STATE_NIGHT, now, diffuse, specular, character, position,
                                  cinematic_light_zone_id);
             diffuse = diffuse * brightness;
@@ -2246,12 +2255,13 @@ void DayTime::UpdateInfo()
     UpdateSkyEntity(manager, sky_box->getSun().get(), sun_node.get(), sun, lens_flare.get());
     glitch::scene::CBillboardSceneNode *sun_glow = sun.get();
     glitch::scene::CBillboardSceneNode *moon_glow = moon.get();
-    if (sun_glow)
-        sun_glow->setVisible(false);
-    if (moon_glow)
-        moon_glow->setVisible(false);
+    glitch::scene::CBillboardSceneNode *const glows[2] = {sun_glow, moon_glow};
+    for (int i = 0; i < 2; ++i) {
+        if (glows[i])
+            glows[i]->setVisible(false);
+    }
     if (lens_flare)
-        lens_flare.get()->setVisible(false);
+        lens_flare->setVisible(false);
 
     float moon_alpha = 0.0f;
     {
@@ -2265,9 +2275,9 @@ void DayTime::UpdateInfo()
         material->setParameter(id, 0, moon_alpha);
     }
 
-    vector3df view = (CameraManager::getInstance()->getCamera()->getTarget()
-        - CameraManager::getInstance()->getCamera()->getAbsolutePosition()).normalize();
     vector3df direction;
+    vector3df view = (CameraManager::getInstance()->getCamera()->getTarget()
+        - CameraManager::getInstance()->getCamera()->getAbsolutePosition()).inlineNormalize();
     if (moon_alpha > 0)
         direction = sky_box->getMoon()->getPosition() - CameraManager::getInstance()->getCamera()->getAbsolutePosition();
     else
@@ -2301,7 +2311,7 @@ void DayTime::UpdateInfo()
             else
                 visibility = remaining / unknown_06c;
         }
-        direction.normalize();
+        direction.inlineNormalize();
         const float angle =
             acos(glitch::core::clamp(view.dotProduct(direction), -1.0f, 1.0f)) * 57.2957763671875;
 
@@ -2336,15 +2346,23 @@ void DayTime::UpdateInfo()
                 unknown_040 = true;
                 glitch::scene::NodeList nodes;
                 manager->getSceneNodesFromType(glitch::scene::ESNT_COLLADA_MESH, nodes, lens_flare);
-                for (unsigned int i = 0; i < nodes.size(); ++i) {
-                    nodes[i].get()->setScale(vector3df(0.5f, 0.5f, 0.5f));
+                unsigned int i = 0;
+                if (i < nodes.size()) {
+                    do {
+                        nodes[i].get()->setScale(vector3df(0.5f, 0.5f, 0.5f));
+                        ++i;
+                    } while (i < nodes.size());
                 }
             } else if (unknown_040 && !CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
                 unknown_040 = false;
                 glitch::scene::NodeList nodes;
                 manager->getSceneNodesFromType(glitch::scene::ESNT_COLLADA_MESH, nodes, lens_flare);
-                for (unsigned int i = 0; i < nodes.size(); ++i) {
-                    nodes[i].get()->setScale(vector3df(1.0f, 1.0f, 1.0f));
+                unsigned int i = 0;
+                if (i < nodes.size()) {
+                    do {
+                        nodes[i].get()->setScale(vector3df(1.0f, 1.0f, 1.0f));
+                        ++i;
+                    } while (i < nodes.size());
                 }
             }
         } else {
@@ -2436,12 +2454,12 @@ void DayTime::UpdateInfo()
     SET_GLOBAL_PARAMETER("lmboost", GS3DStuff::s_LightMapFactor.W);
 
     if (gUseDynamicLights && sky_node) {
-        vector3df flat_direction = direction;
         vector3df flat_view = view;
+        vector3df flat_direction = direction;
         flat_view.Z = 0.0f;
         flat_direction.Z = 0.0f;
-        flat_view.normalize();
-        flat_direction.normalize();
+        flat_view.inlineNormalize();
+        flat_direction.inlineNormalize();
         const float angle =
             acos(glitch::core::clamp(flat_view.dotProduct(flat_direction), -1.0f, 1.0f)) * 57.2957763671875;
         sky_node->setSkyColor(sky, glitch::core::clamp(angle / 180.0f * unknown_088, 0.0f, 1.0f), unknown_08c,

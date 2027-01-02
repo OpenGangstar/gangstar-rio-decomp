@@ -16,6 +16,8 @@
 // diagnosis) the function has 1,568 bytes, and the addition is a branch, so retail did run it. Locals for the fade time, five forms of
 // the limit, 16 forms of the reset and of the comparison with 1.0 do not keep the branches. A second variable for the
 // volume needs one more register (d10).
+// Round 20, one attempt (27 variants), not adopted: branch hints, as a diagnosis, on the reset block, the block that sets 2000 and the
+// comparison with 1.0. The first two change nothing, the third gives 1,564 or 1,568 bytes. The estimate is not the cause.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

@@ -35,6 +35,10 @@
 // blocks were merged with the ones in front of them before. In retail the selection of the gears is converted and the two
 // others are not. Every other copy of SetAwake in retail has our order. Vehicle::_updateNPCEngine has the same trait.
 // Exchanged operands are therefore not the cause.
+//
+// Round 20, one attempt (18 variants), not adopted: branch hints, as a diagnosis, on the high ratio, the lower limit and SetAwake.
+// They keep the 7 words or give 19, so the estimate of these branches is not the cause. The pass counts the instructions
+// of a block, so retail's blocks may have held more, such as copies that a later pass removed. This is not proved.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

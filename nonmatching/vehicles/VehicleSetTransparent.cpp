@@ -53,6 +53,11 @@
 #define VEHICLE_EXPANDS_MATERIAL_RELEASE
 #define VEHICLE_FORWARDS_TO_RENDERER
 #define VEHICLE_TESTS_POINTERS
+// Round 20, six attempts (about 150 variants), none adopted. Retail keeps the null test before the release of the material behind
+// strcmp, and GCC drops it here. A single test without continue keeps it (2,812 bytes), but has the turret in r6; with
+// -fno-tree-copyrename, as a diagnosis, its first loop is exact. So retail has two registers for the material there, one that
+// was tested and one that is released. The loop as a function, a helper for one material expanded early or late, predicates
+// that hold the null test, early returns from the technique and materials passed directly do not give this.
 #include "../../src/game/vehicles/Vehicle.h"
 
 extern "C" int strcmp(const char *left, const char *right);

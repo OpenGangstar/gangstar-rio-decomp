@@ -54,6 +54,9 @@
 // - No change: the real library headers (316 of 429, as here), operator- and size() as extern templates, parts of the
 //   function as inline members, unsigned numbers, other forms of the shuffle, of getCount() and of the clamp.
 // - The missing numbers in a structure of their own are farther from retail (297 to 315 equal).
+// An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
+// variables, and each variable outside the partition adds a merge name per block. The 15 or 60 names missing here have
+// that order of size. -fdump-tree-alias-all shows the partitions.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

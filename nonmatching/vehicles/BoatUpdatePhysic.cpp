@@ -7,7 +7,7 @@
 //   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
 //   0x0520 drag                           exact
 //   0x05d8 contact normal                 exact
-//   0x06f0 kept engine                    exact
+//   0x06f0 kept engine                    operands of one multiplication swapped (0x7c8)
 //   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
 //   0x0a50 border tests                   exact
 //   0x0b88 wheel spin                     exact
@@ -17,8 +17,8 @@
 //   0x1240 border push                    exact
 //   0x13d0 steering                       exact
 //   0x1654 drive, force and catch-up      exact
-//   0x19b0 wall                           same shape, operands of one multiplication swapped (0x1a58)
-//   0x1b80 cold blocks                    same shape, operands of one multiplication swapped (0x1cc0)
+//   0x19b0 wall                           same shape, operands of one multiply-add swapped (0x1a5c, as in Car)
+//   0x1b80 cold blocks                    exact
 // The swapped operands follow the SSA name numbers of GCC: the lower number comes first. In retail the drag has a lower
 // number than its scale, and the push away from a slope a higher one. Tried without effect: the scale as a local, inline
 // helpers for it (in one, setLength, the order is right until the jump threading pass renames the drag), the drag scaled
@@ -62,6 +62,12 @@
 // body).
 // Retail's symbols have no witness for such getters: LevelObject::getBody() const (0x38a780) and GameObject::getBody() const
 // (0x4a40ac) are virtual overrides, and Vehicle has only getMass(), getMesh() and getSpeed().
+// Round 17 of the worker for Car, six attempts (48, 39, 48, 48, 40 and 48 variants), still 5 words. The accessors isEngineKept(),
+// getDriver() and hasDriver() are now in Boat, as in the draft of Car::UpdatePhysic; the class is inferred from the operand
+// order only. With them the drag at the wall no longer needs a local of its own. 0x1cc0 is exact, 0x7c8 is not, and
+// the multiply-add at the wall (0x1a5c) has the same swapped operands as the one in Car, so one cause may explain both.
+// Constant hull velocities correct 0x4d8 but exchange three other pairs. 0xa44 and 0xa48 differ in every form of the right
+// size. Getters for physics and body in the whole function, in all combinations with the three accessors, give 6 words or more.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -151,7 +157,6 @@ void Boat::UpdatePhysic(float dt)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.2f * mass * 0.15f;
     }
 
-    b2Vec2 slide;
     b2Vec2 drag;
     if (engineOn && speed > 0.5f) {
         const b2Vec2 current = body->GetLinearVelocityFromWorldPoint(
@@ -202,9 +207,8 @@ void Boat::UpdatePhysic(float dt)
                 if (!physics->ground->IsCurrentMaterialID(6) && !inWater && !unknown_83c) {
                     // Aground: a weaker rudder, a strong drag and no engine force.
                     turnIntensity *= 0.75f;
-                    slide = body->GetLinearVelocityFromWorldPoint(rearPoint);
-                    drag = slide;
-                    const float length = slide.Length();
+                    drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                    const float length = drag.Length();
                     if (length > 0.0f)
                         drag *= dragFactor * 5.0f / length * 0.75f;
                     maximum = 0.0f;

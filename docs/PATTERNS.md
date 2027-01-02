@@ -1396,3 +1396,38 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - A function marked as used that is called with a constant argument is cloned and expanded late. If the test stands in the caller, it
   stays a call.
 - A rare call to such a helper is not expanded if the file would grow.
+
+### InGameAppStore::Update and TrainManager::init (w16, round 18, both still open)
+
+- To make a late block hotter, put the guards in front of it in a bool and write a separate `if` in place of `else if`.
+- All estimates are scaled to the hottest loop of the function, even if it is small and far above.
+
+### GetTrackingData (w07, round 19)
+
+- Separate guards in place of an `else if` gave retail's cold blocks and the order of the spilled words on the stack.
+- A variable for the next position in a string's find() keeps GCC from sharing `position + 1` with the loop, whose new name would
+  exchange the operands of the loop's comparison.
+
+### PVRTCDecompress (w04, round 25, still open)
+
+- An early return in front of a loop lowers the frequency of the block behind it and keeps later assertion blocks in line.
+- Moving the loop and the final expression into a helper that is expanded late then gave retail's size and most registers.
+
+### PhysicAttributes::RunAStar and ComputeShortestPath (w10, round 17)
+
+- Helpers with written-out results (`if (x) return true; return false;`) give the caller an estimate of 50 percent, a plain comparison
+  28. Jump threading later removes the additional test.
+- A cold block needs a frequency below 10. Working backwards from such limits, with the frequency of the entry block known, gave the
+  last form.
+- The conversion out of SSA joins the cheapest edges first, and spill slots follow the frequency of the references.
+- Two functions of one class that use the same inline operator can need one common file, because its expansion depends on the number
+  of callers.
+
+### Vehicle::persistCollision (w03, round 20, still open)
+
+- A helper that is expanded late and returns the condition in each branch stops PRE from folding the test.
+
+### Car::UpdatePhysic (w14, round 17, still open)
+
+- `push *= 0.5f` in place, and not `0.5f * push`, changes the order of the operands.
+- A replay of the block order shows which frequencies retail needs; a difference of 1 is enough where two blocks tie.

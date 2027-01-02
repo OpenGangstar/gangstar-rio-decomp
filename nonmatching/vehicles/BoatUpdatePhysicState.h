@@ -776,10 +776,7 @@ public:
     void setTargetSpeed(float speed, bool unknown);
     void HandleLights(float elapsed);
     bool shouldLeaveWheelTrail() const;
-    bool isEngineKept() const { return unknown_fc & 1; }
 
-    bool hasDriver() const { return passengerCount > 0; }
-    Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
 
     unsigned int objectFlags;
     unsigned char unknown_0c[24];
@@ -919,6 +916,9 @@ public:
 class Boat : public Vehicle {
 public:
     void UpdatePhysic(float elapsed);
+    bool isEngineKept() const { return unknown_fc & 1; }
+    Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
+    bool hasDriver() const { return passengerCount > 0; }
 
     // Part of the propeller's speed while it starts, and zero while it stops.
     float getPropellerRatio() const

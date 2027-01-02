@@ -7915,6 +7915,20 @@
         "sha256": "e468a0851ce9ed2b79722180ca7f70f26d4a8e7cdba8219b970869375c7e2dd1"
       }
     },
+    "characters-PhysicAttributesShortestPath": {
+      "_ZN16PhysicAttributes19ComputeShortestPathEiiPKN6glitch4core8vector3dIfEEP11LevelObjectP11TriangleUIDS5_S7_S9_bbi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 7000,
+        "sha256": "ec5e0b3312e8917cb5ecbdb896ea428959c73101f09b0e3f9711f4d3f3dd1230"
+      },
+      "_ZN16PhysicAttributes8RunAStarERSt4listI9AStarNode13GameAllocatorIS1_EES5_R11TriangleUIDS7_N6glitch4core8vector3dIfEEibbi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2644,
+        "sha256": "c2e78853ea222b446c92f7ad3727b3364804693221983b1ee408a4d2fd39c415"
+      }
+    },
     "characters-Player": {
       "_ZN6Player10NewAndLoadERKN7Structs6PlayerEb": {
         "origin": "game",
@@ -56239,6 +56253,14 @@
         "sha256": "c43a5b653a3c2062974014cdc06e26a9d121f1b5c354a7738ce635325b05174c"
       }
     },
+    "world-DayTimeUpdateInfo": {
+      "_ZN7DayTime10UpdateInfoEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 13324,
+        "sha256": "5ce7619416104931734b4a7d5018a465a58e4a018dc616c0cdb8b1bed6d293ed"
+      }
+    },
     "world-DayTimeUpdateSkyEntity": {
       "_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_": {
         "origin": "game",
@@ -82972,6 +82994,198 @@
         "kind": "object",
         "address": "0xe9dfec",
         "got": "0xe88c98"
+      }
+    },
+    "characters-PhysicAttributesShortestPath": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd2dcb8",
+        "size": 31,
+        "sha256": "3557dcb4eeaa55a15cff9088ca788670bec0c0db4302f50c686c9c64de59bfd5"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd2dcd8",
+        "size": 35,
+        "sha256": "8d48f3e1824f0e480dcf500be83077ef5cd07fca2085d253a6f8d155c8f32feb"
+      },
+      ".LC10": {
+        "kind": "local",
+        "address": "0xd2dec0",
+        "size": 85,
+        "sha256": "d37f875431702b9c01d47dfcd4ebe5b035a31aea65fbfbf9b7ef4488859fa50a"
+      },
+      ".LC11": {
+        "kind": "local",
+        "address": "0xd2df18",
+        "size": 25,
+        "sha256": "34a6e1603e38469f820c8feb530132057c39932a2a1c99cab57b52e58c43fb98"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd2dcfc",
+        "size": 56,
+        "sha256": "317c9fd4a39b1655d5a4d51a3a12a613aaf18951e45d35ad469a6f7404325c6d"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd2dd34",
+        "size": 52,
+        "sha256": "4d2b0fc2245d50e3d0ceb0b1259f8dca73dcbfc85643af9bd3334385640f5d78"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd2dd68",
+        "size": 33,
+        "sha256": "f9a74635a50250ebf96eae01d4c1be39312435cfca2b163e9d3dd8ba9890d279"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd2dd8c",
+        "size": 62,
+        "sha256": "74b53a16c2dc5c8b35078b07cba1e5605200aac35501f387cec917a5777e6a6a"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd2ddcc",
+        "size": 58,
+        "sha256": "aa2313fb4823cd8d4ad208adc15ec7ed0a572be7794bb048e7b907196a3b8d44"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd2de08",
+        "size": 78,
+        "sha256": "747d43f6e64d59a2e5733ac3f99fb775465a796669696f11063597a3aa3f9c68"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd2de58",
+        "size": 43,
+        "sha256": "ed4879d718f6fecd413ed1e19c29b7dc561e0b39bc2261330e66cd2a3c0a87b9"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd2de84",
+        "size": 57,
+        "sha256": "41d94e650baf3daa9e45bd02831983f4c7030c7c1107362f65404e404fb23ddb"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z11clearColorsN6glitch5video6SColorE": {
+        "kind": "declared",
+        "address": "0x41b690"
+      },
+      "_Z12clearIndexesRSt6vectorIt13GameAllocatorItEEt": {
+        "kind": "declared",
+        "address": "0x41b6b4"
+      },
+      "_Z14clearPositionsRSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EERKS3_": {
+        "kind": "declared",
+        "address": "0x41b664"
+      },
+      "_ZN16PhysicAttributes12GetTriCenterE11TriangleUID": {
+        "kind": "function",
+        "address": "0x3d7588"
+      },
+      "_ZN16PhysicAttributes14AStarHeuristicEN6glitch4core8vector3dIfEES3_": {
+        "kind": "function",
+        "address": "0x3dbf74"
+      },
+      "_ZN16PhysicAttributes14FindMaterialIDE11TriangleUID": {
+        "kind": "function",
+        "address": "0x3d735c"
+      },
+      "_ZN16PhysicAttributes16GetNeighborsFlagEiii": {
+        "kind": "function",
+        "address": "0x3de568"
+      },
+      "_ZN16PhysicAttributes17FindLowerCostNodeERSt4listI9AStarNode13GameAllocatorIS1_EEPSt14_List_iteratorIS1_E": {
+        "kind": "function",
+        "address": "0x3dbef8"
+      },
+      "_ZN16PhysicAttributes18GetTriangleFromPosERKN6glitch4core8vector3dIfEERf": {
+        "kind": "function",
+        "address": "0x3d82b0"
+      },
+      "_ZN16PhysicAttributes8RunAStarERSt4listI9AStarNode13GameAllocatorIS1_EES5_R11TriangleUIDS7_N6glitch4core8vector3dIfEEibbi": {
+        "kind": "function",
+        "address": "0x3dbfbc"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+        "kind": "function",
+        "address": "0x3b3404"
+      },
+      "_ZN9GS3DStuff19BufferedLineIndexesE": {
+        "kind": "object",
+        "address": "0xe9cd60",
+        "got": "0xe86338"
+      },
+      "_ZN9GS3DStuff21BufferedLinePositionsE": {
+        "kind": "object",
+        "address": "0xe9cd48",
+        "got": "0xe869d4"
+      },
+      "_ZNK11TriangleUID14isIntersectionEv": {
+        "kind": "function",
+        "address": "0x39fe04"
+      },
+      "_ZNK11TriangleUID16getNeighborsFlagEv": {
+        "kind": "function",
+        "address": "0x39feb8"
+      },
+      "_ZNK11TriangleUID21getHeightmapPositionsERN6glitch4core8vector3dIfEES4_S4_": {
+        "kind": "function",
+        "address": "0x39ffb8"
+      },
+      "_ZNK6glitch4core8vector3dIfEmiERKS2_": {
+        "kind": "function",
+        "address": "0x3f4870"
+      },
+      "_ZNSt15_List_node_base4hookEPS_": {
+        "kind": "declared",
+        "address": "0xc3b420"
+      },
+      "_ZNSt15_List_node_base6unhookEv": {
+        "kind": "declared",
+        "address": "0xc3b438"
+      },
+      "_ZNSt6vectorI11TriangleUID13GameAllocatorIS0_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS0_S3_EERKS0_": {
+        "kind": "function",
+        "address": "0x405dfc"
+      },
+      "_ZNSt6vectorIh13GameAllocatorIhEE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPhS2_EERKh": {
+        "kind": "function",
+        "address": "0x405f68"
+      },
+      "gDebugAStar": {
+        "kind": "object",
+        "address": "0xe9ccdb",
+        "got": "0xe88990"
+      },
+      "gPhysicMgr": {
+        "kind": "object",
+        "address": "0xe9e090",
+        "got": "0xe89b2c"
+      },
+      "s_currentUsed": {
+        "kind": "object",
+        "address": "0xe9dfec",
+        "got": "0xe88c98"
+      },
+      "s_nodeCost": {
+        "kind": "object",
+        "address": "0xe9def8",
+        "got": "0xe8681c"
       }
     },
     "characters-Player": {
@@ -176546,6 +176760,516 @@
         "kind": "declared",
         "address": "0xe8a024",
         "got": "0xe86ce4"
+      }
+    },
+    "world-DayTimeUpdateInfo": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".LC10": {
+        "kind": "local",
+        "address": "0xd52318",
+        "size": 14,
+        "sha256": "9f751bf1c7b69cc7c989e4c52dc6e592b549309b7f0893be2ac7b9bd8a125171"
+      },
+      ".LC11": {
+        "kind": "local",
+        "address": "0xd52328",
+        "size": 14,
+        "sha256": "b5bb5b40092f8311971aaaa86a785f587e7e394dc0504492fbfc387007b3daed"
+      },
+      ".LC12": {
+        "kind": "local",
+        "address": "0xd529dc",
+        "size": 8,
+        "sha256": "95e190433790c79e96b58b38149362aada9f050a124f3774083b1b7aa1daba7f"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd52974",
+        "size": 19,
+        "sha256": "edb17f33610c867ac2d9d55337dbd54bcc8c4bb66688c5179de3e9378ff25890"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd52994",
+        "size": 10,
+        "sha256": "c877a6f13faf672b29632a2c588890a309207a36f596547d2a3f921021d1cb17"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd52988",
+        "size": 11,
+        "sha256": "5d5ee95bc4db1215170457ff6cedce736823a4abb3f69c9ca365a76a9b3f509e"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd529a0",
+        "size": 10,
+        "sha256": "5fcf55c4fef0c933138073dd10a58dc41407ca61fb70e73231718e70c064bc63"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd529ac",
+        "size": 20,
+        "sha256": "373864cfcf298de098d5b59aaae135511f7343c5365d4408f65f14f620e21617"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd529c0",
+        "size": 15,
+        "sha256": "15f7f0443faa2ceba7a3ce3980b23958373069162837645ca48b620047df7065"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd2ca14",
+        "size": 13,
+        "sha256": "c82f23f7a3428e26e68a316f7dd35c54de5e4e2a8132c39e5fd5377a6ecb4fc4"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd529d0",
+        "size": 10,
+        "sha256": "721114afa3c9bbbdb7de50d2e85d35951bc2bebac4e514b2405bfa7daa76bcf6"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrI11MyBillboardEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd52544",
+        "size": 72,
+        "sha256": "37cb88149645642b541c96ae27068127084950665bbd91985d868dfec449068b"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrI21CustomSkyBoxSceneNodeEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd52498",
+        "size": 80,
+        "sha256": "37e5462a28610f8ca4bd72e527e4e2a4334a8c7a37a8264be5b07ffc1105be10"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd52444",
+        "size": 84,
+        "sha256": "f598a60aa7ef2a9ced265a7bfb03ec0031d158cc6c4cde442706e067bcc16465"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene15CLightSceneNodeEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd524e8",
+        "size": 92,
+        "sha256": "45a88e93fd32596c3b0432d3e9949483f06e412468a20028bb551b772b47e2d4"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd5258c",
+        "size": 92,
+        "sha256": "e739ad99d7f6889ed4febcfbe03cd320373e3c29d64e8091267e72bc7ee93241"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video6CLightEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd523f4",
+        "size": 80,
+        "sha256": "c6d67ba6950b93c6ad519524a20dd94af08cbd40d6b26b1e7eb6c3c4e976ceeb"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd525e8",
+        "size": 84,
+        "sha256": "887182e6dd0410e7d9cba25016ac1ef263e7ab414ab08782f2fd35777797728c"
+      },
+      "_Z14GetVideoDriverv": {
+        "kind": "function",
+        "address": "0x3915c8"
+      },
+      "_Z17GetLowResFarPlanev": {
+        "kind": "function",
+        "address": "0x469710"
+      },
+      "_Z19OverrideVertexColorPN6glitch5scene10ISceneNodeERKNS_5video6SColorE": {
+        "kind": "function",
+        "address": "0x5d3748"
+      },
+      "_Z24GetHiResFarPlaneDistancev": {
+        "kind": "function",
+        "address": "0x3a7c8c"
+      },
+      "_ZN10SpecValuesC1Ev": {
+        "kind": "function",
+        "address": "0x50c9d0"
+      },
+      "_ZN11Application13s_applicationE": {
+        "kind": "object",
+        "address": "0xe9c9d0",
+        "got": "0xe89c8c"
+      },
+      "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES3_bbbbPS3_S6_PP9b2FixturePi": {
+        "kind": "function",
+        "address": "0x3cc9d4"
+      },
+      "_ZN11PostEffects21setZoneSpecificValuesERK20ZonePostEffectsParam": {
+        "kind": "function",
+        "address": "0x50c758"
+      },
+      "_ZN12SkyBoxColorsC1Ev": {
+        "kind": "function",
+        "address": "0x50ce4c"
+      },
+      "_ZN12StateMachine19s_isInCarRentalMenuE": {
+        "kind": "object",
+        "address": "0xe9ccce",
+        "got": "0xe8690c"
+      },
+      "_ZN12StateMachine20s_isInWeaponShopMenuE": {
+        "kind": "object",
+        "address": "0xe9ccca",
+        "got": "0xe895a0"
+      },
+      "_ZN13CameraManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x5015a4"
+      },
+      "_ZN13CubeMapValuesC1Ev": {
+        "kind": "function",
+        "address": "0x50cc30"
+      },
+      "_ZN13LightZoneInfo14getLightValuesEixRN6glitch5video6SColorES3_S3_RNS0_4core8vector3dIfEEi": {
+        "kind": "function",
+        "address": "0x510734"
+      },
+      "_ZN13LightZoneInfo14getTimedValuesExRN6glitch5video6SColorERNS0_4core8vector4dIfEER20ZonePostEffectsParamR10SpecValuesfi": {
+        "kind": "function",
+        "address": "0x50f74c"
+      },
+      "_ZN13LightZoneInfo15getSkyboxValuesExR12SkyBoxColorsi": {
+        "kind": "function",
+        "address": "0x510234"
+      },
+      "_ZN13LightZoneInfo16getCubeMapValuesExR13CubeMapValuesi": {
+        "kind": "function",
+        "address": "0x50ff5c"
+      },
+      "_ZN19SunOcclusionManager11GetInstanceEv": {
+        "kind": "function",
+        "address": "0x5127b4"
+      },
+      "_ZN19SunOcclusionManager13setCurrentSetEi": {
+        "kind": "function",
+        "address": "0x512b70"
+      },
+      "_ZN21CStreamTextureManager13SetLightmapIdEif": {
+        "kind": "function",
+        "address": "0x47a244"
+      },
+      "_ZN21CStreamTextureManager3GetEv": {
+        "kind": "function",
+        "address": "0x478934"
+      },
+      "_ZN21CustomSkyBoxSceneNode10updateAnimEx": {
+        "kind": "function",
+        "address": "0x474984"
+      },
+      "_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff": {
+        "kind": "function",
+        "address": "0x474510"
+      },
+      "_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE": {
+        "kind": "function",
+        "address": "0x473d50"
+      },
+      "_ZN21CustomSkyBoxSceneNode13setNightStateEb": {
+        "kind": "function",
+        "address": "0x4739e0"
+      },
+      "_ZN3glf8SpinLock4LockEv": {
+        "kind": "function",
+        "address": "0x8fb29c"
+      },
+      "_ZN3glf8SpinLock6UnlockEv": {
+        "kind": "function",
+        "address": "0x8fb304"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEED1Ev": {
+        "kind": "function",
+        "address": "0x3f4cc0"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+        "kind": "function",
+        "address": "0x3f49ac"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6glitch4core15Matrix4PoolLockE": {
+        "kind": "object",
+        "address": "0x1033108",
+        "got": "0xe88a98"
+      },
+      "_ZN6glitch4core8CMatrix4IfE12makeIdentityEv": {
+        "kind": "function",
+        "address": "0x3f4d90"
+      },
+      "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+        "kind": "function",
+        "address": "0x3f47d8"
+      },
+      "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+        "kind": "function",
+        "address": "0x6989c0"
+      },
+      "_ZN6glitch5scene10ISceneNode25setAbsoluteTransformationERKNS_4core8CMatrix4IfEE": {
+        "kind": "function",
+        "address": "0x697a84"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_": {
+        "kind": "function",
+        "address": "0x63b9ac"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS_4core8vector2dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+        "kind": "function",
+        "address": "0x63b7c4"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS_4core8vector3dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+        "kind": "function",
+        "address": "0x63b82c"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS_4core8vector4dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+        "kind": "function",
+        "address": "0x63b8a0"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterIfEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSB_": {
+        "kind": "function",
+        "address": "0x63b768"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE15setParameterCvtINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_": {
+        "kind": "function",
+        "address": "0x63c0cc"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIfEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSB_": {
+        "kind": "function",
+        "address": "0x7828d0"
+      },
+      "_ZN6glitch5video9CMaterialD1Ev": {
+        "kind": "function",
+        "address": "0x74b3c4"
+      },
+      "_ZN6glitch6memory11Matrix4PoolE": {
+        "kind": "object",
+        "address": "0x1032f2c",
+        "got": "0xe89118"
+      },
+      "_ZN7DayTime10NightStartE": {
+        "kind": "object",
+        "address": "0x10307f8",
+        "got": "0xe89f10"
+      },
+      "_ZN7DayTime11DayDurationE": {
+        "kind": "object",
+        "address": "0xe8d418",
+        "got": "0xe883f4"
+      },
+      "_ZN7DayTime11stateChangeEv": {
+        "kind": "function",
+        "address": "0x5d7634"
+      },
+      "_ZN7DayTime12DawnDurationE": {
+        "kind": "object",
+        "address": "0xe8d410",
+        "got": "0xe88c48"
+      },
+      "_ZN7DayTime12DuskDurationE": {
+        "kind": "object",
+        "address": "0xe8d414",
+        "got": "0xe86398"
+      },
+      "_ZN7DayTime12getLightZoneEv": {
+        "kind": "function",
+        "address": "0x5d7694"
+      },
+      "_ZN7DayTime13NightDurationE": {
+        "kind": "object",
+        "address": "0xe8d41c",
+        "got": "0xe87e44"
+      },
+      "_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_": {
+        "kind": "function",
+        "address": "0x5d26cc"
+      },
+      "_ZN7DayTime17UpdateNeonObjectsEv": {
+        "kind": "function",
+        "address": "0x5d7610"
+      },
+      "_ZN7DayTime8DayStartE": {
+        "kind": "object",
+        "address": "0x10307f4",
+        "got": "0xe86e20"
+      },
+      "_ZN7DayTime9DawnStartE": {
+        "kind": "object",
+        "address": "0x10307ec",
+        "got": "0xe85e74"
+      },
+      "_ZN7DayTime9DuskStartE": {
+        "kind": "object",
+        "address": "0x10307f0",
+        "got": "0xe88410"
+      },
+      "_ZN7Vehicle15changeEnvMapTexEb": {
+        "kind": "function",
+        "address": "0x62ad40"
+      },
+      "_ZN9Character16updateSpecValuesER10SpecValues": {
+        "kind": "function",
+        "address": "0x584308"
+      },
+      "_ZN9GS3DStuff16s_LightMapFactorE": {
+        "kind": "object",
+        "address": "0xe9cd38",
+        "got": "0xe86f9c"
+      },
+      "_ZN9GS3DStuff19UpdateCubeMapShaderER13CubeMapValues": {
+        "kind": "function",
+        "address": "0x3b8fc0"
+      },
+      "_ZN9GS3DStuff20s_LightMapPercentageE": {
+        "kind": "object",
+        "address": "0xe8a2e4",
+        "got": "0xe88dd4"
+      },
+      "_ZNK13CameraManager14isActiveCameraEi": {
+        "kind": "function",
+        "address": "0x5021b0"
+      },
+      "_ZNK13CameraManager9getCameraEv": {
+        "kind": "function",
+        "address": "0x503fb8"
+      },
+      "_ZNK5boost13intrusive_ptrIN6glitch5scene15CLightSceneNodeEEptEv": {
+        "kind": "function",
+        "address": "0x5d85e0"
+      },
+      "_ZNK5boost13intrusive_ptrIN6glitch5video6CLightEEptEv": {
+        "kind": "function",
+        "address": "0x5d8628"
+      },
+      "_ZNK6glitch4core6detail15SIDedCollectionINS_5video19SShaderParameterDefEtLb0ENS3_6detail30globalmaterialparametermanager10SPropetiesENS6_12SValueTraitsEE5getIdEPKc": {
+        "kind": "function",
+        "address": "0x637194"
+      },
+      "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+        "kind": "function",
+        "address": "0x69868c"
+      },
+      "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+        "kind": "function",
+        "address": "0x6988e0"
+      },
+      "_ZNK6glitch5video17CMaterialRenderer14getParameterIDEPKct": {
+        "kind": "function",
+        "address": "0x74e654"
+      },
+      "_ZNK6glitch5video7SColorf8toSColorEv": {
+        "kind": "function",
+        "address": "0x5cf540"
+      },
+      "_ZNK6glitch5video8ITexture24removeFromTextureManagerEv": {
+        "kind": "function",
+        "address": "0x75f940"
+      },
+      "_ZNK6glitch5video9CMaterial23removeFromRootSceneNodeEv": {
+        "kind": "function",
+        "address": "0x74cdf0"
+      },
+      "_ZNK7DayTime5isDayEv": {
+        "kind": "function",
+        "address": "0x5d3390"
+      },
+      "_ZNSt6vectorIN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEENS2_4core10SAllocatorIS5_LNS2_6memory13E_MEMORY_HINTE0EEEED1Ev": {
+        "kind": "function",
+        "address": "0x3f6628"
+      },
+      "_ZdlPv": {
+        "kind": "function",
+        "address": "0x38c664"
+      },
+      "__aeabi_l2f": {
+        "kind": "function",
+        "address": "0x382864"
+      },
+      "__aeabi_ldivmod": {
+        "kind": "function",
+        "address": "0x382e30"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "__sync_add_and_fetch_4": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "__sync_sub_and_fetch_4": {
+        "kind": "declared",
+        "address": "0x386c78"
+      },
+      "acos": {
+        "kind": "import",
+        "plt": "0x370f54"
+      },
+      "gDayStateInfos": {
+        "kind": "object",
+        "address": "0xe8d430",
+        "got": "0xe89c00"
+      },
+      "gDefaultAmbientLightName": {
+        "kind": "object",
+        "address": "0xe8d42c",
+        "got": "0xe87cfc"
+      },
+      "gPhonePerf": {
+        "kind": "object",
+        "address": "0xe9cd8c",
+        "got": "0xe86ea4"
+      },
+      "gUseDynamicLights": {
+        "kind": "object",
+        "address": "0xe8a29c",
+        "got": "0xe86310"
+      },
+      "gUseLightMapTransitions": {
+        "kind": "object",
+        "address": "0xe8a29d",
+        "got": "0xe89298"
+      },
+      "g_SpecFactor": {
+        "kind": "object",
+        "address": "0xe8a2c8",
+        "got": "0xe86dac"
+      },
+      "g_cubeMapColorFactor": {
+        "kind": "object",
+        "address": "0x10307e8",
+        "got": "0xe864c8"
+      },
+      "g_cubeMapMaxColorFactor": {
+        "kind": "object",
+        "address": "0xe8d408",
+        "got": "0xe890bc"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "sqrtf": {
+        "kind": "import",
+        "plt": "0x370828"
       }
     },
     "world-DayTimeUpdateSkyEntity": {

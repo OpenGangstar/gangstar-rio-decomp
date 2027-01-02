@@ -1184,6 +1184,11 @@
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesSetHeight.o"
     },
     {
+      "name": "characters-PhysicAttributesShortestPath",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesShortestPath.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesShortestPath.o"
+    },
+    {
       "name": "characters-Player",
       "target_path": "build/android-arm/target/characters-Player.o",
       "base_path": "build/android-arm/resolved/characters-Player.o"
@@ -6597,6 +6602,11 @@
       "name": "world-DayTimeSleep",
       "target_path": "build/android-arm/target/world-DayTimeSleep.o",
       "base_path": "build/android-arm/resolved/world-DayTimeSleep.o"
+    },
+    {
+      "name": "world-DayTimeUpdateInfo",
+      "target_path": "build/android-arm/target/world-DayTimeUpdateInfo.o",
+      "base_path": "build/android-arm/resolved/world-DayTimeUpdateInfo.o"
     },
     {
       "name": "world-DayTimeUpdateSkyEntity",

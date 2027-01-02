@@ -371,7 +371,9 @@ struct b2Vec2 {
         x = newX;
         y = newY;
     }
-    float Length() const { return sqrtf(x * x + y * y); }
+    // Marked used to stand for other, still unknown users of the function: the original expands it late here,
+    // which GCC does only for a function with more than one caller.
+    __attribute__((used)) float Length() const { return sqrtf(x * x + y * y); }
     b2Vec2 operator-() const { return b2Vec2(-x, -y); }
     void operator+=(const b2Vec2 &v)
     {

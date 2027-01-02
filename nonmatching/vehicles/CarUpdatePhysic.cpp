@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2472 --param inline-unit-growth=0
-// Not matching: 9,940 bytes like retail, 11 of 2,485 words differ.
+// Not matching: 9,940 bytes like retail, 5 of 2,485 words differ.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
 //
@@ -11,7 +11,7 @@
 //   +0x0e50 lift in water, ground height, wheelie, springs   exact
 //   +0x1294 lights, trail, landing                           exact
 //   +0x15c0 length of the drag                               exact
-//   +0x1610 border of the world                              registers of one vector in the limit of X
+//   +0x1610 border of the world                              exact
 //   +0x18d0 skid limits, steering to a destination           exact
 //   +0x1b48 driving on the ground                            exact
 //   +0x1d98 wheelie and stoppie records                      exact
@@ -54,9 +54,20 @@
 // conversions to the base class that inline accessors need, which changes the operand order everywhere. With the three
 // accessors isEngineKept(), hasDriver() and getDriver() in Car, the natural form of the damped velocity, the speed limit and the
 // limit of Y are exact; a copy of the velocity makes its change exact. Left: the order of two cold SetAwake() calls
-// (+0xb60, +0xc5c), the limit of X (+0x176c, registers) and the second product of the wall (+0x258c, operands). A drift
+// (+0xb60, +0xc5c), the limit of X (+0x176c, solved in round 17) and the second product of the wall (+0x258c, operands). A drift
 // update in a member function exchanges the operands of the wall too, but also those of the limit of X.
-// lengthOf() is marked used to stand for other users of the function, which are not identified yet.
+// The class of the three accessors is inferred from the operand order only; no other evidence says that they belong to Car.
+// Round 17. Halving the push in place (push *= 0.5f) makes the limit of X exact. b2Vec2::Length() replaces an invented
+// function lengthOf(); it has to be marked used, which stands for other users that are not identified yet, and it needs the
+// explicit instance of vector3d::normalize(), which the original has as a function.
+// Cold SetAwake() calls, six attempts (35, 44, 29, 48, 31 and 42 variants): in an exact replay of the block reordering the
+// original's order needs estimates steep slope > linear > angular velocity, where the draft has 80 for all three. The first
+// may be 80 to 99, and a difference of 1 is enough for the others. So the test of steepWheels is about 50% to 62% likely;
+// "steepWheels > 0" gives 73% and moves other blocks. Helpers with an early return, other types and tests of the counter,
+// the place of the two clamps, and other b2Body functions marked used do not give these estimates.
+// Second product of the wall, six attempts (44, 41, 38, 48, 32 and 48 variants): the order in the source, other
+// declarations of the two vectors and a default constructor that writes zeros change nothing. A member that adds a velocity
+// to the body, used for the steep slope, gives the original's operands, but shifts the limit of X again.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -129,6 +140,7 @@ template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNo
 template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
 
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
+template glitch::core::vector3d<float> &glitch::core::vector3d<float>::normalize();
 
 static float s_frontRearRatioTimer;
 static float s_driftFinishedTimer;
@@ -136,12 +148,6 @@ static float s_driftFinishedTimer;
 template<class T> static inline T max_(const T &a, const T &b) { return a < b ? b : a; }
 
 static inline float degToRad(float degrees) { return degrees * glitch::core::DEGTORAD; }
-
-// Length of a vector.
-__attribute__((used)) static inline float lengthOf(const b2Vec2 &vector)
-{
-    return sqrtf(vector.x * vector.x + vector.y * vector.y);
-}
 
 // Response curve of the player's steering input.
 static inline float steeringCurve(float amount)
@@ -296,7 +302,7 @@ void Car::UpdatePhysic(float dt)
             b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                    (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
     }
-    const float length = lengthOf(drag);
+    const float length = drag.Length();
     if (length != 0.0f) {
         const float scale = dragFactor / length;
         drag.x *= scale;
@@ -459,8 +465,10 @@ void Car::UpdatePhysic(float dt)
             ++steepWheels;
         }
     }
-    if (steepWheels)
-        body->SetLinearVelocity(body->GetLinearVelocity() + 0.5f * push);
+    if (steepWheels) {
+        push *= 0.5f;
+        body->SetLinearVelocity(body->GetLinearVelocity() + push);
+    }
 
     // The border of the world pushes the car back.
     const float overX = fabsf(GetPosition().X) - 94000.0f;

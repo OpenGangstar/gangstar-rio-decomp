@@ -96,6 +96,24 @@
 // large-unit-insns, large-stack-frame and max-inline-insns-auto, and inline-call-cost 8 and 20, leave at most three
 // sections equal. No parameter makes more sections equal than the default values. The cause is the inliner, not the
 // block frequencies: most sections that differ hold the lists, and the growth limit decides how many calls they expand.
+// Round 25. Without literal pools C1 has 4,203 instructions in retail and 4,201 here, and C2 has 4,195 and 4,208. The table
+// above was counted again and still holds: all differing counts are in sections 13 to 19 (C1: 13, 14, 15, 18, 19;
+// C2: also 16 and 17). Calls of reserve and of _S_create (one for each expanded reserve) in retail and here:
+//   section          13          14          15          18
+//   C1, retail/here  6+2 / 5+3   2+2 / 1+3   8+0 / 3+5   8+12 / 15+5
+//   C2, retail/here  5+3 / 3+5   2+2 / 0+4   4+4 / 1+7   13+7 / 20+0
+// Both copies call reserve 24 times and expand it 16 times, in retail and here. No statement is missing.
+// Zero stores, two attempts: single moves of eight assignments (48 builds) and a climb over their order (50). Differing
+// instructions went from 10 to 6 with weaponAccuracy first, but the constant 1 then comes before the constant 2, which
+// retail does not have; not adopted.
+// Lists, three attempts, wrong places of 40 in C1 and C2 (this source: 24 and 18):
+// - GameAllocator without its own copy constructor or destructor: no effect in any combination. length() marked "used" or as a
+//   call of strlen, with "used" on _M_copy and operator+= (48 builds): at best 11 in C1, with 21 in C2.
+// - Late length() with "used" on operator+=, _M_copy, both forms of append and _M_clone (32): at best 11 and 21, or 21 and
+//   15. With "used" on _M_clone no call of reserve is expanded.
+// - Separate guards and nested tests in reserve, append, _M_disjunct and _M_check_length (48): at best 12 and 22, or 13
+//   and 15.
+// No form gives the list of either constructor, so none was adopted: a better count for one copy is chance here.
 // Neighbours in retail by address: Character::setRandomAnimation, onSetLod, updateShader and updateSpecValues before
 // the constructors; onSetValue, Character::addToDebugger, removeFromDebugger, setCollisionMask, addHealth,
 // updateState and debug after them. This draft contains none of these functions.

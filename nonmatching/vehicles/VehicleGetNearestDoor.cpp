@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 724 bytes, 119 of 181 words differ. Retail moves the friendship test of the driver and the update
-// of the nearest door out of line, and keeps the end of the loop between them; here both stay in line.
+// Does not match yet: 724 bytes as in retail, 10 of 181 words differ. All blocks, registers and stack slots agree. Left is
+// one operand order: retail compares the number of doors with the index ("cmp r1, r4") in both calls of getDoorSeat(),
+// here the index comes first.
 // A helper that returns the driver test as a bool gives 732 bytes. Six variants tried.
 // Round 10, two attempts: helpers for the driver test, the seat test, the door test and the distance, used or not, and
 // 24 combinations of nested and joined tests. 119 words at best, other forms have 692 to 784 bytes.
@@ -19,8 +20,26 @@
 // and the update of the nearest door out of line agree with retail (87 instead of 83 percent of the mnemonics in order).
 // Left: the friendship test is in line here, the first door seat is a conditional sequence where retail has a branch, and two
 // stack slots and two loads are exchanged. The previous form, with a local for the driver, had 724 bytes and 119 different words.
+//
+// Round 23 (w13), one probe of 13 forms and six searches of 30 to 48. What moved the blocks: getInstance() is marked as
+// used, so GCC predicts the branches while it is still a call, and the friendship test becomes the unlikely arm; the whole
+// driver test is stored in a bool; the door and its dummy are tested together in one if around the update. The occupant of
+// the first seat is read directly in the tests and through getDriver() in the argument, which keeps the driver in a register
+// instead of reading it again. The differences of the coordinates as locals settle the order of two loads.
+// The order of the compare follows if the two door tests are separate or the seat test is nested, but then the function is
+// 32 bytes longer or other blocks move.
 
+#define VEHICLE_CALLS_FACTIONS_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"
+
+inline __attribute__((used)) FactionsManager *FactionsManager::getInstance()
+{
+    if (!s_factionsManager) {
+        s_factionsManager = new ("../../sources/Game/Gangstar/FactionsManager.h", 54) FactionsManager();
+        s_factionsManager->init();
+    }
+    return s_factionsManager;
+}
 
 int Vehicle::getNearestDoor(const Character &character)
 {
@@ -31,24 +50,21 @@ int Vehicle::getNearestDoor(const Character &character)
     for (int i = 0; i < doorCount; ++i) {
         if (character.hasState(0x800000) && i != getSeatFirstDoor(0) && i != getSeatDoor(0))
             continue;
-        if (i == 0) {
-            if (getDriver() && getDriver()->unknown_61c) {
-                if (FactionsManager::getInstance()->isFriendly(character.faction, getDriver()->faction))
-                    continue;
-            }
-        }
+        const bool friendly = i == 0 && seatCount > 0 && seats[0].occupant && seats[0].occupant->unknown_61c && FactionsManager::getInstance()->isFriendly(character.faction, getDriver()->faction);
+        if (friendly)
+            continue;
         if (seats[getDoorSeat(i)].occupant && !seats[getDoorSeat(i)].occupant->unknown_621)
             continue;
         b2Fixture *fixture = 0;
-        if (!isDoorClear(i, &character, &fixture, false))
-            continue;
-        if (!doors[i].dummy)
-            continue;
-        vector3df position = doors[i].dummy->getAbsolutePosition();
-        const float candidate = (point - vector3df(position.X, position.Y, 0.0f)).getLengthSQ();
-        if (nearest == -1 || candidate < distance) {
-            nearest = i;
-            distance = candidate;
+        if (isDoorClear(i, &character, &fixture, false) && doors[i].dummy) {
+            vector3df position = doors[i].dummy->getAbsolutePosition();
+            const float x = point.X - position.X;
+            const float y = point.Y - position.Y;
+            const float candidate = x * x + y * y + point.Z * point.Z;
+            if (nearest == -1 || distance > candidate) {
+                nearest = i;
+                distance = candidate;
+            }
         }
     }
     return nearest;

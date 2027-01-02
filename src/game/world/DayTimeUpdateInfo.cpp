@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
@@ -85,17 +85,10 @@ public:
 template <class T>
 class vector3d {
 public:
-    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
 
-    vector3d &operator=(const vector3d &other)
-    {
-        X = other.X;
-        Y = other.Y;
-        Z = other.Z;
-        return *this;
-    }
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(const T factor) const { return vector3d(X * factor, Y * factor, Z * factor); }
     vector3d &operator*=(const T factor)
@@ -743,6 +736,8 @@ private:
 
 class ZonePostEffectsParam {
 public:
+    ZonePostEffectsParam() : first(0, 0, 0), second(0, 0, 0), third(0, 0, 0) {}
+
     float amount;
     vector3df first;
     vector3df second;
@@ -989,6 +984,9 @@ private:
 // Retail has a shared copy of this member. Its expansion is late, which decides the order of the failed checks.
 // It has none for MyBillboard, and the three that belong to this file exist without an explicit instance.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+// Retail has vector3d::operator- as a function too, at 0x3f4870. Its instance decides the registers of X and Y of
+// direction, s20 and s19 from 0x0a74 on.
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-(const glitch::core::vector3d<float> &) const;
 
 #define SET_GLOBAL_PARAMETER(name, value)                                                                              \
     GetVideoDriver()->getGlobalMaterialParameterManager()->setParameter(                                               \
@@ -1004,37 +1002,6 @@ inline bool isInRange(long long time, int start, int duration)
 }
 
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
-// Does not match yet: one of the 3,331 words differs. At 0x0b98 the factors of the second product of
-// view.dotProduct(direction) are the other way round: fmacs s15, s17, s20 in retail, s15, s20, s17 here. GCC puts the
-// operand with the lower SSA number first. The scalar replacement takes the numbers of its joins from the released
-// names, one component after the other, in the order in which the components are first read or written. Those names
-// come from the loops over the nodes (0x2f8c), whose headers the ch pass copies. The operands agree if Z of direction
-// comes before its X and Y; here it is X, Y, Z, because the default constructor and operator= write X first.
-// Round 15 tried a vector3d with an empty default constructor and without operator=. The zeros that are then missing
-// are the three vectors of ZonePostEffectsParam (0x04d0) and "position"; written explicitly they restore the size.
-// - Only one of the two changes: the order stays X, Y, Z and the same word differs.
-// - Both: the order is Z, Y, X. The word at 0x0b98 agrees, but X and Y exchange s19 and s20 (26 words differ).
-// - Both, and an explicit instance of vector3d<float>::operator-, of which retail has a shared copy at 0x3f4870: the
-//   order is Z, X, Y and 0x0b98 agrees. Two words differ instead, the factors of flat_direction.X at 0x168c and
-//   0x2128.
-// Round 16 went on from that last form, 7 searches:
-// - With flat_direction also declared before "view", 0x168c and 0x2128 agree. One word is left, the third product of
-//   view.dotProduct(direction) at 0x0b9c. It has as few wrong words as this draft.
-// - The names of the joins explain each of these words. The components of view and of the flat vectors take one released
-//   name each, those of direction three. In that form view.Z takes 22, and it would have to be above the 2017 of
-//   direction.Z. Here X of direction takes 2015, and it would have to be above the 2018 of view.X.
-// - 2015 and 2018 come from the two loops that set the scale. GCC numbers them and releases them in the order of the
-//   blocks, so neither the conditions in front of the loops nor a helper function exchanges them.
-// - No better: every order of the declarations of the four vectors, five forms of the initialisation of view, explicit
-//   instances of the other operators, and three forms of operator-.
-// - A default constructor with "X = Y = Z = 0" numbers Z first. X and Y then exchange s19 and s20 (26 words differ).
-// Round 17, 2 searches (49 and 48 forms) of the two loops that set the scale:
-// - Other tests at the start or end (while, reversed, break inside) give this same code. A do-while inside an "if" keeps
-//   the size too, but GCC then copies no loop header and releases fewer names, so the operands below change.
-// - Both loops as such a do-while, in the last form of round 16 (empty default constructor, no operator=, explicit instance
-//   of operator-, flat_direction declared before "view"): all of 0x0b98 to 0x0b9c agrees for the first time. Two words are
-//   left, at 0x1404 and 0x1408. Only one of the two loops as a do-while is worse. Not used below, since two words differ.
-//   Next: the forms of the two flat vectors on that form.
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.
@@ -1045,18 +1012,21 @@ inline bool isInRange(long long time, int start, int duration)
 // - The pointer to the lights is set before the test of the direct light, and both lights are read through it (0x0450).
 // - view and direction are copied before their height is cleared (0x13cc). The copies give the two normalisations the
 //   estimated frequency of 61 percent that their place in retail needs.
-// - flat_direction is declared before flat_view, and view is normalised in its initialiser. That gives the operands
-//   at 0x1404, 0x16b8 and 0x2100 their order.
+// - The order of the operands in the products of view, direction and the two flat vectors (0x0b98, 0x1404, 0x168c, 0x2128).
+//   GCC puts the operand with the lower SSA number first, and the scalar replacement gives the joins of the vectors the
+//   numbers that earlier passes released. So these places depend on code that is far away:
+//   - the vector has an empty default constructor and no assignment operator of its own, and its operator- has a shared
+//     copy, as in retail at 0x3f4870;
+//   - direction is declared before view, and flat_view before flat_direction;
+//   - both loops that set the scale are a do-while inside an "if", for which GCC copies no loop header;
+//   - the lens flare is hidden through operator->.
+//   The shape of the two loops is inferred from these numbers only. Their own instructions are the same as those of a "for".
+// - view is normalised in its initialiser, which gives the operands at 0x16b8 and 0x2100 their order.
 // - The two glows are hidden in a loop that GCC unrolls. The loop itself is inferred: it leaves no instruction of its
 //   own, but it lowers the estimated frequency of the whole function. GCC scales the frequencies so that the hottest
 //   block has 10,000, and a loop that stands outside every condition takes that place. The entry then has 3,333
 //   instead of 7,842, the checks that are equal in retail round to equal values, and the order of all failed checks
 //   and the register at 0x276c become those of retail.
-// Attempts in rounds 7 to 10: 24 searches over the light pointer, the ratio of the night, the normalisations, the
-// explicit instances, the vector operators and the cosine. Round 13: 8 searches for the order of the failed checks, and
-// 6 for the factors at 0x0b98: the forms of the two loops, of the dot product, of the flat vectors and of the values
-// around them.
-// Round 14: 6 searches, for the cause described above. Round 15: 6 searches, for the classes described above.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.
@@ -1192,7 +1162,7 @@ void DayTime::UpdateInfo()
             glitch::video::SColor diffuse;
             glitch::video::SColor specular;
             glitch::video::SColor character;
-            vector3df position;
+            vector3df position(0, 0, 0);
             zone->getLightValues(state == STATE_NIGHT, now, diffuse, specular, character, position,
                                  cinematic_light_zone_id);
             diffuse = diffuse * brightness;
@@ -1257,7 +1227,7 @@ void DayTime::UpdateInfo()
             glows[i]->setVisible(false);
     }
     if (lens_flare)
-        lens_flare.get()->setVisible(false);
+        lens_flare->setVisible(false);
 
     float moon_alpha = 0.0f;
     {
@@ -1271,9 +1241,9 @@ void DayTime::UpdateInfo()
         material->setParameter(id, 0, moon_alpha);
     }
 
+    vector3df direction;
     vector3df view = (CameraManager::getInstance()->getCamera()->getTarget()
         - CameraManager::getInstance()->getCamera()->getAbsolutePosition()).inlineNormalize();
-    vector3df direction;
     if (moon_alpha > 0)
         direction = sky_box->getMoon()->getPosition() - CameraManager::getInstance()->getCamera()->getAbsolutePosition();
     else
@@ -1342,15 +1312,23 @@ void DayTime::UpdateInfo()
                 unknown_040 = true;
                 glitch::scene::NodeList nodes;
                 manager->getSceneNodesFromType(glitch::scene::ESNT_COLLADA_MESH, nodes, lens_flare);
-                for (unsigned int i = 0; i < nodes.size(); ++i) {
-                    nodes[i].get()->setScale(vector3df(0.5f, 0.5f, 0.5f));
+                unsigned int i = 0;
+                if (i < nodes.size()) {
+                    do {
+                        nodes[i].get()->setScale(vector3df(0.5f, 0.5f, 0.5f));
+                        ++i;
+                    } while (i < nodes.size());
                 }
             } else if (unknown_040 && !CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
                 unknown_040 = false;
                 glitch::scene::NodeList nodes;
                 manager->getSceneNodesFromType(glitch::scene::ESNT_COLLADA_MESH, nodes, lens_flare);
-                for (unsigned int i = 0; i < nodes.size(); ++i) {
-                    nodes[i].get()->setScale(vector3df(1.0f, 1.0f, 1.0f));
+                unsigned int i = 0;
+                if (i < nodes.size()) {
+                    do {
+                        nodes[i].get()->setScale(vector3df(1.0f, 1.0f, 1.0f));
+                        ++i;
+                    } while (i < nodes.size());
                 }
             }
         } else {
@@ -1442,8 +1420,8 @@ void DayTime::UpdateInfo()
     SET_GLOBAL_PARAMETER("lmboost", GS3DStuff::s_LightMapFactor.W);
 
     if (gUseDynamicLights && sky_node) {
-        vector3df flat_direction = direction;
         vector3df flat_view = view;
+        vector3df flat_direction = direction;
         flat_view.Z = 0.0f;
         flat_direction.Z = 0.0f;
         flat_view.inlineNormalize();

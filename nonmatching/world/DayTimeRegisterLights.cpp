@@ -36,6 +36,7 @@
 // __builtin_memmove, as in the library, makes the zone loop right with the unsigned "<", but not the cine loop (94
 // words). Without effect on the partition: max_size() of the allocator, begin() + index, other forms of _M_check_len,
 // a conversion operator, int or unsigned long indexes, the forms of the element in each loop.
+// Round 18: the matching UpdateInfo as its neighbour, in front or behind, changes nothing here.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

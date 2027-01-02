@@ -1,43 +1,31 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 7,920 of 7,900 bytes, with the same frame (1,588 bytes) and the same list of blocks.
+// Not matching yet: 7,900 of 7,900 bytes; 36 of 1,975 words differ.
 // The assertion on ModulationBits emits no code, because GCC proves it, but retail still holds its text
 // and the signature of UnpackModulations. It is what brings the frame and the hoisted strings in line.
+// The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
 //
 // Remaining differences:
-// - Retail keeps the YPos assertion block of the last three TwiddleUV calls in line. GCC does that when
-//   twice the frequency of the block reaches that of the edge around it. Here the block has 81 and the
-//   edge 197 (71 percent of 278), so retail's block after the loop of TwiddleUV must have had at most 228.
-//   Forms of the loop, the size selection, the argument types and the linkage do not change the 278.
-// - The assertion blocks at the end follow in another order, which goes with the first point.
-// - Other registers and stack slots, and the load order in the colour blends.
-// The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
-// Round 8: five of the six attempts per section are used. The decoder of the PowerVR SDK, as the sibling project
-// gangstar-wch has it, with the assertions added gives 7,916 bytes. With BlkXp1, BlkYp1 and ShiftCount unsigned it
-// gives 7,920 bytes and again two sections of the same shape. Types of the locals, the order of the definitions and
-// expansion of the helpers before the rest all leave the three YPos blocks cold. VRP threads the entry of the loop
-// of TwiddleUV, so the block after the loop keeps the frequency 278.
+// - The loop test of TwiddleUV, four times: retail has cmp sourceBit, smallerSize and bcc; here the operands are
+//   exchanged, with bhi. In the second copy two conditional moves are exchanged as well.
+// - The stack slots of nine hoisted addresses and sizes (+288 to +328), and of two more (+136 and +144).
+//
+// Round 25. TwiddleUV returns early when no bits alternate. That lowers the frequency of the block after the loop, so
+// the YPos assertion blocks of the last three calls stay in line and all assertion blocks get retail's order (7,912
+// bytes). With the rest of the function in a helper that is expanded late, sizes and registers agree too.
+// The helper and its name interleave() are inferred. Retail has no function of its own for it: "used" is this draft's
+// one hint. It only delays the expansion, and the unused copy would have been removed by the linker.
+// Six attempts for TwiddleUV: helpers inside it (40 builds), a bool helper for each assertion test (30), ways out of the
+// loop (40; the early return came from here), forms of the early return (36, all the same code), loop and
+// increment forms with the late helper (40; 68 words) and what the helper returns (40; 36 words when it returns the
+// index, 60 to 76 otherwise, 7,912 bytes with the early return inside it).
+// Two attempts for the colour blend and the hoisted addresses: order of the terms (48) and copy order, WRAP as a function,
+// signed rows, the memcmp test and a bool for transparent (48). None is better than the present source.
+//
+// Earlier rounds, all with 7,904 to 7,948 bytes or the same code: loop forms, the size selection, argument types, linkage
+// of TwiddleUV, the decoder of the PowerVR SDK as the sibling project gangstar-wch has it with the assertions added
+// (7,916), BlkXp1, BlkYp1 and ShiftCount unsigned, types of the locals, order of the definitions, named bools,
+// do-while in TwiddleUV and a bool for twoBitMode.
 // With -fPIC the call of util_number_is_power_2() stays a call even if the function is defined in this file.
-// Round 10, one attempt of 19 variants: named bools for the assertions and for the tests of the modulation, colour,
-// size and block comparison, an if in the assertion, do-while in TwiddleUV and a bool for twoBitMode. They give the same
-// code, or more differences; the bool parameter gives 7,948 bytes.
-// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
-// where literal words count as different:
-//   +0x0 to +0x1f4: different
-//   +0x1f4 to +0x3e8: different
-//   +0x3e8 to +0x5dc: different
-//   +0x5dc to +0x7d0: different
-//   +0x7d0 to +0x9c4: same shape, other registers
-//   +0x9c4 to +0xbb8: different
-//   +0xbb8 to +0xdac: different
-//   +0xdac to +0xfa0: different
-//   +0xfa0 to +0x1194: different
-//   +0x1194 to +0x1388: different
-//   +0x1388 to +0x157c: different
-//   +0x157c to +0x1770: same shape, other registers
-//   +0x1770 to +0x1964: different
-//   +0x1964 to +0x1b58: different
-//   +0x1b58 to +0x1d4c: different
-//   +0x1d4c to +0x1edc: different
 //
 // Decoder for PowerVR textures with 2 or 4 bits per pixel. Every block of 8 bytes stores two
 // low-precision colours and the modulation bits of its pixels. A pixel blends the colours of the
@@ -243,7 +231,27 @@ static void getModulation(int x, int y, int twoBitMode, const int values[8][16],
     *weight = result;
 }
 
-// Index of a block in the twiddled order: the bits of both coordinates alternate.
+// Alternates the bits of both coordinates and puts the remaining bits of the longer one above them.
+static __attribute__((used)) inline U32 interleave(U32 YPos, U32 XPos, U32 smallerSize, U32 remaining)
+{
+    U32 sourceBit = 1;
+    U32 targetBit = 1;
+    U32 twiddled = 0;
+    int shift = 0;
+    while (sourceBit < smallerSize) {
+        if (YPos & sourceBit)
+            twiddled |= targetBit;
+        if (XPos & sourceBit)
+            twiddled |= targetBit << 1;
+        sourceBit <<= 1;
+        targetBit <<= 2;
+        shift++;
+    }
+    remaining >>= shift;
+    return twiddled | (remaining << (2 * shift));
+}
+
+// Index of a block in the twiddled order.
 static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
 {
     PVRT_ASSERT(573, YPos < YSize);
@@ -260,22 +268,9 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
         remaining = YPos;
     }
 
-    U32 sourceBit = 1;
-    U32 targetBit = 1;
-    U32 twiddled = 0;
-    int shift = 0;
-    while (sourceBit < smallerSize) {
-        if (YPos & sourceBit)
-            twiddled |= targetBit;
-        if (XPos & sourceBit)
-            twiddled |= targetBit << 1;
-        sourceBit <<= 1;
-        targetBit <<= 2;
-        shift++;
-    }
-
-    remaining >>= shift;
-    return twiddled | (remaining << (2 * shift));
+    if (smallerSize <= 1)
+        return remaining;
+    return interleave(YPos, XPos, smallerSize, remaining);
 }
 
 // Coordinates wrap around because textures are assumed to tile; sizes are powers of two.

@@ -393,6 +393,13 @@ break;
 // Round 14: 4 attempts. A copy of the vector that is returned from inside the block gives 176 and 88, and retail's
 // size. 24 forms with a late square root or scaling, 24 forms of the helper's results, and 36 forms of its
 // parameter and its use: the order of the two blocks stays.
+// Round 15: 6 attempts, so the limit is reached. Found: a hint that the first vector has the length zero puts every
+// block in retail's place (65 to 73 words, only registers differ). Copying the position by components gives retail's
+// stack slots, and declaring the index before bestScore gives retail's r5 and r7. Without the hint both together
+// cost other registers (72 words). The registers say what retail's estimates are: the block with sqrtf in the
+// loop near 430, the one before the loop from 76 to 179. One late helper for both normalisations gives 395 and 175 if
+// the loop body has 1,014, but then the second test of each minimum has 507 and must stay below 450. Forms of
+// the minimum (by value, by reference, with the distance) did not lower it. Next: what does.
 // Tried before: "attackable = false" instead of "continue" for the objects of flag 8 (it moves the update of the
 // smallest distance), orders and forms of all conditions, both loops, the minimum updates, the vector
 // normalisation, and the compiler options for block order.

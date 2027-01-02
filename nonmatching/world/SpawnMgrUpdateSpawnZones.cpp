@@ -33,6 +33,9 @@
 // - The second zone loop as an inline member marked used gives 460, like the double test: its reload is exact then.
 //   That member is invented, so it is not in the draft. Loops as members only shift all numbers together.
 // - size() or the levels' operator- expanded late, and results without a name, are farther from retail.
+// An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
+// variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
+// that order of size. -fdump-tree-alias-all shows the partitions.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 
