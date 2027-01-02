@@ -474,6 +474,12 @@ private:
 // a helper around the slow path and hints on the outer tests do not give that.
 // Round 16, one attempt (35 forms): the argument of _M_check_len() calculated on its own stays ten words or repeats the
 // division (1,544 to 1,576 bytes); nine forms of a helper for the room test, early or late, do not help either.
+// Round 19, four attempts (32 to 48 forms), still ten words: -fno-unit-at-a-time, a do loop with a test in front, iterators
+// assigned after their declaration, the order of the declarations, nested tests and early returns around the insert, one
+// hint on each of six tests, and other names for the values around the erase. In the file with all GPS functions, the real
+// headers of libstdc++ and the copy there give the same ten words with two limits and four sets of instances, so neither
+// the library's text nor its instances cause them. Early returns make the function 12 to 24 bytes longer. Hints that make
+// the insert rare leave the two registers as they are, so the estimated frequency is not the cause either.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

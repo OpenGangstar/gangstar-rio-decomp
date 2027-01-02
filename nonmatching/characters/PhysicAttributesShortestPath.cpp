@@ -1,12 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 7004 bytes, retail 7000. 21 attempts. Sections, by retail offset (order of instructions compared, registers and
+// Not matching: 7000 bytes as in retail, 100 words differ. 27 attempts. Sections, by retail offset (order of instructions compared, registers and
 // stack offsets ignored):
 //   0x000 lists, position and triangle of the objects     same shape
 //   0x0d0 resets the path, first node, search back        same shape
 //   0x3e4 forward search, sizes of the lists              same shape
 //   0x5d0 draws the closed triangles                      same shape
 //   0x978 draws those of the search back                  same shape
-//   0xd3c stores the path                                 one more load: retail reuses the node's register at 0xd70
+//   0xd3c stores the path                                 same shape; r8 and sl exchanged at 0xe90
 //   0xf80 frees the lists, search without a road          same shape
 //   0x1084 triangles that the caller gives, islands       the given start triangle follows the islands, retail has it first
 //   0x11f0 triangle at the goal position                  same shape
@@ -20,6 +20,12 @@
 // start triangle (key 135). Advancing the search counter in a helper or in the function itself gives the same code.
 // Round 11, four attempts: the lists are declared before the positions and triangles, which settles the first section and the
 // copy at 0x16a0. Without effect: other orders, named conditions for the islands, other ways to read the found node.
+// Round 15, six attempts (288 forms and two dumps): the path is stored in the branch for success and the warning stands in
+// the else branch. Then no label lies between the test and the use of the found node, and the extra load is gone.
+// Only the place of the given start triangle (18 instructions) and the exchanged registers are left. The edge from the
+// ignoreLanes test to the reset of the path has frequency 127, and GCC continues a trace only from 180. A call in the
+// block that compares the triangles would give 181. A helper marked as used gives retail's order of the blocks, but at
+// frequency 0.08 of the entry it is not expanded (6932 bytes).
 // Tried without effect: the comparison in a helper, static or marked as used, and an accessor for the unknown_85 test.
 #define PHYSIC_LIBRARY_LIST
 #define PHYSIC_VECTOR_OPERATORS_CALLED
@@ -357,26 +363,26 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
     m_pathLength = 0;
     m_path.clear();
     m_pathDirections.clear();
-    if (result == closed.rend()) {
-        glf::Console::Println("Warning:  No path found\n");
-        return true;
-    }
-    const AStarNode &found = *result.operator->();
-    m_pathLength = 1;
-    m_path.insert(m_path.begin(), found.triangle);
-    unsigned short edge = found.edge;
-    for (AStarNode *node = found.parent; node; node = node->parent) {
-        ++m_pathLength;
-        m_path.insert(m_path.begin(), node->triangle);
-        m_pathDirections.insert(m_pathDirections.begin(), edge);
-        edge = node->edge;
-    }
-    if (reverseResult != reverseClosed.rend()) {
-        for (AStarNode *node = reverseResult->parent; node; node = node->parent) {
+    if (result != closed.rend()) {
+        const AStarNode &found = *result.operator->();
+        m_pathLength = 1;
+        m_path.insert(m_path.begin(), found.triangle);
+        unsigned short edge = found.edge;
+        for (AStarNode *node = found.parent; node; node = node->parent) {
             ++m_pathLength;
-            m_path.push_back(node->triangle);
-            m_pathDirections.push_back(3);
+            m_path.insert(m_path.begin(), node->triangle);
+            m_pathDirections.insert(m_pathDirections.begin(), edge);
+            edge = node->edge;
         }
+        if (reverseResult != reverseClosed.rend()) {
+            for (AStarNode *node = reverseResult->parent; node; node = node->parent) {
+                ++m_pathLength;
+                m_path.push_back(node->triangle);
+                m_pathDirections.push_back(3);
+            }
+        }
+    } else {
+        glf::Console::Println("Warning:  No path found\n");
     }
     return true;
 }

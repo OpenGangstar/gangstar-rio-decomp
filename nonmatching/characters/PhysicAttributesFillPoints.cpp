@@ -141,6 +141,8 @@ static inline vector3df getCenter(const TriangleUID &triangle)
 // loops (an index stepped in the body gives retail's head of the outer loop, but not its step at the bottom), the length
 // as in the library, the identifier built in other ways, the centre taken from a copy of the identifier,
 // CreateFixtureForTri in the same file.
+// Round 15, two attempts (36 and 48 forms), no gain: the identifier declared outside the loops or copied, the skip of a
+// segment as a nested condition, other heads of the outer loop, the centre by value, the segment kept as a reference.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

@@ -16,6 +16,8 @@
 // plain _M_check_len ("length < size() || length > max_size() ? max_size() : length") the size is then 1244 as in retail,
 // but this is chance: the minimum is missing and the first fill loop is still entered by a jump. 30 forms of the
 // loops and of the maximum change nothing more.
+// Round 13, 2 attempts, 50 forms of the first fill loop, of the maximum and of the size in bytes: the first fill loop is
+// entered by a jump in all forms that keep the rest of the code. None reaches the size of retail.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {

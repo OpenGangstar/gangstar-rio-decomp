@@ -16,6 +16,21 @@
 // Round 17, two attempts. The first changed only the flags (40 values). The second changed the source: named strings, a
 // nested condition, copies of the line, other loop conditions. Only an unsigned index in the last loop changes the slots (2,188
 // bytes). The signed index is kept until a form matches.
+//
+// Round 18, six attempts, none adopted. The additional instruction computes the address of the allocator of the leaked copy of
+// lines[i] again, so it follows from the stack slots and is not a separate cause. The slots go down in the order of the
+// declaration numbers, and these follow the order in which GCC expands the calls that hold the temporaries:
+//     retail: prefix copy, reserve(), push_back(), the two of _M_grab() in _M_insert_aux(), lines[i]
+//     here:   prefix copy, lines[i], reserve(), the two of _M_grab() in _M_insert_aux(), push_back()
+// Here the early pass expands the copy constructor of the string in this function, so lines[i] comes before the late expansions.
+// Retail's order fits a late expansion of that copy, probably because its file has more callers of the constructor.
+// - Without -fno-unit-at-a-time push_back() comes before _M_grab() as in retail (2,200 bytes, fewer different lines), but the two
+//   of _M_grab() are exchanged and lines[i] stays second.
+// - An explicit instance of the copy constructor leaves it as a call (2,004 to 2,836 bytes, limits from 4,750 to 8,200). An "extern
+//   template" of it hides its body. Instances of push_back(), _M_grab() and _M_allocate() change nothing; those of _M_insert_aux(),
+//   append(), reserve(), operator+ and construct() are worse.
+// - -fno-early-inlining gives 812 to 2,364 bytes. TimedValues::serialize as one more user of string vectors changes nothing.
+// - at(), begin() + i, a named reference, append() or += in place of operator+ and insert() do not move lines[i].
 
 #include <string>
 #include <vector>

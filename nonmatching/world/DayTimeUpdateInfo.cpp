@@ -1,14 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Round 9, 1 attempt: a helper CMaterial::getParameterID as in src/game/rendering/SunMoonSetup.cpp, with and without
-// "used", and an explicit instance of operator-> for CMaterial. The code stays the same.
-// Round 10, 3 attempts. The helper is now used, and the explicit instance of operator-> for CMaterialRenderer is no longer
-// needed. None of the 56 words changed. They have three causes:
-//   1. 0x0b94: the factors of two products in view.dotProduct(direction) are the other way round (2 words).
-//   2. 0x276c: "angle - unknown_0c4" goes to s15 in retail, to s18 here (2 words).
-//   3. Failed checks of equal frequency: the one of the test at 0x25ec stands before three others in retail, after them
-//      here, and those of 0x0c5c and 0x0d14 are exchanged (all other words).
-// 40 forms of the cosine and the factor, and 48 of the sets of instances and of the statements around the materials and
-// the lens flare, change nothing.
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -1014,14 +1004,12 @@ inline bool isInRange(long long time, int start, int duration)
 }
 
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
-// Does not match yet: the size is right, and 3,092 of the 3,331 words of the listing agree when they are compared in
-// order of the code. What is left:
-// - The operands of two products of view and direction are swapped (0x0b94). Their order follows from SSA numbers that
-//   the scalar replacement takes from a free list.
-// - 0x276c: the difference goes into s18 here and into s15 in retail.
-// - Two groups of failed pointer checks at the end, at 0x31c0 and 0x3324, have another order. The check of the light in
-//   the weapon shop (0x25ec) has an estimated frequency of 114 here, and its place in retail needs the 115 of its
-//   neighbours. The checks of the lens flare and of the material renderer both have 90.
+// Does not match yet: one of the 3,331 words differs. At 0x0b98 the factors of the second product of
+// view.dotProduct(direction) are the other way round: fmacs s15, s17, s20 in retail, s15, s20, s17 here. GCC puts the
+// operand with the lower SSA number first. Those numbers come from the list of released names when the scalar
+// replacement splits the vectors, so they follow from the order in which the vectors are split and from every name
+// released before. Retail needs the numbers of view.X and view.Y below those of the normalised direction.X and
+// direction.Y, and that of view.Z above that of direction.Z. No form tried here gives all three.
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.
@@ -1034,10 +1022,15 @@ inline bool isInRange(long long time, int start, int duration)
 //   estimated frequency of 61 percent that their place in retail needs.
 // - flat_direction is declared before flat_view, and view is normalised in its initialiser. That gives the operands
 //   at 0x1404, 0x16b8 and 0x2100 their order.
-// Attempts in round 7, each a search of at most 50 forms: 1 for the light pointer, 3 for the ratio of the night, 1 for
-// 0x0b84, 3 for the normalisations, 1 for the explicit instances, and 4 over the remaining differences.
-// Round 8: 7 over these sections: vector operators by value, explicit instances of operator-> and of the destructor,
-// the forms and the order of the flat vectors, the forms of direction, and the forms of the factor at 0x276c.
+// - The two glows are hidden in a loop that GCC unrolls. The loop itself is inferred: it leaves no instruction of its
+//   own, but it lowers the estimated frequency of the whole function. GCC scales the frequencies so that the hottest
+//   block has 10,000, and a loop that stands outside every condition takes that place. The entry then has 3,333
+//   instead of 7,842, the checks that are equal in retail round to equal values, and the order of all failed checks
+//   and the register at 0x276c become those of retail.
+// Attempts in rounds 7 to 10: 24 searches over the light pointer, the ratio of the night, the normalisations, the
+// explicit instances, the vector operators and the cosine. Round 13: 8 searches for the order of the failed checks, and
+// 6 for the factors at 0x0b98: the forms of the two loops, of the dot product, of the flat vectors and of the values
+// around them.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.

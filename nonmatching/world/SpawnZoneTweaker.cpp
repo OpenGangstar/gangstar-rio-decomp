@@ -31,6 +31,12 @@
 // same 880 bytes as "used" gives here; that is a stand-in for other callers in retail's file. The second added instances of eleven
 // other members: operator< gives 876 bytes, the search in the tree 688 and its lower bound 828. The third changed
 // setRangeDesc() in ten forms (early return, constant iterator, named end, named string), always with the same bytes.
+//
+// Round 18, three attempts in scratch files with the library's own headers, none adopted. registerVariable() for an unsigned number
+// and pushGroup() were defined in the file, as in retail, where they are the two unnamed copies. With a growth limit of 1,850 to 2,375
+// instructions the function has the same 884 bytes as without them, otherwise 524 to 8,396. With an instance of map::find() it
+// has again 880 bytes; instances of operator<, operator[] and lower_bound() are not better. The function has no smart pointer and no
+// new expression, so the conversion to a member pointer and the exception specification of operator new do not apply.
 
 typedef unsigned int size_t;
 

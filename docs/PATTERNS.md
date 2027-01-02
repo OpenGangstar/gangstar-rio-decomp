@@ -1117,8 +1117,10 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - 80 of 112 functions of the merged file match with the likely flags of retail, 88 with a growth limit that is used up
   (`inline-unit-growth=0`, fitted `large-unit-insns`). Retail's unit probably exhausted its limit: cold destructors stay calls.
-- GS3DStuff::UpdateWaterShaders matches behind nine real neighbours (nonmatching/rendering/GS3DStuffWaterShadersNeighbours.cpp).
-  As in BulletTraceManager, the order of its spilled literal addresses follows the numbers of the literals and labels in the file.
+- GS3DStuff::UpdateWaterShaders matches behind eleven functions of four other files of its unit, with the likely flags of retail and
+  no fitted limit (src/game/rendering/GS3DStuffWaterShaders.cpp). As in BulletTraceManager, the order of its spilled literal
+  addresses follows the numbers of the literals and labels in the file. With the first literal at .LC46, 189 to 194 labels in front
+  match. Count the labels of a C2 constructor too, although retail lacks that copy.
 
 ### The unit of the Native functions (w11, round 18)
 
@@ -1157,3 +1159,25 @@ right form for a class with misplaced blocks, but it does not replace the other 
   corrected the last exchanged comparison in WorldPart::Remove.
 - `-fdump-rtl-expand-details` lists the stack slots that objects share. Objects of an inline function get later numbers than those
   of its caller, which apparently decides who shares: moving a loop body into an inline function gave retail's shared slots.
+
+### DayTime::UpdateInfo (w15, round 13)
+
+- GCC scales the block frequencies of a function so that the hottest block has 10,000. A small loop outside every condition takes
+  that place and lowers the frequency of the entry (here from 7,842 to 3,333). Checks that are equal in retail then round to equal
+  values, which gave the order of 52 words of failed checks and one register. Such a loop is unrolled and leaves no direct trace.
+
+### Forms of tests (w10, round 15; w16, round 14)
+
+- With the success in the `if` and the message in the `else`, no label stands between a test and the use of its value, so GCC does
+  not load the value again (ComputeShortestPath).
+- `if (a && b && c && d)` split into two nested `if`s changes the block frequencies and with them the block order (RunAStar).
+- A multiplication by 36 or 28 in place of shifts suggests that GCC took the block as cold.
+- In an inline predicate, `if (a != 0 && b != 0) return false; return true;` can give two jumps to one later block, where
+  `a == 0 || b == 0` gives conditional instructions (seen in InGameAppStore::Update, which is still open).
+
+### GPS::_createGeometry and the stream textures (w13, round 19; w12, round 15)
+
+- A dot product written out in place of the call corrects the operands of a fused multiplication. A named const sum that is then
+  copied (`const Vector3 sum = before + after; Vector3 miter = sum;`) corrected another place.
+- The names that the vrp2 pass makes for asserted values decide the operand order in the end test of a copy loop.
+- A hint on an outer condition can move a small cold block out of line, so that the ce3 pass no longer makes it conditional.

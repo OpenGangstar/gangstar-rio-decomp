@@ -89,11 +89,6 @@
       "base_path": "build/android-arm/resolved/ai-Predicate.o"
     },
     {
-      "name": "ai-RoundRobinTweaks",
-      "target_path": "build/android-arm/target/ai-RoundRobinTweaks.o",
-      "base_path": "build/android-arm/resolved/ai-RoundRobinTweaks.o"
-    },
-    {
       "name": "ai-StateBase",
       "target_path": "build/android-arm/target/ai-StateBase.o",
       "base_path": "build/android-arm/resolved/ai-StateBase.o"
@@ -1524,11 +1519,6 @@
       "base_path": "build/android-arm/resolved/core-Camera.o"
     },
     {
-      "name": "core-CameraDebugs",
-      "target_path": "build/android-arm/target/core-CameraDebugs.o",
-      "base_path": "build/android-arm/resolved/core-CameraDebugs.o"
-    },
-    {
       "name": "core-CameraLookAtPosition",
       "target_path": "build/android-arm/target/core-CameraLookAtPosition.o",
       "base_path": "build/android-arm/resolved/core-CameraLookAtPosition.o"
@@ -1727,11 +1717,6 @@
       "name": "core-GetCurrentDate",
       "target_path": "build/android-arm/target/core-GetCurrentDate.o",
       "base_path": "build/android-arm/resolved/core-GetCurrentDate.o"
-    },
-    {
-      "name": "core-GetMemMgr",
-      "target_path": "build/android-arm/target/core-GetMemMgr.o",
-      "base_path": "build/android-arm/resolved/core-GetMemMgr.o"
     },
     {
       "name": "core-GetMemStat",
@@ -3739,11 +3724,6 @@
       "base_path": "build/android-arm/resolved/rendering-CSUpdateParameters.o"
     },
     {
-      "name": "rendering-CubeMapTweaks",
-      "target_path": "build/android-arm/target/rendering-CubeMapTweaks.o",
-      "base_path": "build/android-arm/resolved/rendering-CubeMapTweaks.o"
-    },
-    {
       "name": "rendering-CubeMapValues",
       "target_path": "build/android-arm/target/rendering-CubeMapValues.o",
       "base_path": "build/android-arm/resolved/rendering-CubeMapValues.o"
@@ -3962,6 +3942,11 @@
       "name": "rendering-GS3DStuffStreaming",
       "target_path": "build/android-arm/target/rendering-GS3DStuffStreaming.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffStreaming.o"
+    },
+    {
+      "name": "rendering-GS3DStuffWaterShaders",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffWaterShaders.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffWaterShaders.o"
     },
     {
       "name": "rendering-Hide",
@@ -5757,6 +5742,11 @@
       "name": "ui-SetNotNull",
       "target_path": "build/android-arm/target/ui-SetNotNull.o",
       "base_path": "build/android-arm/resolved/ui-SetNotNull.o"
+    },
+    {
+      "name": "ui-SetPromotion",
+      "target_path": "build/android-arm/target/ui-SetPromotion.o",
+      "base_path": "build/android-arm/resolved/ui-SetPromotion.o"
     },
     {
       "name": "ui-Shop",

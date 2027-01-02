@@ -24,6 +24,10 @@
 // there (velocity X, Y, Z, front X, Y, Z), but still 25 words: the register allocator meets the values in the last block
 // first, in the order of its instructions. Retail's order would follow if it met them first as live at the entry of another
 // block, which means that a block that is placed behind the last product in the block chain still exists at that point.
+//
+// Round 18, two attempts, none adopted. Nested conditions in place of the early returns, a return at the end, a copied velocity, the
+// exchanged product, -fstack-protector and the NDK's inlining flags keep the 25 words (28 forms). The end of the function
+// repeated in the branches of the lift gives 31 or 61 words or 716 bytes, a product computed before them 732 bytes (24 forms).
 
 #define VEHICLE_CALLS_MENU_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

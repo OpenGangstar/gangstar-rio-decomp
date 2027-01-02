@@ -23,6 +23,9 @@
 // Round 14 (1 attempt, 14 forms) did not improve it: helpers that take the vertices or the side by value, a copied
 // side, a loop over pointers and subtraction by component. In one file with the other functions of the class, and with
 // the flags -finline-limit=300 -fno-unit-at-a-time, the same four words differ: the neighbours have no influence here.
+// Round 15 (1 attempt, 92 forms) did not improve it: a later expansion ("used") of each helper and of each pair of helpers
+// (b2Mul, the vector constructor, set, and the constructors and operators of b2Vec2), with the subtraction in place
+// (always 4 words) and with named end points (always 6 words).
 namespace glitch {
 namespace core {
 template <class T>

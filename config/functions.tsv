@@ -705,7 +705,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x38c0b8	120	arm	7	14739	core		game	matched	src/game/core/MemBlockScope.cpp
 0x38c130	120	arm	7	26539	core		game	matched	src/game/core/MemBlockScope.cpp
 0x38c1a8	4	arm	7	24762	core		game	matched	src/game/core/MemMgr.cpp
-0x38c1ac	164	arm	7	17668	core		game	matched	src/game/core/GetMemMgr.cpp
+0x38c1ac	164	arm	7	17668	core		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
 0x38c250	32	arm	7	17780	core		game	matched	src/game/core/GetMemStat.cpp
 0x38c270	24	arm	7	34531	core		game	matched	src/game/core/UpdateMemValues.cpp
 0x38c288	4	arm	7	4260	core		game	matched	src/game/core/PrintMemStats.cpp
@@ -1024,8 +1024,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3a38a4	56	arm	7	1495	core		game	matched	src/game/core/OptimTweaks.cpp
 0x3a38dc	1280	arm	7	10383	core		game	matched	src/game/core/OptimTweaks.cpp
 0x3a3ddc	72	arm	7	33412	core		game	matched	src/game/core/OptimTweaks.cpp
-0x3a3e24	56	arm	7	11901	core		game	matched	src/game/core/CameraDebugs.cpp
-0x3a3e5c	1628	arm	7	12417	core		game	matched	src/game/core/CameraDebugs.cpp
+0x3a3e24	56	arm	7	11901	core		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
+0x3a3e5c	1628	arm	7	12417	core		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
 0x3a44b8	268	arm	7	25071	hud		game	matched	src/game/hud/HUDDebugs.cpp
 0x3a45c4	144	arm	7	26314	hud		game	matched	src/game/hud/HUDDebugs.cpp
 0x3a4654	56	arm	7	26167	world		game	matched	src/game/world/PhysicTweaks.cpp
@@ -1036,8 +1036,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3a5aec	4	arm	7	940	scripting		game	matched	src/game/scripting/ScriptTweaks.cpp
 0x3a5af0	828	arm	7	28963	rendering		game	matched	src/game/rendering/WaterTweaksCreate.cpp
 0x3a5e2c	4	arm	7	28026	rendering		game	matched	src/game/rendering/WaterTweaks.cpp
-0x3a5e30	144	arm	7	7722	rendering		game	matched	src/game/rendering/CubeMapTweaks.cpp
-0x3a5ec0	272	arm	7	2685	ai		game	matched	src/game/ai/RoundRobinTweaks.cpp
+0x3a5e30	144	arm	7	7722	rendering		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
+0x3a5ec0	272	arm	7	2685	ai		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
 0x3a5fd0	104	arm	7	14500	ai		game	matched	src/game/ai/StateMachine.cpp
 0x3a6038	104	arm	7	19215	ai		game	matched	src/game/ai/StateMachine.cpp
 0x3a60a0	80	arm	7	7953	ai		game	matched	src/game/ai/StateMachine.cpp
@@ -1174,7 +1174,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3b81b4	312	arm	7	32712	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b82ec	452	arm	7	2802	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b84b0	20	arm	7	13854	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x3b84c4	2812	arm	7	11581	rendering		game	pending	
+0x3b84c4	2812	arm	7	11581	rendering		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
 0x3b8fc0	220	arm	7	24975	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b909c	68	arm	7	15767	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b90e0	56	arm	7	29575	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -2342,10 +2342,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x413704	16	arm	7	2929	libraries	glitch	glitch	excluded	
 0x413714	52	arm	7	24131	app		game	matched	src/game/app/PerfTweak.cpp
 0x413748	60	arm	7	7685	app		game	matched	src/game/app/PerfTweak.cpp
-0x413784	52	arm	7	33613	ai		game	matched	src/game/ai/RoundRobinTweaks.cpp
-0x4137b8	60	arm	7	13727	ai		game	matched	src/game/ai/RoundRobinTweaks.cpp
-0x4137f4	52	arm	7	20174	rendering		game	matched	src/game/rendering/CubeMapTweaks.cpp
-0x413828	60	arm	7	13560	rendering		game	matched	src/game/rendering/CubeMapTweaks.cpp
+0x413784	52	arm	7	33613	ai		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
+0x4137b8	60	arm	7	13727	ai		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
+0x4137f4	52	arm	7	20174	rendering		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
+0x413828	60	arm	7	13560	rendering		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
 0x413864	52	arm	7	33099	rendering		game	matched	src/game/rendering/WaterTweaks.cpp
 0x413898	60	arm	7	26860	rendering		game	matched	src/game/rendering/WaterTweaks.cpp
 0x4138d4	52	arm	7	27135	scripting		game	matched	src/game/scripting/ScriptTweaks.cpp
@@ -2354,8 +2354,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x413978	60	arm	7	10983	world		game	matched	src/game/world/PhysicTweaks.cpp
 0x4139b4	116	arm	7	4931	hud		game	matched	src/game/hud/HUDDebugs.cpp
 0x413a28	124	arm	7	11468	hud		game	matched	src/game/hud/HUDDebugs.cpp
-0x413aa4	52	arm	7	8432	core		game	matched	src/game/core/CameraDebugs.cpp
-0x413ad8	60	arm	7	325	core		game	matched	src/game/core/CameraDebugs.cpp
+0x413aa4	52	arm	7	8432	core		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
+0x413ad8	60	arm	7	325	core		game	matched	src/game/rendering/GS3DStuffWaterShaders.cpp
 0x413b14	52	arm	7	20272	core		game	matched	src/game/core/OptimTweaks.cpp
 0x413b48	60	arm	7	7946	core		game	matched	src/game/core/OptimTweaks.cpp
 0x413b84	52	arm	7	17945	scripting		game	matched	src/game/scripting/Cinematic.cpp
@@ -7878,7 +7878,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5a2c58	136	arm	7	32115	ui		game	matched	src/game/ui/NativeSkipCinematic.cpp
 0x5a2ce0	116	arm	7	30990	ui		game	matched	src/game/ui/NativeShopShouldBeRefreshed.cpp
 0x5a2d54	356	arm	7	246	ui		game	matched	src/game/ui/GetSecondsFromTimeString.cpp
-0x5a2eb8	1988	arm	7	13945	ui		game	pending	
+0x5a2eb8	1988	arm	7	13945	ui		game	matched	src/game/ui/SetPromotion.cpp
 0x5a3680	640	arm	7	2434	ui		game	matched	src/game/ui/NativeShopGetItems.cpp
 0x5a3900	120	arm	7	34390	ui		game	matched	src/game/ui/NativeBuyCheat.cpp
 0x5a3978	1272	arm	7	10177	ui		game	matched	src/game/ui/NativeCheatForDevGetItems.cpp

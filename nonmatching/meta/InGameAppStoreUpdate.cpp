@@ -3,12 +3,11 @@
 // its declarations are those of NativeResetGameInfo.cpp, with the library members that retail inlines
 // here as well (std::stringstream, std::map::operator[] and the size functions).
 //
-// NONMATCHING: 6404 of 6428 bytes. All calls and the size of the stack frame agree. Apart from branch
+// NONMATCHING: 6408 of 6428 bytes. All calls and the size of the stack frame agree. Apart from branch
 // targets and the numbers of spill slots, the code agrees up to +0x2e4.
 // What remains:
 // - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
 //   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
-// - Both comparisons of XmlAttribute::getBool() jump to one later block in retail; here the second is conditional code.
 // - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
 // - In the part of AddEvent for a batched event, retail adds the offsets of the stream's members to the
 //   address in a stack slot; here the compiler uses the stack pointer.
@@ -31,6 +30,9 @@
 // Without effect: the short overload of AddEvent (this event has no std::string argument). The event as an inline
 // function changes only the code that the reference parameter also corrects. The finished or failed transaction, or
 // the whole case, as an inline function moves many more blocks away from their place in retail.
+// Round 14, six attempts: getBool() with the negative test first gives retail's two jumps to one later block, and 365
+// differing lines. Without a gain: branch hints on each condition, other forms of the purchase, of the loop over the
+// items, of the error cases and of the stream, pointer tests through a member pointer, and 12 more orders of the cases.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -547,7 +549,12 @@ namespace slim {
 class XmlAttribute {
 public:
     const char *getString() const { return value; }
-    bool getBool() const { return strcmp(value, "true") == 0 || strcmp(value, "TRUE") == 0; }
+    bool getBool() const
+    {
+        if (strcmp(value, "true") != 0 && strcmp(value, "TRUE") != 0)
+            return false;
+        return true;
+    }
 
 private:
     const char *name;

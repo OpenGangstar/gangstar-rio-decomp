@@ -17,6 +17,9 @@
 // Round 12, four attempts without a gain: each helper expanded late (shorter code, more differences), one helper for both
 // ray tests and other forms of the height, break instead of return in the cover section (no effect), and other forms
 // of the choice of the first point and of getTopOf(). -finline-limit=300 and -fno-unit-at-a-time change nothing.
+// Round 14, four attempts on the cover section and one on the rays without a gain: pointer tests through a member pointer
+// (the function has no intrusive_ptr), forms of getTopOf(), canCoverBehind(), the first point and the conditions of
+// the section, and 36 forms of the height in the ray tests. Vehicle::getMass() is not const, as its symbol shows.
 // In retail the code behind the cover test must still be estimated about 1.5 times as often as here.
 //
 // AABBQueryCallback::ReportFixture, called for each collision shape in the area of a query. The class views declare
@@ -311,7 +314,7 @@ public:
     virtual bool mustProcessCollision() const;
     virtual void collision(float speed);
 
-    float getMass() const;
+    float getMass();
     void setFireSwitch(bool on);
 };
 

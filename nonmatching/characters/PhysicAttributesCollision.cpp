@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Not matching: 2912 bytes, retail 2980. The order of the blocks is that of retail. Sections, by retail offset, with the
-// instructions that differ when registers and stack offsets are ignored (57 of 745):
+// instructions that differ when registers and stack offsets are ignored (48 of 745; the table is from round 10, with 57):
 //   0x000 corners and edge lengths                        2 of 128, one load at another place
 //   0x200 short edge, corner that faces the longest edge  2 of 114, two register copies
 //   0x3c8 point on the longest edge                       12 of 68
@@ -14,6 +14,10 @@
 // and so needs two stack slots more. The source of that is not found.
 // Attempts of round 10: 6 on the whole function (searches of 7, 7, 32, 24, 18 and 48 forms), then 1 on the map section
 // (16 forms) and 3 on the sections from 0x3c8 on (32, 38 and 3 forms).
+// Round 15, four attempts (36, 48, 48 and 48 forms; 8 of the third search did not compile): a corner copied whole and
+// then given another Z takes nine differences away. Without effect: CreateFixtureForTri or a new expression in front,
+// references to the corners. Worse: helpers for the length tests or for a wall, the corners through a pointer, a named
+// height, the longest edge as an index, the ratio kept in a variable.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.
@@ -192,12 +196,14 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
             point = corners[start] + direction * ((corners[middle].Y - corners[start].Y) / direction.Y);
         if (point.Z > corners[middle].Z) {
             a = corners[end];
-            b.set(corners[middle].X, corners[middle].Y, point.Z);
+            b = corners[middle];
+            b.Z = point.Z;
             c = corners[end];
             d = corners[middle];
             if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
                 bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            a.set(corners[middle].X, corners[middle].Y, point.Z);
+            a = corners[middle];
+            a.Z = point.Z;
             b = corners[start];
             c = corners[middle];
             d = corners[start];
@@ -205,12 +211,14 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
                 bodies.push_back(CreateFixtureForTri(a, b, c, d));
         } else {
             a = corners[start];
-            b.set(point.X, point.Y, corners[middle].Z);
+            b = point;
+            b.Z = corners[middle].Z;
             c = corners[start];
             d = point;
             if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
                 bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            a.set(point.X, point.Y, corners[middle].Z);
+            a = point;
+            a.Z = corners[middle].Z;
             b = corners[end];
             c = point;
             d = corners[end];

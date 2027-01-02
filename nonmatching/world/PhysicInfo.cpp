@@ -13,6 +13,8 @@
 // Round 13, two attempts: with the store of lowSentinel as the first branch, -fno-if-conversion2 and -fno-reorder-blocks
 // leave one different word (+0xf4, "strne r0" instead of "fstsne s15"). So retail still had a real branch during the
 // second scheduling pass. Twelve forms with goto, loops, flags and a switch did not give it without these flags.
+// Round 14, three attempts: two separate tests keep a real branch until the final pass, but GCC also keeps the second
+// test (284 bytes). Helpers that store, or that return a value from both branches, give five or seven different words.
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp, src/game/world/PhysicAttributes.cpp.
 // Partial layout: field names without a known use follow Miami.

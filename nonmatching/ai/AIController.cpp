@@ -91,9 +91,10 @@ static inline void trace(void (*event)())
     event();
 }
 
-// NONMATCHING: 1,072 bytes, retail 1,076; one place differs. At +0x39c GCC makes the zero of `last` a conditional
-// instruction, retail sets it in a block of its own at +0x42c (one instruction and a branch). The local `isInside`
-// corrected the second place of the earlier rounds, the branch at +0x3f4.
+// NONMATCHING: 1,076 bytes, the right size; 7 of 269 words differ (+0x388 to +0x3b4), which hold subStackIndex in r2 where
+// retail has ip. Every block and branch is retail's. That needs one hint on `stackIndex > subStackIndex`, a stand-in for
+// an unknown cause: without it the function has 1,072 bytes, because GCC makes the zero of `last` at +0x39c a conditional
+// instruction, and retail sets it in a block of its own at +0x42c. The local `isInside` corrected the branch at +0x3f4.
 // The conversion of `top` to unsigned keeps GCC from replacing the sum with the value before the subtraction; retail has
 // the addition.
 // Earlier rounds: eight forms of the canExit() loop, nine of the resolveChild() loop, that loop as an inline member of the
@@ -105,6 +106,9 @@ static inline void trace(void (*event)())
 // loop and ends with a jump. If `last = 0` stands after the loop (for (;;) with the test and the zero inside, or goto out
 // of the loop), the block is retail's, but then the exit of the loop with top == 0 goes through it too, and the block at
 // +0x414 loses its zero of `level` and follows the test directly.
+// Round 15, two attempts (the limit): hints on each of five tests with three sets of flags (44 forms), which found the hint
+// below, and 48 forms of the copy of the stack, the locals of the first loop and `root` on top of it, which leave the
+// register as it is.
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
 // and swaps the two sets.
@@ -117,7 +121,7 @@ void AIController::update(int)
     while (next && subStackIndex < 2) {
         const Behavior::Child* child = 0;
         int level = 0;
-        if (stackIndex > subStackIndex) {
+        if (__builtin_expect(stackIndex > subStackIndex, 1)) { // fitted hint, see above
             const Behavior* root = stacks[subStackIndex].states[0].behavior;
             if (next == root) {
                 subStacks[subStackIndex] = stacks[subStackIndex];

@@ -1,17 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2672 bytes, retail 2644. Sections, by retail offset:
-//   0x000 costs, count of the open list, cheapest node    different, 26 of 128 instructions
-//   0x200 success tests                                   same shape, other registers
-//   0x280 neighbours, their marks and costs               different, 5 of 96 instructions
-//   0x400 centers, new node in the open list              different, 23 of 142 instructions
-//   0x638 literals, success test for leaving the road     different, 8 of 50 instructions
-//   0x700 travel directions                               different, 15 of 94 instructions
-//   0x878 node that is already open                       different, 30 of 119 instructions
-// Tried: the result returned from the loop, kept in a variable or chosen at the end; the costs row as a sum or as a
-// condition; four ways to index the corner neighbours; the search of the open list as a loop and as a library find.
-// Round 9, one attempt (2,668 bytes, more differences, not kept): retail keeps closed.rend() from the start in a variable that
-// closed.rbegin() replaces on success, adds the lanes' row offset to the mode at the lookup, and reads closed.back() once
-// for the parent and the depth. These readings are certain; the spill slots and the order of the exits still differ.
+// Not matching: 2644 bytes as in retail, 388 words differ, most of them registers and stack offsets. 46 of the
+// instructions differ when those are ignored. Sections, by retail offset:
+//   0x000 costs, count of the open list      different: retail keeps both rows of the costs and closed.rend() in the frame
+//   0x1e8 mark of the node, success tests    same shape
+//   0x364 neighbours, marks and costs        one load at another place
+//   0x638 test for leaving the road          two instructions: ours copies the row of the mode
+//   0x7c4 travel directions                  different: retail multiplies by 36 and 28, so GCC took this block as cold
+//   0x878 new node, node that is already open  same shape
+//   0xa44 end                                two instructions: the copy of closed.rend()
+// Round 15, four attempts (48 forms each): the test of i and of the intersections is a condition of its own inside the
+// one for the mode. This puts the blocks in retail's order and takes about 90 differences away. The result is kept
+// from the start as closed.rend(), and closed.back() is read once. Worse: the offset of the lanes added at the
+// lookup, the result returned from the loop, a flag for each pass, other forms of the tests for leaving the road.
+// Earlier rounds tried the costs row as a condition, four ways to index the corner neighbours, and the search of the
+// open list as a library find.
 void *CustomAlloc(unsigned int size);
 #define PHYSIC_LIBRARY_LIST
 #include "../../src/game/characters/PhysicAttributes.h"
@@ -35,6 +37,7 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
     if (unknown_85)
         costs += (!ignoreLanes) * 2;
     bool found = false;
+    AStarList::reverse_iterator result = closed.rend();
     int iterations = 0;
     while (open.size() > 0) {
         ++iterations;
@@ -56,8 +59,10 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
         } else if (current.triangle == goal || s_nodeCost[mode][FindMaterialID(current.triangle)] != 500.0f) {
             found = true;
         }
-        if (found)
+        if (found) {
+            result = closed.rbegin();
             break;
+        }
         open.erase(lowest);
         const int count = 3 + current.triangle.getTriangle().cornerNeighborCount;
         for (int i = 0; i < count; ++i) {
@@ -84,16 +89,18 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
             const unsigned char material = FindMaterialID(next);
             int cost = (int)s_nodeCost[costs][material];
             int turns = 0;
-            if (mode == 1 && (!unknown_85 || ignoreLanes) && i < 3 && current.triangle.getLayer().hasIntersections) {
-                if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
-                    continue;
-                if (!current.triangle.isIntersection()
-                    && current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
-                    continue;
-                if (next.isIntersection() && !ignoreLanes) {
-                    turns = current.turns + 1;
-                    if (turns > 5)
-                        cost = 1000;
+            if (mode == 1 && (!unknown_85 || ignoreLanes)) {
+                if (i < 3 && current.triangle.getLayer().hasIntersections) {
+                    if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
+                        continue;
+                    if (!current.triangle.isIntersection()
+                        && current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
+                        continue;
+                    if (next.isIntersection() && !ignoreLanes) {
+                        turns = current.turns + 1;
+                        if (turns > 5)
+                            cost = 1000;
+                    }
                 }
             }
             const vector3df from = GetTriCenter(current.triangle);
@@ -116,11 +123,12 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
                         const float estimate = AStarHeuristic(to, target);
                         const float pathCost = current.pathCost + step * cost;
                         if (node->pathCost > pathCost) {
+                            AStarNode &last = closed.back();
                             node->pathCost = pathCost;
                             node->edge = i;
-                            node->parent = &closed.back();
+                            node->parent = &last;
                             node->cost = pathCost + estimate * 10.0f;
-                            node->depth = closed.back().depth + 1;
+                            node->depth = last.depth + 1;
                             node->turns = turns;
                         }
                         break;
@@ -132,6 +140,6 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
     if (iterations > 500)
         glf::Console::Println("Long RunAStar (%i iterations)\n", iterations);
     if (found)
-        return closed.rbegin();
+        return result;
     return closed.rend();
 }

@@ -14,6 +14,11 @@
 // an allocator; if it does, the block of reserve() loses its call prediction and moves (1,336 bytes). The assertion of
 // setData stands in retail's place if it is written out in this function: its block then has a lower estimated frequency
 // than the other six, which are expanded later. No natural form was found for that.
+// Round 15, three attempts, code unchanged: 28 and 48 forms with setData() in a helper of its own (with constant flags,
+// explicit instances and extern template) and 48 forms of the three stores, each with flags that switch off one pass.
+// The helpers leave the assertion first. -fno-tree-vrp corrects the register of the released memory. With limit, last
+// and first stored in this order the size is right, but then first is stored before the other two, and retail computes
+// the new last in a register of its own.
 // CStreamTexture::getTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
